@@ -236,7 +236,7 @@ export default function Page() {
     let cancelled = false;
     setRouteInfoLoading(true);
     setRouteInfoDirections(null);
-    const cacheKey = `route-details:v7:${active}:${route}`;
+    const cacheKey = `route-details:v8:${active}:${route}`;
     try {
       const cachedRaw = localStorage.getItem(cacheKey);
       if (cachedRaw) {
@@ -349,11 +349,11 @@ export default function Page() {
               .map((row) => byId.get(`bus:kmb:${row.stop}`))
               .filter(Boolean) as Stop[];
             if (stops.length) {
-              // KMB exposes no per-route hours; show the usual bus window instead.
-            const busSchedule = hoursRef.current?.modes?.bus;
-            const serviceHours = busSchedule?.length
-              ? serviceHoursLabel(busSchedule, t.clock, t.nextDayHours)
-              : null;
+              const routeSchedule = hoursRef.current?.routes?.[`bus:${routeCode}`];
+              const busSchedule = routeSchedule?.length ? routeSchedule : hoursRef.current?.modes?.bus;
+              const serviceHours = busSchedule?.length
+                ? serviceHoursLabel(busSchedule, t.clock, t.nextDayHours)
+                : null;
               dirs.push({ label: orig && dest ? `${orig} → ${dest}` : (bound === "O" ? (locale === "en" ? "Outbound" : "去程") : (locale === "en" ? "Inbound" : "回程")), stops, serviceHours });
             }
           }
@@ -374,8 +374,8 @@ export default function Page() {
               const label = direction === "outbound"
                 ? (orig && dest ? `${orig} → ${dest}` : (locale === "en" ? "Outbound" : "去程"))
                 : (orig && dest ? `${dest} → ${orig}` : (locale === "en" ? "Inbound" : "回程"));
-              // Citybus exposes no per-route hours; show the usual bus window instead.
-              const busSchedule = hoursRef.current?.modes?.bus;
+              const routeSchedule = hoursRef.current?.routes?.[`bus:${routeCode}`];
+              const busSchedule = routeSchedule?.length ? routeSchedule : hoursRef.current?.modes?.bus;
               const serviceHours = busSchedule?.length
                 ? serviceHoursLabel(busSchedule, t.clock, t.nextDayHours)
                 : null;
