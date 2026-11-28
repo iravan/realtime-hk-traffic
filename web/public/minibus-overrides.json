@@ -95,6 +95,16 @@
     "name_tc": "基利路40號, 南豐新邨第5座",
     "name_en": "40 Greig Road, Nam Fung Sun Chuen Block 5"
   },
+  "minibus:20017331": {
+    "name": "石門港鐵站 Shek Mun Station",
+    "name_tc": "石門港鐵站",
+    "name_en": "Shek Mun Station"
+  },
+  "minibus:20007465": {
+    "name": "港鐵石門站 Shek Mun Station",
+    "name_tc": "港鐵石門站",
+    "name_en": "Shek Mun Station"
+  },
   "minibus:20013744": {
     "name": "筲箕灣道23號, 7-11便利店 23 Shau Kei Wan Road, 7-Eleven",
     "name_tc": "筲箕灣道23號, 7-11便利店",
@@ -394,5 +404,10 @@
     "name": "英皇道, 康山 King's Road, Kornhill",
     "name_tc": "英皇道, 康山",
     "name_en": "King's Road, Kornhill"
+  },
+  "minibus:20000746": {
+    "name": "石門港鐵站 Shek Mun Station",
+    "name_tc": "石門港鐵站",
+    "name_en": "Shek Mun Station"
   }
 }
