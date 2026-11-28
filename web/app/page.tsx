@@ -66,6 +66,7 @@ import { ferryDestinationColor } from "./ferry-destination-color";
 import { loadCachedJson } from "./catalogue-cache";
 import { linkedStopId, readLastStop, writeLastStop, writeStopLink } from "./stop-link";
 import { localizeBilingualName, localizeStopName } from "./stop-name";
+import { MINIBUS_STOP_NAME_OVERRIDES } from "./minibus-stop-name-overrides";
 import lineTerminalsJson from "./mtr-line-terminals.json";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -237,7 +238,7 @@ export default function Page() {
     let cancelled = false;
     setRouteInfoLoading(true);
     setRouteInfoDirections(null);
-    const cacheKey = `route-details:v11:${active}:${route}`;
+    const cacheKey = `route-details:v12:${active}:${route}`;
     try {
       const cachedRaw = localStorage.getItem(cacheKey);
       if (cachedRaw) {
@@ -277,8 +278,9 @@ export default function Page() {
                 .map((row: any) => {
                 const id = `minibus:${row.stop_id}`;
                 const fromCatalogue = byId.get(id);
-                const nameTc = row.name_tc;
-                const nameEn = row.name_en;
+                const override = MINIBUS_STOP_NAME_OVERRIDES[row.stop_id];
+                const nameTc = override?.tc ?? row.name_tc;
+                const nameEn = override?.en ?? row.name_en;
                 const name = (locale === "en" ? nameEn : nameTc) || nameTc || nameEn || "";
                 if (fromCatalogue) {
                   const mergedTc = nameTc || fromCatalogue.name_tc;
