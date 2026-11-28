@@ -12,9 +12,11 @@ export type ServiceWindow = {
 export type Schedule = ServiceWindow[];
 
 // `web/public/service-hours.json` ships every mode default, every MTR
-// station, and the green-minibus routes the catalogue knows. A stop without a
-// matching entry keeps the mode default, so the file never has to list every
-// street stop.
+// station, and the green-minibus routes the catalogue knows. A franchised bus
+// route is keyed by operator (`bus:KMB:1`), because KMB, Citybus and New Lantao
+// reuse route numbers. A bus route the headway feed does not list has no entry;
+// the route panel must not substitute the bus default. A stop without a matching
+// entry keeps the mode default, so the file never has to list every street stop.
 export type ServiceHours = {
   timezone?: string;
   modes?: Partial<Record<Mode, Schedule>>;
@@ -116,6 +118,46 @@ export function serviceHoursLabel(
       return `${from}–${to}`;
     })
     .join(", ");
+}
+
+// One span from the earliest departure to the latest, across every window of a
+// route. Weekday and Sunday windows share the label the route panel shows.
+export function serviceSpanLabel(
+  schedule: Schedule,
+  formatTime: (value: string) => string,
+  overnight: (from: string, to: string) => string,
+): string {
+  const fromRaw = schedule.reduce((earliest, window) =>
+    minutesOf(window.from) < minutesOf(earliest) ? window.from : earliest,
+  schedule[0].from);
+  const opened = minutesOf(fromRaw);
+  const toRaw = schedule.reduce((latest, window) => {
+    const latestMinutes = minutesOf(latest) < opened ? minutesOf(latest) + 1440 : minutesOf(latest);
+    const windowMinutes = minutesOf(window.to) < opened ? minutesOf(window.to) + 1440 : minutesOf(window.to);
+    return windowMinutes > latestMinutes ? window.to : latest;
+  }, schedule[0].to);
+  const from = formatTime(fromRaw);
+  const to = formatTime(toRaw);
+  const closes = minutesOf(toRaw) < opened ? minutesOf(toRaw) + 1440 : minutesOf(toRaw);
+  return closes >= 1440 ? overnight(from, to) : `${from}–${to}`;
+}
+
+// Operators the headway feed distinguishes. A joint route has one window, not a
+// KMB window and a Citybus window.
+export const busOperators = ["KMB", "LWB", "CTB", "KMB+CTB", "LWB+CTB", "NLB"] as const;
+
+export function busRouteSchedule(
+  hours: ServiceHours | null,
+  route: string,
+  operators: readonly string[],
+): Schedule | null {
+  const known = hours?.routes;
+  if (!known || !route) return null;
+  for (const operator of operators) {
+    const schedule = known[`bus:${operator}:${route}`];
+    if (schedule?.length) return schedule;
+  }
+  return null;
 }
 
 // Resolution order: the station's own hours, then any route entry the stop

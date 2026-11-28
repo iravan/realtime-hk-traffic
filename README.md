@@ -68,7 +68,7 @@ scope. Taxi stands are places, not vehicles.
   opened. A ferry pier stays coloured and clickable, and its sheet still shows
   the hours. Stops served by an overnight route carry `night: true` and stay
   open and clickable all day. The route-details modal also shows the service
-  hours for the selected route (minibus per direction, bus per route).
+  hours for the selected route (minibus per direction, bus per operator and route).
 - **Long waits.** A wait of 60 minutes or more is shown as hours and leftover
   minutes. A shorter wait stays in minutes. A wait under one minute says Due
   (即將到站).
@@ -289,8 +289,17 @@ Rewrites `web/public/mtr-lines.geojson` from OpenStreetMap/Overpass.
 
 ### 6. Service hours
 
-`web/public/service-hours.json` is checked-in schedule data. Update it by hand
-when a mode, station or route changes its service window. Star Ferry piers are
+`web/public/service-hours.json` is checked-in schedule data. Franchised bus
+windows come from the Transport Department headway feed, one entry per operator
+and route (`bus:KMB:1` is not `bus:CTB:1`). Refresh them with:
+
+```bash
+python3 scripts/fetch-bus-service-hours.py --download
+```
+
+A bus route the feed does not list has no entry. The route panel does not
+substitute the bus default. Update a mode, station or minibus route by hand
+when its service window changes. Star Ferry piers are
 route entries keyed by stop id: Central Pier 7 (`ferry:101339`) and Tsim Sha
 Tsui (`ferry:101119`) run 06:30–23:30, and Wan Chai (`ferry:101118`) runs
 07:30–23:00. Other piers use the ferry default, 03:00–01:00. On Sundays and

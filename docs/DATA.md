@@ -1193,7 +1193,9 @@ A click inside the 90-second Redis TTL does not add an upstream request.
 - **MTR line geometry:** OpenStreetMap, ODbL, extracted by
   `scripts/fetch-mtr-lines.py`.
 - **Service hours:** checked-in schedule data in
-  `web/public/service-hours.json`.
+  `web/public/service-hours.json`. Franchised bus windows are generated from
+  the Transport Department headway feed (`pt-headway-en` GTFS) by
+  `scripts/fetch-bus-service-hours.py`.
 
 ## Official portals
 

@@ -53,12 +53,14 @@ import {
 import { taxiStandInfo, type TaxiLabel } from "./taxi-stand";
 import weatherIcons from "../public/weather-icons.json";
 import {
+  busOperators,
+  busRouteSchedule,
   clockAt,
   isScheduleOpen,
   isStopOpen,
-  minutesOf,
   schedulesForStop,
   serviceHoursLabel,
+  serviceSpanLabel,
   type ServiceHours,
 } from "./service-hours";
 import { mtrDestinationColor, mtrStationColor, type StationColor } from "./mtr-station-color";
@@ -115,6 +117,34 @@ function busOperatorIcon(operator: BusOperator): string {
 function busOperatorLabel(operator: BusOperator, locale: Locale): string {
   if (operator === "ctb") return locale === "en" ? "Citybus" : "城巴";
   return locale === "en" ? "KMB" : "九巴";
+}
+
+const kmbFeedOperators = ["KMB", "LWB", "KMB+CTB", "LWB+CTB"];
+const citybusFeedOperators = ["CTB", "KMB+CTB", "LWB+CTB"];
+
+// A shared route number can be two services. Prefix the operator only when the
+// windows differ, so a joint route does not repeat the same span.
+function busRouteHoursLabel(
+  hours: ServiceHours | null,
+  route: string,
+  locale: Locale,
+  formatTime: (value: string) => string,
+  overnight: (from: string, to: string) => string,
+): string | null {
+  const spans: { name: string; feed: readonly string[] }[] = [
+    { name: locale === "en" ? "KMB" : "九巴", feed: kmbFeedOperators },
+    { name: locale === "en" ? "Citybus" : "城巴", feed: citybusFeedOperators },
+    { name: locale === "en" ? "NLB" : "嶼巴", feed: ["NLB"] },
+  ];
+  const labels = spans.flatMap(({ name, feed }) => {
+    const schedule = busRouteSchedule(hours, route, feed);
+    if (!schedule) return [];
+    return [{ name, label: serviceSpanLabel(schedule, formatTime, overnight) }];
+  });
+  const unique = [...new Set(labels.map((entry) => entry.label))];
+  if (unique.length === 0) return null;
+  if (unique.length === 1) return unique[0];
+  return labels.map((entry) => `${entry.name} ${entry.label}`).join(" · ");
 }
 
 // Terminal stations for the line tooltip. The GeoJSON groups both directions
@@ -283,7 +313,17 @@ export default function Page() {
     let cancelled = false;
     setRouteInfoLoading(true);
     setRouteInfoDirections(null);
+    // Bus hours come from the headway file. Waiting avoids caching the bus
+    // default, or no hours, before that file has loaded.
+    if (active === "bus" && !hours) {
+      setRouteInfoLoading(true);
+      return;
+    }
     const cacheKey = `route-details:v15:${active}:${route}`;
+    const busHours = (operators: readonly string[]) => {
+      const schedule = busRouteSchedule(hours, routeCode, operators);
+      return schedule ? serviceSpanLabel(schedule, t.clock, t.nextDayHours) : null;
+    };
     try {
       const cachedRaw = localStorage.getItem(cacheKey);
       if (cachedRaw) {
@@ -416,11 +456,8 @@ export default function Page() {
               .map((row) => byId.get(`bus:kmb:${row.stop}`))
               .filter(Boolean) as Stop[];
             if (stops.length) {
-              const routeSchedule = hoursRef.current?.routes?.[`bus:${routeCode}`];
-              const busSchedule = routeSchedule?.length ? routeSchedule : hoursRef.current?.modes?.bus;
-              const serviceHours = busSchedule?.length
-                ? serviceHoursLabel(busSchedule, t.clock, t.nextDayHours)
-                : null;
+              // No mode default: a route the headway feed does not list shows no hours.
+              const serviceHours = busHours(kmbFeedOperators);
               dirs.push({ label: orig && dest ? `${orig} → ${dest}` : (bound === "O" ? (locale === "en" ? "Outbound" : "去程") : (locale === "en" ? "Inbound" : "回程")), stops, serviceHours, operator: "kmb" });
             }
           }
@@ -441,12 +478,7 @@ export default function Page() {
               const label = direction === "outbound"
                 ? (orig && dest ? `${orig} → ${dest}` : (locale === "en" ? "Outbound" : "去程"))
                 : (orig && dest ? `${dest} → ${orig}` : (locale === "en" ? "Inbound" : "回程"));
-              const routeSchedule = hoursRef.current?.routes?.[`bus:${routeCode}`];
-              const busSchedule = routeSchedule?.length ? routeSchedule : hoursRef.current?.modes?.bus;
-              const serviceHours = busSchedule?.length
-                ? serviceHoursLabel(busSchedule, t.clock, t.nextDayHours)
-                : null;
-              dirs.push({ label, stops, serviceHours, operator: "ctb" });
+              dirs.push({ label, stops, serviceHours: busHours(citybusFeedOperators), operator: "ctb" });
             }
           }
         } catch {}
@@ -459,8 +491,10 @@ export default function Page() {
         if (matched.length) {
           const schedule = active === "minibus"
             ? (hoursRef.current?.routes?.[`minibus:${routeCode}`] ?? hoursRef.current?.modes?.minibus)
-            : (hoursRef.current?.routes?.[`${active}:${routeCode}`] ?? null);
-          const serviceHours = schedule?.length ? serviceHoursLabel(schedule, t.clock, t.nextDayHours) : null;
+            : null;
+          const serviceHours = active === "bus"
+            ? busHours(busOperators)
+            : schedule?.length ? serviceHoursLabel(schedule, t.clock, t.nextDayHours) : null;
           dirs.push({ label: route, stops: matched, serviceHours, operator: active === "bus" ? busOperatorOf(matched) : undefined });
         }
       }
@@ -489,7 +523,7 @@ export default function Page() {
       }
     })();
     return () => { cancelled = true; };
-  }, [routeInfoOpen, appliedQuery, active, locale]);
+  }, [routeInfoOpen, appliedQuery, active, locale, hours]);
 
   useEffect(() => {
     setBookmarks(readBookmarks());
@@ -1687,7 +1721,7 @@ export default function Page() {
 
   useEffect(() => {
     let cancelled = false;
-    loadCachedJson<ServiceHours>("service-hours", async () => {
+    loadCachedJson<ServiceHours>("service-hours-v2", async () => {
       const response = await fetch(`${basePath}/service-hours.json`);
       if (!response.ok) throw new Error("service-hours");
       return response.json() as Promise<ServiceHours>;
@@ -1704,7 +1738,11 @@ export default function Page() {
       })
       .catch(() => {
         // Without service hours every stop stays open, which matches the map
-        // before this data existed.
+        // before this data existed. An empty file still lets a bus route open
+        // without substituting the mode default.
+        if (cancelled || hoursRef.current) return;
+        hoursRef.current = {};
+        setHours({});
       });
     return () => {
       cancelled = true;
@@ -2215,25 +2253,15 @@ export default function Page() {
             <>
               {(() => {
                 const code = (routeInfoRoute || appliedQuery).trim().toUpperCase();
-                const schedule = active === "minibus"
-                  ? (hours?.routes?.[`minibus:${code}`] ?? hours?.modes?.minibus)
+                const label = active === "minibus"
+                  ? (() => {
+                      const schedule = hours?.routes?.[`minibus:${code}`] ?? hours?.modes?.minibus;
+                      return schedule?.length ? serviceSpanLabel(schedule, t.clock, t.nextDayHours) : null;
+                    })()
                   : active === "bus"
-                    ? (hours?.routes?.[`bus:${code}`] ?? hours?.modes?.bus)
+                    ? busRouteHoursLabel(hours, code, locale, t.clock, t.nextDayHours)
                     : null;
-                if (!schedule?.length) return null;
-                const starts = schedule.map((w) => w.from);
-                const ends = schedule.map((w) => w.to);
-                const fromRaw = starts.reduce((a, b) => (minutesOf(a) <= minutesOf(b) ? a : b));
-                const minStart = minutesOf(fromRaw);
-                const toRaw = ends.reduce((a, b) => {
-                  const am = minutesOf(a) < minStart ? minutesOf(a) + 1440 : minutesOf(a);
-                  const bm = minutesOf(b) < minStart ? minutesOf(b) + 1440 : minutesOf(b);
-                  return am >= bm ? a : b;
-                });
-                const adjustedEnd = minutesOf(toRaw) < minStart ? minutesOf(toRaw) + 1440 : minutesOf(toRaw);
-                const from = t.clock(fromRaw);
-                const to = t.clock(toRaw);
-                const label = adjustedEnd >= 1440 ? t.nextDayHours(from, to) : `${from}–${to}`;
+                if (!label) return null;
                 return (
                   <p style={{ margin: 0, fontSize: "0.9rem" }}>
                     {locale === "en" ? "Service hours" : "服務時間"}: {label}
