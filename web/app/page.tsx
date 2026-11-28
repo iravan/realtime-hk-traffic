@@ -236,7 +236,7 @@ export default function Page() {
     let cancelled = false;
     setRouteInfoLoading(true);
     setRouteInfoDirections(null);
-    const cacheKey = `route-details:v6:${active}:${route}`;
+    const cacheKey = `route-details:v7:${active}:${route}`;
     try {
       const cachedRaw = localStorage.getItem(cacheKey);
       if (cachedRaw) {
@@ -352,7 +352,7 @@ export default function Page() {
               // KMB exposes no per-route hours; show the usual bus window instead.
             const busSchedule = hoursRef.current?.modes?.bus;
             const serviceHours = busSchedule?.length
-              ? `${t.clock(busSchedule[0].from)}–${t.clock(busSchedule[0].to)}`
+              ? serviceHoursLabel(busSchedule, t.clock, t.nextDayHours)
               : null;
               dirs.push({ label: orig && dest ? `${orig} → ${dest}` : (bound === "O" ? (locale === "en" ? "Outbound" : "去程") : (locale === "en" ? "Inbound" : "回程")), stops, serviceHours });
             }
@@ -377,7 +377,7 @@ export default function Page() {
               // Citybus exposes no per-route hours; show the usual bus window instead.
               const busSchedule = hoursRef.current?.modes?.bus;
               const serviceHours = busSchedule?.length
-                ? `${t.clock(busSchedule[0].from)}–${t.clock(busSchedule[0].to)}`
+                ? serviceHoursLabel(busSchedule, t.clock, t.nextDayHours)
                 : null;
               dirs.push({ label, stops, serviceHours });
             }
