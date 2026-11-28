@@ -62,11 +62,13 @@ scope. Taxi stands are places, not vehicles.
   it; the sheet shows that age. An expired snapshot says the snapshot is gone,
   but the stop stays on the map.
 - **Service hours.** `web/public/service-hours.json` holds the static service
-  window for each mode, MTR station, green-minibus route, and Star Ferry pier.
-  Outside its window a stop shrinks to a grey dot and cannot be opened. A ferry
-  pier stays coloured and clickable, and its sheet still shows the hours.
-  Stops served by an overnight route carry `night: true` and stay open and
-  clickable all day.
+  window for each mode, MTR station, green-minibus route, Star Ferry pier, and
+  (new) franchised bus route, the bus windows coming from the official PT
+  headway feed. Outside its window a stop shrinks to a grey dot and cannot be
+  opened. A ferry pier stays coloured and clickable, and its sheet still shows
+  the hours. Stops served by an overnight route carry `night: true` and stay
+  open and clickable all day. The route-details modal also shows the service
+  hours for the selected route (minibus per direction, bus per route).
 - **Long waits.** A wait of 60 minutes or more is shown as hours and leftover
   minutes. A shorter wait stays in minutes. A wait under one minute says Due
   (即將到站).
