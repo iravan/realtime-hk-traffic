@@ -66,8 +66,19 @@ import { ferryDestinationColor } from "./ferry-destination-color";
 import { loadCachedJson } from "./catalogue-cache";
 import { linkedStopId, readLastStop, writeLastStop, writeStopLink } from "./stop-link";
 import { localizeBilingualName, localizeStopName } from "./stop-name";
-import { MINIBUS_STOP_NAME_OVERRIDES } from "./minibus-stop-name-overrides";
 import lineTerminalsJson from "./mtr-line-terminals.json";
+import minibusOverridesJson from "../public/minibus-overrides.json";
+
+type MinibusNamePatch = { name?: string; name_tc?: string; name_en?: string };
+
+function readMinibusOverrides(): Record<string, MinibusNamePatch> {
+  const patches: Record<string, MinibusNamePatch> = {};
+  for (const [key, value] of Object.entries(minibusOverridesJson)) {
+    if (key.startsWith("_") || !value || typeof value !== "object") continue;
+    patches[key] = value as MinibusNamePatch;
+  }
+  return patches;
+}
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const modes = ["mtr", "bus", "minibus", "ferry", "taxi", "tram"] as const;
@@ -212,6 +223,7 @@ export default function Page() {
   const cataloguesRef = useRef<Partial<Record<Mode, Stop[]>>>({});
   const cataloguePromisesRef = useRef(new Map<Mode, Promise<Stop[]>>());
   const hoursRef = useRef<ServiceHours | null>(null);
+  const minibusOverridesRef = useRef(readMinibusOverrides());
   const mtrLinesLoadedRef = useRef(false);
   const mtrLinesLoadingRef = useRef(false);
   const [stops, setStops] = useState<Stop[]>([]);
@@ -220,6 +232,7 @@ export default function Page() {
   const [submitted, setSubmitted] = useState(false);
   const [routeInfoOpen, setRouteInfoOpen] = useState(false);
   const [hours, setHours] = useState<ServiceHours | null>(null);
+  const [minibusOverrides] = useState(readMinibusOverrides);
   const [routeInfoRoute, setRouteInfoRoute] = useState("");
   const [routeInfoDirections, setRouteInfoDirections] = useState<{ label: string; stops: Stop[]; serviceHours?: string | null }[] | null>(null);
   const [routeInfoTab, setRouteInfoTab] = useState(0);
@@ -238,7 +251,7 @@ export default function Page() {
     let cancelled = false;
     setRouteInfoLoading(true);
     setRouteInfoDirections(null);
-    const cacheKey = `route-details:v12:${active}:${route}`;
+    const cacheKey = `route-details:v13:${active}:${route}`;
     try {
       const cachedRaw = localStorage.getItem(cacheKey);
       if (cachedRaw) {
@@ -278,9 +291,9 @@ export default function Page() {
                 .map((row: any) => {
                 const id = `minibus:${row.stop_id}`;
                 const fromCatalogue = byId.get(id);
-                const override = MINIBUS_STOP_NAME_OVERRIDES[row.stop_id];
-                const nameTc = override?.tc ?? row.name_tc;
-                const nameEn = override?.en ?? row.name_en;
+                const override = minibusOverridesRef.current[id];
+                const nameTc = override?.name_tc ?? row.name_tc;
+                const nameEn = override?.name_en ?? row.name_en;
                 const name = (locale === "en" ? nameEn : nameTc) || nameTc || nameEn || "";
                 if (fromCatalogue) {
                   const mergedTc = nameTc || fromCatalogue.name_tc;
@@ -288,9 +301,10 @@ export default function Page() {
                   // Fall back to the catalogue's combined bilingual name when the
                   // route-stop feed omits one language, so localiseStopName can
                   // still split it.
-                  const mergedName = (mergedTc && mergedEn)
-                    ? ((locale === "en" ? mergedEn : mergedTc) || mergedTc || mergedEn)
-                    : fromCatalogue.name;
+                  const mergedName = override?.name
+                    || ((mergedTc && mergedEn)
+                      ? ((locale === "en" ? mergedEn : mergedTc) || mergedTc || mergedEn)
+                      : fromCatalogue.name);
                   return {
                     ...fromCatalogue,
                     name: mergedName,
@@ -301,9 +315,9 @@ export default function Page() {
                 return {
                   id,
                   mode: "minibus" as Mode,
-                  name: (locale === "en" ? row.name_en : row.name_tc) || row.name_tc || row.name_en || "",
-                  name_tc: row.name_tc,
-                  name_en: row.name_en,
+                  name: override?.name || (locale === "en" ? nameEn : nameTc) || nameTc || nameEn || "",
+                  name_tc: nameTc,
+                  name_en: nameEn,
                   latitude: 0,
                   longitude: 0,
                 };
@@ -1452,7 +1466,7 @@ export default function Page() {
     // instead of the older one saved for 24 hours.
     const catalogueKey =
       mode === "minibus"
-        ? "stops-minibus-bilingual"
+        ? "stops-minibus-overrides"
         : mode === "bus"
           ? "stops-bus-routes"
           : mode === "ferry"
@@ -1468,7 +1482,11 @@ export default function Page() {
       return response.json() as Promise<{ stops: Stop[] }>;
     })
       .then(async (body) => {
-        const stops = mode === "taxi" ? await withTaxiKinds(body.stops) : body.stops;
+        const stops = mode === "taxi"
+          ? await withTaxiKinds(body.stops)
+          : mode === "minibus"
+            ? body.stops.map((stop) => applyMinibusOverride(stop, minibusOverridesRef.current))
+            : body.stops;
         cataloguesRef.current[mode] = stops;
         return stops;
       })
@@ -2245,7 +2263,10 @@ export default function Page() {
                         padding: "0.1rem 0.45rem",
                       }}
                     >
-                      {localizeStopName(stop.name, stop.mode, locale, stop.name_tc, stop.name_en)}
+                      {(() => {
+                        const named = stop.mode === "minibus" ? applyMinibusOverride(stop, minibusOverrides) : stop;
+                        return localizeStopName(named.name, named.mode, locale, named.name_tc, named.name_en);
+                      })()}
                     </button>
                   </li>
                 ))}
@@ -2261,9 +2282,9 @@ export default function Page() {
           key={selected.id}
           id={selected.id}
           mode={selected.mode}
-          name={selected.name}
-          nameTc={selected.name_tc}
-          nameEn={selected.name_en}
+          name={(selected.mode === "minibus" ? applyMinibusOverride(selected, minibusOverrides) : selected).name}
+          nameTc={selected.mode === "minibus" ? applyMinibusOverride(selected, minibusOverrides).name_tc : selected.name_tc}
+          nameEn={selected.mode === "minibus" ? applyMinibusOverride(selected, minibusOverrides).name_en : selected.name_en}
           routes={selected.routes}
           latitude={selected.latitude}
           longitude={selected.longitude}
@@ -2367,6 +2388,20 @@ async function withTaxiKinds(stops: Stop[]): Promise<Stop[]> {
     if (!info) return { ...stop, taxi: "urban" as const };
     return { ...stop, taxi: info.kind, taxiType: info.type, taxiHours: info.hours };
   });
+}
+
+function applyMinibusOverride(
+  stop: Stop,
+  patches: Record<string, { name?: string; name_tc?: string; name_en?: string }>,
+): Stop {
+  const patch = patches[stop.id];
+  if (!patch) return stop;
+  return {
+    ...stop,
+    name: patch.name || stop.name,
+    name_tc: patch.name_tc ?? stop.name_tc,
+    name_en: patch.name_en ?? stop.name_en,
+  };
 }
 
 function nearestStop(

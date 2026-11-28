@@ -1,0 +1,8 @@
+{
+  "_about": "Hand-maintained green-minibus stop name patches. Keys are minibus:{stop_id} from the GMB feed. Keys starting with _ are comments. Fields: name (Chinese then English, as stored on the map), name_tc, name_en. Applied at runtime by the page, so an edit here survives a catalogue refresh. See DATA.md, Manual overrides.",
+  "minibus:20013745": {
+    "name": "海晏街 Hoi An Street",
+    "name_tc": "海晏街",
+    "name_en": "Hoi An Street"
+  }
+}

@@ -824,6 +824,24 @@ Run `python3 scripts/fetch-ferry-stops.py` after editing, then
 `python3 -m unittest discover scripts` to check the parser and the
 override rules.
 
+`web/public/minibus-overrides.json` is the same idea for green-minibus stop
+names the GMB route-stop feed splits or translates badly. The page bundles it and applies it over the catalogue, the stop sheet, and a
+route-details list, so a patch survives the next catalogue refresh and does not
+wait for the route-stop request. Changing a name requires a rebuild. Keys are `minibus:{stop_id}`. Keys starting with `_` are comments.
+Set `name` (the bilingual `Chinese English` string the map stores), `name_tc`,
+`name_en`, or any combination. A supplied field replaces the feed; an omitted
+field keeps the feed value.
+
+```json
+{
+  "minibus:20013745": {
+    "name": "筲箕灣道 Shau Kei Wan Road",
+    "name_tc": "筲箕灣道",
+    "name_en": "Shau Kei Wan Road"
+  }
+}
+```
+
 Live departures are still read from `GET /stops/{id}/arrivals`, as above. The
 service window in `web/public/service-hours.json` still applies, and a ferry
 pier stays coloured and clickable outside it.
