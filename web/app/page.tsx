@@ -237,7 +237,7 @@ export default function Page() {
     let cancelled = false;
     setRouteInfoLoading(true);
     setRouteInfoDirections(null);
-    const cacheKey = `route-details:v10:${active}:${route}`;
+    const cacheKey = `route-details:v11:${active}:${route}`;
     try {
       const cachedRaw = localStorage.getItem(cacheKey);
       if (cachedRaw) {
@@ -281,11 +281,19 @@ export default function Page() {
                 const nameEn = row.name_en;
                 const name = (locale === "en" ? nameEn : nameTc) || nameTc || nameEn || "";
                 if (fromCatalogue) {
+                  const mergedTc = nameTc || fromCatalogue.name_tc;
+                  const mergedEn = nameEn || fromCatalogue.name_en;
+                  // Fall back to the catalogue's combined bilingual name when the
+                  // route-stop feed omits one language, so localiseStopName can
+                  // still split it.
+                  const mergedName = (mergedTc && mergedEn)
+                    ? ((locale === "en" ? mergedEn : mergedTc) || mergedTc || mergedEn)
+                    : fromCatalogue.name;
                   return {
                     ...fromCatalogue,
-                    name,
-                    name_tc: nameTc,
-                    name_en: nameEn,
+                    name: mergedName,
+                    name_tc: mergedTc,
+                    name_en: mergedEn,
                   };
                 }
                 return {
