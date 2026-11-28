@@ -217,8 +217,9 @@ export default function Page() {
   const [appliedQuery, setAppliedQuery] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [routeInfoOpen, setRouteInfoOpen] = useState(false);
+  const [hours, setHours] = useState<ServiceHours | null>(null);
   const [routeInfoRoute, setRouteInfoRoute] = useState("");
-  const [routeInfoDirections, setRouteInfoDirections] = useState<{ label: string; stops: Stop[] }[] | null>(null);
+  const [routeInfoDirections, setRouteInfoDirections] = useState<{ label: string; stops: Stop[]; serviceHours?: string | null }[] | null>(null);
   const [routeInfoTab, setRouteInfoTab] = useState(0);
   const [routeInfoLoading, setRouteInfoLoading] = useState(false);
   const kmbRouteStopCacheRef = useRef<any>(null);
@@ -235,7 +236,7 @@ export default function Page() {
     let cancelled = false;
     setRouteInfoLoading(true);
     setRouteInfoDirections(null);
-    const cacheKey = `route-details:v3:${active}:${route}`;
+    const cacheKey = `route-details:v5:${active}:${route}`;
     try {
       const cachedRaw = localStorage.getItem(cacheKey);
       if (cachedRaw) {
@@ -252,7 +253,7 @@ export default function Page() {
     (async () => {
       const catalogue = cataloguesRef.current[active] ?? [];
       const byId = new Map(catalogue.map((stop) => [stop.id, stop]));
-      const dirs: { label: string; stops: Stop[] }[] = [];
+      const dirs: { label: string; stops: Stop[]; serviceHours?: string | null }[] = [];
       if (active === "minibus") {
         const regions = ["HKI", "KLN", "NT"];
         for (const region of regions) {
@@ -287,7 +288,33 @@ export default function Page() {
                 };
               });
             } catch {}
-            if (stops.length) dirs.push({ label, stops });
+            // Derive this direction's service hours from its headway spans.
+            let serviceHours: string | null = null;
+            const headways = (dir.headways ?? []) as any[];
+            if (headways.length) {
+              const starts = headways.map((h) => String(h.start_time ?? "").slice(0, 5)).filter(Boolean);
+              const ends = headways.map((h) => String(h.end_time ?? "").slice(0, 5)).filter(Boolean);
+              if (starts.length && ends.length) {
+                const toMinutes = (value: string) => {
+                  const [h, m] = value.split(":");
+                  return Number(h) * 60 + Number(m);
+                };
+                const fromRaw = starts.reduce((a, b) => (toMinutes(a) <= toMinutes(b) ? a : b));
+                const minStart = toMinutes(fromRaw);
+                const toRaw = ends.reduce((a, b) => {
+                  const am = toMinutes(a) < minStart ? toMinutes(a) + 1440 : toMinutes(a);
+                  const bm = toMinutes(b) < minStart ? toMinutes(b) + 1440 : toMinutes(b);
+                  return am >= bm ? a : b;
+                });
+                // Adjust the chosen end for overnight wrap before formatting.
+                const endMinutes = toMinutes(toRaw);
+                const adjustedEnd = endMinutes < minStart ? endMinutes + 1440 : endMinutes;
+                const from = t.clock(fromRaw);
+                const to = t.clock(toRaw);
+                serviceHours = adjustedEnd >= 1440 ? t.nextDayHours(from, to) : `${from}–${to}`;
+              }
+            }
+            if (stops.length) dirs.push({ label, stops, serviceHours });
           }
           if (dirs.length) break;
         }
@@ -322,7 +349,9 @@ export default function Page() {
               .map((row) => byId.get(`bus:kmb:${row.stop}`))
               .filter(Boolean) as Stop[];
             if (stops.length) {
-              dirs.push({ label: orig && dest ? `${orig} → ${dest}` : (bound === "O" ? (locale === "en" ? "Outbound" : "去程") : (locale === "en" ? "Inbound" : "回程")), stops });
+              // KMB/Citybus expose no per-route hours, so do not fabricate a value.
+            const serviceHours: string | null = null;
+              dirs.push({ label: orig && dest ? `${orig} → ${dest}` : (bound === "O" ? (locale === "en" ? "Outbound" : "去程") : (locale === "en" ? "Inbound" : "回程")), stops, serviceHours });
             }
           }
         } catch {}
@@ -342,7 +371,9 @@ export default function Page() {
               const label = direction === "outbound"
                 ? (orig && dest ? `${orig} → ${dest}` : (locale === "en" ? "Outbound" : "去程"))
                 : (orig && dest ? `${dest} → ${orig}` : (locale === "en" ? "Inbound" : "回程"));
-              dirs.push({ label, stops });
+              // Citybus exposes no per-route hours; mode defaults are not a route's hours.
+              const serviceHours: string | null = null;
+              dirs.push({ label, stops, serviceHours });
             }
           }
         } catch {}
@@ -353,11 +384,25 @@ export default function Page() {
           (stop.routes ?? []).some((r) => r.trim().toLowerCase() === needle),
         );
         if (matched.length) {
-          dirs.push({ label: route, stops: matched });
+          const schedule = active === "minibus"
+            ? (hoursRef.current?.routes?.[`minibus:${routeCode}`] ?? hoursRef.current?.modes?.minibus)
+            : (hoursRef.current?.routes?.[`${active}:${routeCode}`] ?? null);
+          const serviceHours = schedule?.length ? serviceHoursLabel(schedule, t.clock, t.nextDayHours) : null;
+          dirs.push({ label: route, stops: matched, serviceHours });
         }
       }
+      // Drop exact-duplicate direction tabs (same label and stop order), which
+      // KMB service-type variants sometimes repeat.
+      const uniqueDirs: typeof dirs = [];
+      const seen = new Set<string>();
+      for (const dir of dirs) {
+        const key = dir.label;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        uniqueDirs.push(dir);
+      }
       if (cancelled) return;
-      const next = dirs.length ? dirs : null;
+      const next = uniqueDirs.length ? uniqueDirs : null;
       setRouteInfoDirections(next);
       setRouteInfoTab((prev) => Math.min(prev, Math.max(0, (next?.length ?? 1) - 1)));
       setRouteInfoLoading(false);
@@ -371,6 +416,7 @@ export default function Page() {
     })();
     return () => { cancelled = true; };
   }, [routeInfoOpen, appliedQuery, active, locale]);
+
   useEffect(() => {
     setBookmarks(readBookmarks());
   }, []);
@@ -412,7 +458,6 @@ export default function Page() {
   // Set only when a manual locate fails: the platform decides which device steps
   // show, and the reason decides the intro.
   const [locateHelp, setLocateHelp] = useState<{ platform: Platform; denied: boolean } | null>(null);
-  const [hours, setHours] = useState<ServiceHours | null>(null);
   // Null until mount so the static prerender and the first client render agree
   // on what time it is.
   const [now, setNow] = useState<Date | null>(null);
@@ -2097,7 +2142,7 @@ export default function Page() {
               <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
                 {routeInfoDirections.map((dir, index) => (
                   <button
-                    key={dir.label}
+                    key={`${dir.label}-${index}`}
                     type="button"
                     onClick={() => setRouteInfoTab(index)}
                     aria-pressed={routeInfoTab === index}
@@ -2116,6 +2161,11 @@ export default function Page() {
                   </button>
                 ))}
               </div>
+              {routeInfoDirections[routeInfoTab]?.serviceHours ? (
+                <p style={{ margin: 0, color: "var(--ink-soft, inherit)", fontSize: "0.9rem" }}>
+                  {locale === "en" ? "Service hours" : "服務時間"}: {routeInfoDirections[routeInfoTab]?.serviceHours}
+                </p>
+              ) : null}
               <ol style={{ margin: 0, paddingLeft: "1.2rem", display: "grid", gap: "0.35rem", listStyle: "none" }}>
                 {(routeInfoDirections[routeInfoTab]?.stops ?? []).map((stop, index) => (
                   <li key={`${stop.id}-${index}`} style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
