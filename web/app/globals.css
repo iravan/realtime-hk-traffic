@@ -603,6 +603,22 @@ button { cursor: pointer; }
   font-size: 0.8rem;
   font-weight: 700;
 }
+.route-dir-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+/* Paper chip keeps the red KMB bus and yellow Citybus readable on the
+   selected tab, which is itself KMB red. */
+.route-dir-bus {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 1px;
+  border-radius: 0.25rem;
+  background: var(--paper);
+  border: 1px solid rgba(28, 25, 21, 0.12);
+}
 
 @keyframes route-info-bg {
   from { background-color: var(--route-info-color, var(--minibus)); }

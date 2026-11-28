@@ -100,6 +100,23 @@ const categoryIcons: Record<Mode, string> = {
   tram: `${basePath}/icons/tram.svg`,
 };
 
+function busOperatorOf(stops: Stop[]): BusOperator | undefined {
+  for (const stop of stops) {
+    if (stop.id.startsWith("bus:ctb:")) return "ctb";
+    if (stop.id.startsWith("bus:kmb:")) return "kmb";
+  }
+  return undefined;
+}
+
+function busOperatorIcon(operator: BusOperator): string {
+  return operator === "ctb" ? `${basePath}/icons/citybus.svg` : `${basePath}/icons/bus.svg`;
+}
+
+function busOperatorLabel(operator: BusOperator, locale: Locale): string {
+  if (operator === "ctb") return locale === "en" ? "Citybus" : "城巴";
+  return locale === "en" ? "KMB" : "九巴";
+}
+
 // Terminal stations for the line tooltip. The GeoJSON groups both directions
 // into one feature, so the direction-specific `from`/`to` tags in OSM are not
 // suitable. The values are generated from the MTR CSV by
@@ -186,6 +203,16 @@ const selectedDotSize: ExpressionSpecification = [
   1.35,
 ];
 
+type BusOperator = "kmb" | "ctb";
+
+type RouteDirection = {
+  label: string;
+  stops: Stop[];
+  serviceHours?: string | null;
+  // Bus directions only. A route number can exist on both KMB and Citybus.
+  operator?: BusOperator;
+};
+
 type Stop = {
   id: string;
   mode: Mode;
@@ -239,7 +266,7 @@ export default function Page() {
   const [hours, setHours] = useState<ServiceHours | null>(null);
   const [stopNameOverrides] = useState(nameOverrides);
   const [routeInfoRoute, setRouteInfoRoute] = useState("");
-  const [routeInfoDirections, setRouteInfoDirections] = useState<{ label: string; stops: Stop[]; serviceHours?: string | null }[] | null>(null);
+  const [routeInfoDirections, setRouteInfoDirections] = useState<RouteDirection[] | null>(null);
   const [routeInfoTab, setRouteInfoTab] = useState(0);
   const [routeInfoLoading, setRouteInfoLoading] = useState(false);
   const kmbRouteStopCacheRef = useRef<any>(null);
@@ -256,7 +283,7 @@ export default function Page() {
     let cancelled = false;
     setRouteInfoLoading(true);
     setRouteInfoDirections(null);
-    const cacheKey = `route-details:v14:${active}:${route}`;
+    const cacheKey = `route-details:v15:${active}:${route}`;
     try {
       const cachedRaw = localStorage.getItem(cacheKey);
       if (cachedRaw) {
@@ -273,7 +300,7 @@ export default function Page() {
     (async () => {
       const catalogue = cataloguesRef.current[active] ?? [];
       const byId = new Map(catalogue.map((stop) => [stop.id, stop]));
-      const dirs: { label: string; stops: Stop[]; serviceHours?: string | null }[] = [];
+      const dirs: RouteDirection[] = [];
       if (active === "minibus") {
         const regions = ["HKI", "KLN", "NT"];
         for (const region of regions) {
@@ -394,7 +421,7 @@ export default function Page() {
               const serviceHours = busSchedule?.length
                 ? serviceHoursLabel(busSchedule, t.clock, t.nextDayHours)
                 : null;
-              dirs.push({ label: orig && dest ? `${orig} → ${dest}` : (bound === "O" ? (locale === "en" ? "Outbound" : "去程") : (locale === "en" ? "Inbound" : "回程")), stops, serviceHours });
+              dirs.push({ label: orig && dest ? `${orig} → ${dest}` : (bound === "O" ? (locale === "en" ? "Outbound" : "去程") : (locale === "en" ? "Inbound" : "回程")), stops, serviceHours, operator: "kmb" });
             }
           }
         } catch {}
@@ -419,7 +446,7 @@ export default function Page() {
               const serviceHours = busSchedule?.length
                 ? serviceHoursLabel(busSchedule, t.clock, t.nextDayHours)
                 : null;
-              dirs.push({ label, stops, serviceHours });
+              dirs.push({ label, stops, serviceHours, operator: "ctb" });
             }
           }
         } catch {}
@@ -434,15 +461,16 @@ export default function Page() {
             ? (hoursRef.current?.routes?.[`minibus:${routeCode}`] ?? hoursRef.current?.modes?.minibus)
             : (hoursRef.current?.routes?.[`${active}:${routeCode}`] ?? null);
           const serviceHours = schedule?.length ? serviceHoursLabel(schedule, t.clock, t.nextDayHours) : null;
-          dirs.push({ label: route, stops: matched, serviceHours });
+          dirs.push({ label: route, stops: matched, serviceHours, operator: active === "bus" ? busOperatorOf(matched) : undefined });
         }
       }
-      // Drop exact-duplicate direction tabs (same label and stop order), which
-      // KMB service-type variants sometimes repeat.
+      // Drop exact-duplicate direction tabs, which KMB service-type variants
+      // sometimes repeat. Operator stays in the key so a route number shared by
+      // KMB and Citybus keeps both tabs.
       const uniqueDirs: typeof dirs = [];
       const seen = new Set<string>();
       for (const dir of dirs) {
-        const key = dir.label;
+        const key = `${dir.operator ?? ""}\0${dir.label}`;
         if (seen.has(key)) continue;
         seen.add(key);
         uniqueDirs.push(dir);
@@ -2217,26 +2245,37 @@ export default function Page() {
           ) : routeInfoDirections && routeInfoDirections.length ? (
             <div style={{ display: "grid", gap: "0.75rem" }}>
               <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
-                {routeInfoDirections.map((dir, index) => (
-                  <button
-                    key={`${dir.label}-${index}`}
-                    type="button"
-                    onClick={() => setRouteInfoTab(index)}
-                    aria-pressed={routeInfoTab === index}
-                    style={{
-                      border: "1px solid rgba(28, 25, 21, 0.2)",
-                      borderRadius: "0.45rem",
-                      padding: "0.35rem 0.6rem",
-                      cursor: "pointer",
-                      background: routeInfoTab === index ? (active === "bus" ? "var(--bus)" : "var(--minibus)") : "transparent",
-                      color: routeInfoTab === index ? "var(--paper)" : "inherit",
-                      font: "inherit",
-                      textAlign: "left",
-                    }}
-                  >
-                    {dir.label}
-                  </button>
-                ))}
+                {routeInfoDirections.map((dir, index) => {
+                  const operator = dir.operator ?? (active === "bus" ? busOperatorOf(dir.stops) : undefined);
+                  return (
+                    <button
+                      key={`${operator ?? ""}-${dir.label}-${index}`}
+                      type="button"
+                      className="route-dir-tab"
+                      onClick={() => setRouteInfoTab(index)}
+                      aria-pressed={routeInfoTab === index}
+                      style={{
+                        border: "1px solid rgba(28, 25, 21, 0.2)",
+                        borderRadius: "0.45rem",
+                        padding: "0.35rem 0.6rem",
+                        cursor: "pointer",
+                        background: routeInfoTab === index ? (active === "bus" ? "var(--bus)" : "var(--minibus)") : "transparent",
+                        color: routeInfoTab === index ? "var(--paper)" : "inherit",
+                        font: "inherit",
+                        textAlign: "left",
+                      }}
+                    >
+                      {operator ? (
+                        <img
+                          className="route-dir-bus"
+                          src={busOperatorIcon(operator)}
+                          alt={busOperatorLabel(operator, locale)}
+                        />
+                      ) : null}
+                      {dir.label}
+                    </button>
+                  );
+                })}
               </div>
               {routeInfoDirections[routeInfoTab]?.serviceHours ? (
                 <p style={{ margin: 0, color: "var(--ink-soft, inherit)", fontSize: "0.9rem" }}>
