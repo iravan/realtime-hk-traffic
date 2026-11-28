@@ -237,7 +237,7 @@ export default function Page() {
     let cancelled = false;
     setRouteInfoLoading(true);
     setRouteInfoDirections(null);
-    const cacheKey = `route-details:v9:${active}:${route}`;
+    const cacheKey = `route-details:v10:${active}:${route}`;
     try {
       const cachedRaw = localStorage.getItem(cacheKey);
       if (cachedRaw) {
@@ -277,7 +277,17 @@ export default function Page() {
                 .map((row: any) => {
                 const id = `minibus:${row.stop_id}`;
                 const fromCatalogue = byId.get(id);
-                if (fromCatalogue) return fromCatalogue;
+                const nameTc = row.name_tc;
+                const nameEn = row.name_en;
+                const name = (locale === "en" ? nameEn : nameTc) || nameTc || nameEn || "";
+                if (fromCatalogue) {
+                  return {
+                    ...fromCatalogue,
+                    name,
+                    name_tc: nameTc,
+                    name_en: nameEn,
+                  };
+                }
                 return {
                   id,
                   mode: "minibus" as Mode,
