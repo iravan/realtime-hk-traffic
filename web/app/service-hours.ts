@@ -76,7 +76,7 @@ export function clockAt(now: Date, timezone = defaultTimezone): Clock {
   return { day, minute: hour * 60 + minute };
 }
 
-function minutesOf(value: string): number {
+export function minutesOf(value: string): number {
   const [hour, minute] = value.split(":");
   return Number(hour) * 60 + Number(minute);
 }

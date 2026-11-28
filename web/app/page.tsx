@@ -56,6 +56,7 @@ import {
   clockAt,
   isScheduleOpen,
   isStopOpen,
+  minutesOf,
   schedulesForStop,
   serviceHoursLabel,
   type ServiceHours,
@@ -236,7 +237,7 @@ export default function Page() {
     let cancelled = false;
     setRouteInfoLoading(true);
     setRouteInfoDirections(null);
-    const cacheKey = `route-details:v8:${active}:${route}`;
+    const cacheKey = `route-details:v9:${active}:${route}`;
     try {
       const cachedRaw = localStorage.getItem(cacheKey);
       if (cachedRaw) {
@@ -2142,7 +2143,36 @@ export default function Page() {
           onClose={() => setRouteInfoOpen(false)}
         >
           {routeInfoLoading ? (
-            <p>{locale === "en" ? "Loading…" : "載入中…"}</p>
+            <>
+              {(() => {
+                const code = (routeInfoRoute || appliedQuery).trim().toUpperCase();
+                const schedule = active === "minibus"
+                  ? (hours?.routes?.[`minibus:${code}`] ?? hours?.modes?.minibus)
+                  : active === "bus"
+                    ? (hours?.routes?.[`bus:${code}`] ?? hours?.modes?.bus)
+                    : null;
+                if (!schedule?.length) return null;
+                const starts = schedule.map((w) => w.from);
+                const ends = schedule.map((w) => w.to);
+                const fromRaw = starts.reduce((a, b) => (minutesOf(a) <= minutesOf(b) ? a : b));
+                const minStart = minutesOf(fromRaw);
+                const toRaw = ends.reduce((a, b) => {
+                  const am = minutesOf(a) < minStart ? minutesOf(a) + 1440 : minutesOf(a);
+                  const bm = minutesOf(b) < minStart ? minutesOf(b) + 1440 : minutesOf(b);
+                  return am >= bm ? a : b;
+                });
+                const adjustedEnd = minutesOf(toRaw) < minStart ? minutesOf(toRaw) + 1440 : minutesOf(toRaw);
+                const from = t.clock(fromRaw);
+                const to = t.clock(toRaw);
+                const label = adjustedEnd >= 1440 ? t.nextDayHours(from, to) : `${from}–${to}`;
+                return (
+                  <p style={{ margin: 0, fontSize: "0.9rem" }}>
+                    {locale === "en" ? "Service hours" : "服務時間"}: {label}
+                  </p>
+                );
+              })()}
+              <p>{locale === "en" ? "Loading…" : "載入中…"}</p>
+            </>
           ) : routeInfoDirections && routeInfoDirections.length ? (
             <div style={{ display: "grid", gap: "0.75rem" }}>
               <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
