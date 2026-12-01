@@ -639,13 +639,44 @@ export function StopSheet({
               {rows.length === 0 ? (
                 <p className="muted">{t.sheet.noArrivals}</p>
               ) : (
+                <>
+                  {mode === "mtr" ? (
+                    <div style={{ position: "sticky", top: 0, zIndex: 2, display: "flex", gap: "0.4rem", overflowX: "auto", margin: "0.5rem 0", padding: "0.25rem 0", background: "var(--paper)" }}>
+                      {[...new Set(sortedRows.map((r) => r.route))].map((line) => (
+                        <button
+                          key={line}
+                          type="button"
+                          onClick={() => {
+                            document.getElementById(`mtr-line-${line}`)?.scrollIntoView({
+                              behavior: "smooth",
+                              block: "start",
+                            });
+                          }}
+                          style={{
+                            whiteSpace: "nowrap",
+                            padding: "0.35rem 0.6rem",
+                            borderRadius: "999px",
+                            border: "1px solid rgba(28,25,21,0.18)",
+                            background: "transparent",
+                            cursor: "pointer",
+                          }}
+                        >
+                          {locale === "en"
+                            ? MTR_LINE_NAME[line]?.en ?? line
+                            : MTR_LINE_NAME[line]?.zh ?? line}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
                 <ul>
                   {sortedRows.map((row, index) => (
                     <Fragment key={`${row.route}-${index}`}>
                     {(mode === "mtr" || mode === "bus" || mode === "minibus") && (index === 0 || row.route !== sortedRows[index - 1]?.route) ? (
                       <li
+                        id={`mtr-line-${row.route}`}
                         key={`header-${row.route}`}
                         className="mtr-line-header"
+                        style={{ scrollMarginTop: "3rem" }}
                         style={{ listStyle: "none", fontWeight: 700, marginTop: "0.5rem" }}
                       >
                         <span
@@ -733,6 +764,7 @@ export function StopSheet({
                     </Fragment>
                   ))}
                 </ul>
+                    </>
               )}
               {age ? <p className="muted">{t.sheet.updated(age)}</p> : null}
             </>
