@@ -342,6 +342,8 @@ export function StopSheet({
   }, []);
 
   const rows = snapshot ? soonestFirst(snapshot.rows) : [];
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [activeMtrLine, setActiveMtrLine] = useState<string | null>(null);
   const prioritize = (prioritizeRoute || "").trim().toLowerCase();
   const sortedRows =
     mode === "mtr" || mode === "bus" || mode === "minibus"
@@ -358,6 +360,38 @@ export function StopSheet({
           return (a.minutes ?? 0) - (b.minutes ?? 0);
         })
       : rows;
+  const mtrLines = mode === "mtr" ? [...new Set(sortedRows.map((row) => row.route).filter(Boolean))] : [];
+  const mtrLineKey = mtrLines.join("|");
+  useEffect(() => {
+    if (mode !== "mtr" || !mtrLineKey) return;
+    const root = bodyRef.current;
+    if (!root) return;
+    const lines = mtrLineKey.split("|");
+    const current = () => {
+      const top = root.getBoundingClientRect().top;
+      let shown = lines[0];
+      for (const line of lines) {
+        const header = document.getElementById(`mtr-line-${line}`);
+        if (!header) continue;
+        // The section currently under the top of the list owns the highlight.
+        if (header.getBoundingClientRect().top <= top + 8) shown = line;
+      }
+      setActiveMtrLine(shown);
+    };
+    current();
+    root.addEventListener("scroll", current, { passive: true });
+    return () => root.removeEventListener("scroll", current);
+  }, [mode, mtrLineKey]);
+  useEffect(() => {
+    if (!activeMtrLine) return;
+    const tab = document.querySelector<HTMLElement>(`.mtr-line-tab[data-line="${CSS.escape(activeMtrLine)}"]`);
+    const strip = tab?.parentElement;
+    if (!tab || !strip) return;
+    const tabBox = tab.getBoundingClientRect();
+    const stripBox = strip.getBoundingClientRect();
+    if (tabBox.left < stripBox.left) strip.scrollLeft -= stripBox.left - tabBox.left;
+    else if (tabBox.right > stripBox.right) strip.scrollLeft += tabBox.right - stripBox.right;
+  }, [activeMtrLine]);
   const age = snapshot ? ageOf(snapshot.fetched_at, now, t) : "";
   const timetable = snapshot ? !snapshot.live && snapshot.note !== "no-arrivals" : false;
   const station = mode === "mtr" ? mtrStationColor(id) : null;
@@ -602,7 +636,37 @@ export function StopSheet({
           </div>
         </div>
       </header>
-      <div className="body">
+      {mtrLines.length > 0 ? (
+        <div className="mtr-line-tabs" role="tablist">
+          {mtrLines.map((line) => {
+            const current = mtrLines.includes(activeMtrLine ?? "") ? activeMtrLine : mtrLines[0];
+            const selected = line === current;
+            const color = MTR_LINE_COLOR[line] ?? "#11254a";
+            const label = locale === "en" ? MTR_LINE_NAME[line]?.en ?? line : MTR_LINE_NAME[line]?.zh ?? line;
+            return (
+              <button
+                key={line}
+                type="button"
+                role="tab"
+                className="mtr-line-tab"
+                data-line={line}
+                aria-selected={selected}
+                onClick={() => {
+                  document.getElementById(`mtr-line-${line}`)?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                  });
+                }}
+                style={selected ? { background: color, borderColor: color, color: "#fff" } : undefined}
+              >
+                <span className="mtr-line-dot" style={{ background: selected ? "#fff" : color }} aria-hidden="true" />
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+      <div className="body" ref={bodyRef}>
         {mode === "tram" ? (
           <div style={{ padding: "0.5rem 0" }}>
             <button
@@ -639,49 +703,18 @@ export function StopSheet({
               {rows.length === 0 ? (
                 <p className="muted">{t.sheet.noArrivals}</p>
               ) : (
-                <>
-                  {mode === "mtr" ? (
-                    <div style={{ position: "sticky", top: 0, zIndex: 2, display: "flex", gap: "0.4rem", overflowX: "auto", margin: "0.5rem 0", padding: "0.25rem 0", background: "var(--paper)" }}>
-                      {[...new Set(sortedRows.map((r) => r.route))].map((line) => (
-                        <button
-                          key={line}
-                          type="button"
-                          onClick={() => {
-                            document.getElementById(`mtr-line-${line}`)?.scrollIntoView({
-                              behavior: "smooth",
-                              block: "start",
-                            });
-                          }}
-                          style={{
-                            whiteSpace: "nowrap",
-                            padding: "0.35rem 0.6rem",
-                            borderRadius: "999px",
-                            border: "1px solid rgba(28,25,21,0.18)",
-                            background: "transparent",
-                            cursor: "pointer",
-                          }}
-                        >
-                          {locale === "en"
-                            ? MTR_LINE_NAME[line]?.en ?? line
-                            : MTR_LINE_NAME[line]?.zh ?? line}
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
                 <ul>
                   {sortedRows.map((row, index) => (
                     <Fragment key={`${row.route}-${index}`}>
-                    {(mode === "mtr" || mode === "bus" || mode === "minibus") && (index === 0 || row.route !== sortedRows[index - 1]?.route) ? (
+                    {(mode === "bus" || mode === "minibus") && (index === 0 || row.route !== sortedRows[index - 1]?.route) ? (
                       <li
-                        id={`mtr-line-${row.route}`}
                         key={`header-${row.route}`}
                         className="mtr-line-header"
-                        style={{ scrollMarginTop: "3rem" }}
                         style={{ listStyle: "none", fontWeight: 700, marginTop: "0.5rem" }}
                       >
                         <span
                           style={{
-                            backgroundColor: mode === "bus" ? "#e52029" : mode === "minibus" ? "#2f7d4f" : MTR_LINE_COLOR[row.route] ?? "#11254a",
+                            backgroundColor: mode === "bus" ? "#e52029" : "#2f7d4f",
                             display: "inline-block",
                             width: "0.8em",
                             height: "0.8em",
@@ -691,13 +724,15 @@ export function StopSheet({
                           }}
                           aria-hidden="true"
                         />
-                        {mode === "bus" || mode === "minibus" ? row.route : locale === "en"
-                          ? MTR_LINE_NAME[row.route]?.en ?? row.route
-                          : MTR_LINE_NAME[row.route]?.zh ?? row.route}
+                        {row.route}
                         {mode === "bus" ? ` · ${busOperator(id, locale)}` : ""}
                       </li>
                     ) : null}
-                    <li key={`${row.route}-${index}`} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontWeight: row.minutes !== undefined && row.minutes <= 5 ? 700 : undefined }}>
+                    <li
+                      id={mode === "mtr" && (index === 0 || row.route !== sortedRows[index - 1]?.route) ? `mtr-line-${row.route}` : undefined}
+                      key={`${row.route}-${index}`}
+                      style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontWeight: row.minutes !== undefined && row.minutes <= 5 ? 700 : undefined }}
+                    >
                       {mode === "ferry" ? (
                         <div className="ferry-arrival-head">
                           {row.operator ? (
@@ -720,14 +755,24 @@ export function StopSheet({
                       )}
                       {mode === "mtr" ? (
                         <span
-                          style={
-                            index > 0 &&
-                            sortedRows[index - 1]?.route === row.route &&
-                            sortedRows[index - 1]?.destination === row.destination
-                              ? { visibility: "hidden" }
-                              : undefined
-                          }
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "0.4rem",
+                            minWidth: 0,
+                            visibility:
+                              index > 0 &&
+                              sortedRows[index - 1]?.route === row.route &&
+                              sortedRows[index - 1]?.destination === row.destination
+                                ? "hidden"
+                                : undefined,
+                          }}
                         >
+                          <span
+                            className="mtr-line-dot"
+                            style={{ background: MTR_LINE_COLOR[row.route] ?? "#11254a" }}
+                            aria-hidden="true"
+                          />
                           <StationChip name={row.destination} locale={locale} />
                         </span>
                       ) : row.destination ? (
@@ -764,7 +809,6 @@ export function StopSheet({
                     </Fragment>
                   ))}
                 </ul>
-                    </>
               )}
               {age ? <p className="muted">{t.sheet.updated(age)}</p> : null}
             </>

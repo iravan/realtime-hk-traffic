@@ -413,6 +413,40 @@ button { cursor: pointer; }
 .sheet .description { margin-top: 0.6rem; }
 .sheet button { border: 0; background: transparent; min-height: 44px; }
 .sheet .body { overflow: auto; }
+.mtr-line-tabs {
+  display: flex;
+  gap: 0.35rem;
+  flex: none;
+  overflow-x: auto;
+  padding: 0.45rem 1rem;
+  border-bottom: 1px solid rgba(28, 25, 21, 0.12);
+  background: rgba(244, 239, 230, 0.96);
+}
+.sheet .mtr-line-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: none;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 0.7rem;
+  border: 1px solid rgba(28, 25, 21, 0.2);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mtr-line-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  flex: none;
+}
 .ferry-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.75rem; }
 .ferry-tab {
   min-height: 36px;

@@ -168,6 +168,10 @@ const apiBase =
       : "/api");
 
 const pinZoom = 19;
+// Street-level stops start showing as icons one step earlier than the pin
+// zoom. MTR stations are sparse enough to read at that scale; other modes
+// stay clustered until pinZoom.
+const streetZoom = 16;
 
 // Locating only auto-selects a stop it is actually near. A station point sits in
 // the middle of a large paid area, so it gets a wider radius; street stops are
@@ -791,8 +795,15 @@ export default function Page() {
         id: "stop-singles",
         type: "circle",
         source: "stops",
-        filter: ["!", ["has", "point_count"]],
-        minzoom: 17,
+        // An unclustered MTR station is already its logo from street zoom, so
+        // the "1" circle stops there. Every other mode keeps the count until
+        // the pin zoom, which is when its sign takes over.
+        filter: [
+          "all",
+          ["!", ["has", "point_count"]],
+          ["any", ["!=", ["get", "mode"], "mtr"], ["<", ["zoom"], streetZoom]],
+        ],
+        minzoom: 14,
         maxzoom: pinZoom,
         paint: {
           "circle-color": modeColor[activeRef.current],
@@ -805,7 +816,11 @@ export default function Page() {
         id: "stop-single-count",
         type: "symbol",
         source: "stops",
-        filter: ["!", ["has", "point_count"]],
+        filter: [
+          "all",
+          ["!", ["has", "point_count"]],
+          ["any", ["!=", ["get", "mode"], "mtr"], ["<", ["zoom"], streetZoom]],
+        ],
         minzoom: 17,
         maxzoom: pinZoom,
         layout: {
@@ -820,8 +835,14 @@ export default function Page() {
         id: "stops",
         type: "symbol",
         source: "stops",
-        filter: ["!", ["has", "point_count"]],
-        minzoom: pinZoom,
+        // MTR logos start at street level. Other modes stay counts until the
+        // pin zoom, so a dense bus view does not turn into overlapping signs.
+        filter: [
+          "all",
+          ["!", ["has", "point_count"]],
+          ["any", ["==", ["get", "mode"], "mtr"], [">=", ["zoom"], pinZoom]],
+        ],
+        minzoom: streetZoom,
         layout: {
           "icon-image": signImage,
           "icon-anchor": signAnchor,
@@ -1919,7 +1940,10 @@ export default function Page() {
               <span style={{ fontSize: "0.85rem", marginRight: "0.35rem" }}>
                 {locale === "en"
                   ? ["Sun", "Mon", "Tue", "Wed", "Thu.", "Fri", "Sat"][new Date().getDay()]
-                  : ["日", "一", "二", "三", "四", "五", "六"][new Date().getDay()]}
+                  : ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][new Date().getDay()]}
+                {now
+                  ? ` ${t.clock(`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`)}`
+                  : ""}
               </span>
               <span style={{ fontSize: "1.2rem" }}>{weatherEmoji}</span>
               {temperature != null ? (
