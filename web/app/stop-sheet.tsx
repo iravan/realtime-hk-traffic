@@ -666,7 +666,7 @@ export function StopSheet({
                         {mode === "bus" ? ` · ${busOperator(id, locale)}` : ""}
                       </li>
                     ) : null}
-                    <li key={`${row.route}-${index}`} style={{ fontWeight: row.minutes !== undefined && row.minutes <= 5 ? 700 : undefined }}>
+                    <li key={`${row.route}-${index}`} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontWeight: row.minutes !== undefined && row.minutes <= 5 ? 700 : undefined }}>
                       {mode === "ferry" ? (
                         <div className="ferry-arrival-head">
                           {row.operator ? (
@@ -719,14 +719,16 @@ export function StopSheet({
                           </span>
                         )
                       ) : null}
-                      {row.not_departed ? (
-                        <span>
-                          {" "}
-                          · {t.sheet.origin} {t.sheet.notDeparted}
-                        </span>
-                      ) : null}
-                      {row.time && (row.minutes === undefined || row.minutes > 5) ? <span> · {t.clock(row.time)}</span> : null}
-                      <span> · {row.minutes !== undefined ? t.sheet.minutes(row.minutes) : row.time}</span>
+                      <span style={{ whiteSpace: "nowrap" }}>
+                        {row.not_departed ? (
+                          <span>
+                            {" "}
+                            · {t.sheet.origin} {t.sheet.notDeparted}
+                          </span>
+                        ) : null}
+                        {row.time && (row.minutes === undefined || row.minutes > 5) ? <span> · {t.clock(row.time)}</span> : null}
+                        <span> · {row.minutes !== undefined ? t.sheet.minutes(row.minutes) : row.time}</span>
+                      </span>
                     </li>
                     </Fragment>
                   ))}
