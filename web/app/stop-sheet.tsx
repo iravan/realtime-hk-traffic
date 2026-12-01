@@ -349,10 +349,13 @@ export function StopSheet({
           const aMatch = prioritize && (a.route || "").toLowerCase() === prioritize ? 0 : 1;
           const bMatch = prioritize && (b.route || "").toLowerCase() === prioritize ? 0 : 1;
           if (aMatch !== bMatch) return aMatch - bMatch;
-          return (
-            (a.route || "").localeCompare(b.route || "") ||
-            (a.minutes ?? 0) - (b.minutes ?? 0)
-          );
+          const routeCmp = (a.route || "").localeCompare(b.route || "");
+          if (routeCmp) return routeCmp;
+          if (mode === "mtr") {
+            const destinationCmp = (a.destination || "").localeCompare(b.destination || "");
+            if (destinationCmp) return destinationCmp;
+          }
+          return (a.minutes ?? 0) - (b.minutes ?? 0);
         })
       : rows;
   const age = snapshot ? ageOf(snapshot.fetched_at, now, t) : "";
@@ -685,7 +688,17 @@ export function StopSheet({
                         </>
                       )}
                       {mode === "mtr" ? (
-                        <StationChip name={row.destination} locale={locale} />
+                        <span
+                          style={
+                            index > 0 &&
+                            sortedRows[index - 1]?.route === row.route &&
+                            sortedRows[index - 1]?.destination === row.destination
+                              ? { visibility: "hidden" }
+                              : undefined
+                          }
+                        >
+                          <StationChip name={row.destination} locale={locale} />
+                        </span>
                       ) : row.destination ? (
                         mode === "ferry" ? (
                           <FerryDestination name={row.destination} locale={locale} stopId={id} onOpenStop={onOpenStop} />
@@ -712,7 +725,7 @@ export function StopSheet({
                           · {t.sheet.origin} {t.sheet.notDeparted}
                         </span>
                       ) : null}
-                      {(mode === "ferry" || mode === "bus" || mode === "minibus") && row.time ? <span> · {t.clock(row.time)}</span> : null}
+                      {row.time && (row.minutes === undefined || row.minutes > 5) ? <span> · {t.clock(row.time)}</span> : null}
                       <span> · {row.minutes !== undefined ? t.sheet.minutes(row.minutes) : row.time}</span>
                     </li>
                     </Fragment>

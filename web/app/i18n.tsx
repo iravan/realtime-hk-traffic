@@ -141,8 +141,8 @@ function chineseClock(value: string): string {
 }
 
 const en: Messages = {
-  appTitle: "Realtime HK public transport",
-  brand: "Hong Kong public transport",
+  appTitle: "HK transport time",
+  brand: "HK transport time",
   stopsInView: (count) => `${count} stop${count === 1 ? "" : "s"} in view`,
   mode: { mtr: "MTR", bus: "Bus", minibus: "Minibus", ferry: "Ferry", taxi: "Taxi", tram: "Tram" },
   switchLanguage: "Switch language",
@@ -233,8 +233,8 @@ const en: Messages = {
 };
 
 const zhHant: Messages = {
-  appTitle: "香港交通",
-  brand: "香港交通",
+  appTitle: "港時間",
+  brand: "港時間",
   stopsInView: (count) => `畫面中有 ${count} 個站點`,
   mode: { mtr: "港鐵", bus: "巴士", minibus: "小巴", ferry: "渡輪", taxi: "的士", tram: "電車" },
   switchLanguage: "切換語言",

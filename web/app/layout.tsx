@@ -7,11 +7,11 @@ import "./globals.css";
 const description =
   "Live Hong Kong public transport map. Next MTR train, KMB, LWB, Citybus and New Lantao Bus arrivals, green minibus, ferry departures, and taxi stands. 香港交通實時到站：港鐵下班車、九巴、龍運、城巴、新大嶼山巴士、綠色小巴、渡輪、的士站。";
 
-const title = "Realtime HK Traffic 香港交通";
+const title = "港時間 HK transport time";
 const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "https://realtime-hk-traffic.vercel.app";
 const site = `${origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}`;
 const imageAlt =
-  "Realtime HK Traffic, a live map of Hong Kong MTR, buses, minibuses, ferries, and taxi stands. 香港交通實時到站地圖。";
+  "港時間, a live map of Hong Kong MTR, buses, minibuses, ferries, and taxi stands. 港時間實時到站地圖。";
 const image = {
   url: `${site}/og.png`,
   secureUrl: `${site}/og.png`,
@@ -30,9 +30,9 @@ export const viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
-  title: "Realtime HK Traffic",
+  title: "港時間",
   description,
-  applicationName: "Realtime HK Traffic",
+  applicationName: "HK transport time",
   alternates: { canonical: site },
   keywords: [
     "Hong Kong traffic",
@@ -89,7 +89,7 @@ export const metadata: Metadata = {
     locale: "zh_HK",
     alternateLocale: ["en_HK"],
     type: "website",
-    siteName: "Realtime HK Traffic",
+    siteName: "HK transport time",
     url: site,
     images: [image],
   },
@@ -101,7 +101,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: "香港交通",
+    title: "港時間",
     statusBarStyle: "black-translucent",
   },
 };
@@ -109,8 +109,8 @@ export const metadata: Metadata = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "Realtime HK Traffic",
-  alternateName: ["香港交通", "Realtime HK Traffic"],
+  name: "港時間",
+  alternateName: ["HK transport time", "港時間"],
   description,
   url: site,
   image: image.url,

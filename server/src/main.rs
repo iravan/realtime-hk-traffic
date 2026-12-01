@@ -1147,7 +1147,12 @@ async fn mtr_arrivals(http: &reqwest::Client, stop: &Stop) -> Option<Snapshot> {
             }
         }
     }
-    rows.sort_by_key(|row| row.minutes.unwrap_or(i64::MAX));
+    rows.sort_by(|a, b| {
+        a.route
+            .cmp(&b.route)
+            .then_with(|| a.destination.cmp(&b.destination))
+            .then_with(|| a.minutes.unwrap_or(i64::MAX).cmp(&b.minutes.unwrap_or(i64::MAX)))
+    });
     rows.truncate(16);
     Some(Snapshot {
         fetched_at: Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true),

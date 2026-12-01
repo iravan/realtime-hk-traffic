@@ -4,8 +4,8 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Realtime HK Traffic",
-    short_name: "HK Traffic",
+    name: "HK transport time",
+    short_name: "港時間",
     description: "Live Hong Kong public transport map.",
     start_url: "/",
     display: "standalone",
