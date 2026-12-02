@@ -79,19 +79,6 @@ const MTR_LINE_COLOR: Record<string, string> = {
   "761P": "#B6BD00",
 };
 
-const MTR_LINE_NAME: Record<string, { zh: string; en: string }> = {
-  AEL: { zh: "機場快綫", en: "Airport Express" },
-  DRL: { zh: "迪士尼綫", en: "Disneyland Resort Line" },
-  EAL: { zh: "東鐵綫", en: "East Rail Line" },
-  ISL: { zh: "港島綫", en: "Island Line" },
-  KTL: { zh: "觀塘綫", en: "Kwun Tong Line" },
-  SIL: { zh: "南港島綫", en: "South Island Line" },
-  TCL: { zh: "東涌綫", en: "Tung Chung Line" },
-  TKL: { zh: "將軍澳綫", en: "Tseung Kwan O Line" },
-  TML: { zh: "屯馬綫", en: "Tuen Ma Line" },
-  TWL: { zh: "荃灣綫", en: "Tsuen Wan Line" },
-};
-
 type Row = {
   route: string;
   destination: string;
@@ -806,10 +793,7 @@ export function StopSheet({
               : mtrLines[0];
             const selected = line === current;
             const color = MTR_LINE_COLOR[line] ?? "#11254a";
-            const label =
-              locale === "en"
-                ? (MTR_LINE_NAME[line]?.en ?? line)
-                : (MTR_LINE_NAME[line]?.zh ?? line);
+            const label = t.mtrLines[line] ?? line;
             return (
               <button
                 key={line}

@@ -26,11 +26,11 @@ export function LegalPage({ kind }: { kind: "privacy" | "terms" | "attribution" 
           <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
             <path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          {locale === "en" ? "Back" : "返回"}
+          {t.legal.back}
         </button>
         <Link className="legal-brand" href="/">{t.brand}</Link>
         <button type="button" onClick={toggleLocale} aria-label={t.switchLanguage}>
-          {locale === "en" ? "中文" : "EN"}
+          {t.languageName}
         </button>
       </header>
       <article>
@@ -44,10 +44,10 @@ export function LegalPage({ kind }: { kind: "privacy" | "terms" | "attribution" 
         ))}
       </article>
       <footer className="legal-links">
-        <Link href="/">{locale === "en" ? "Map" : "地圖"}</Link>
-        <Link href="/privacy/">{locale === "en" ? "Privacy" : "私隱"}</Link>
-        <Link href="/terms/">{locale === "en" ? "Terms" : "條款"}</Link>
-        <Link href="/attribution/">{locale === "en" ? "Data and licences" : "資料與特許"}</Link>
+        <Link href="/">{t.legal.map}</Link>
+        <Link href="/privacy/">{t.legal.privacy}</Link>
+        <Link href="/terms/">{t.legal.terms}</Link>
+        <Link href="/attribution/">{t.legal.dataAndLicences}</Link>
         <a href="https://github.com/iravan/realtime-hk-traffic/issues/new" target="_blank" rel="noopener noreferrer">
           {t.report}
         </a>

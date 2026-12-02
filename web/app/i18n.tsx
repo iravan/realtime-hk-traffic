@@ -23,7 +23,48 @@ export type Messages = {
   brand: string;
   stopsInView: (count: number) => string;
   mode: Record<Mode, string>;
+  mtrLines: Record<string, string>;
   switchLanguage: string;
+  languageName: string;
+  weekdaysShort: string[];
+  directions: { outbound: string; inbound: string };
+  search: {
+    bus: string;
+    minibus: string;
+    ferry: string;
+    tram: string;
+    other: string;
+    confirm: string;
+    go: string;
+    cancel: string;
+  };
+  legal: {
+    label: string;
+    back: string;
+    map: string;
+    privacy: string;
+    terms: string;
+    data: string;
+    dataAndLicences: string;
+  };
+  routeInfo: {
+    title: string;
+    serviceHours: string;
+    loading: string;
+    noStops: string;
+    operators: { ctb: string; kmb: string; nlb: string };
+  };
+  bookmarks: {
+    only: string;
+    onlyCount: (count: number) => string;
+    empty: string;
+  };
+  consent: {
+    notice: string;
+    privacy: string;
+    reject: string;
+    accept: string;
+  };
   mtrClosedTitle: string;
   ferryClosedTitle: string;
   closedHours: (hours: string) => string;
@@ -170,7 +211,59 @@ const en: Messages = {
   brand: "HK transport time",
   stopsInView: (count) => `${count} stop${count === 1 ? "" : "s"} in view`,
   mode: { mtr: "MTR", bus: "Bus", minibus: "Minibus", ferry: "Ferry", taxi: "Taxi", tram: "Tram" },
+  mtrLines: {
+    AEL: "Airport Express",
+    DRL: "Disneyland Resort Line",
+    EAL: "East Rail Line",
+    ISL: "Island Line",
+    KTL: "Kwun Tong Line",
+    SIL: "South Island Line",
+    TCL: "Tung Chung Line",
+    TKL: "Tseung Kwan O Line",
+    TML: "Tuen Ma Line",
+    TWL: "Tsuen Wan Line",
+  },
   switchLanguage: "Switch language",
+  languageName: "中文",
+  weekdaysShort: ["Sun", "Mon", "Tue", "Wed", "Thu.", "Fri", "Sat"],
+  directions: { outbound: "Outbound", inbound: "Inbound" },
+  search: {
+    bus: "Route, e.g. 86, 281A, 1",
+    minibus: "Route, e.g. 804, 65M",
+    ferry: "Destination, e.g. Central",
+    tram: "Route or stop, e.g. Happy Valley",
+    other: "Station or stop name",
+    confirm: "Confirm search",
+    go: "Go",
+    cancel: "Cancel",
+  },
+  legal: {
+    label: "Legal",
+    back: "Back",
+    map: "Map",
+    privacy: "Privacy",
+    terms: "Terms",
+    data: "Data",
+    dataAndLicences: "Data and licences",
+  },
+  routeInfo: {
+    title: "Route details",
+    serviceHours: "Service hours",
+    loading: "Loading…",
+    noStops: "No stop sequence available.",
+    operators: { ctb: "Citybus", kmb: "KMB", nlb: "NLB" },
+  },
+  bookmarks: {
+    only: "Show bookmarked stops only",
+    onlyCount: (count) => `Show bookmarked stops only, ${count} total`,
+    empty: "No bookmarked stops yet.",
+  },
+  consent: {
+    notice: "Optional, anonymous page-view measurement is off. The map works either way.",
+    privacy: "Privacy",
+    reject: "Reject",
+    accept: "Accept",
+  },
   mtrClosedTitle: "MTR has stopped for the night",
   ferryClosedTitle: "Ferries have stopped for the night",
   closedHours: (hours) => `Service hours ${hours}, Hong Kong time`,
@@ -291,7 +384,59 @@ const zhHant: Messages = {
   brand: "港時間",
   stopsInView: (count) => `畫面中有 ${count} 個站點`,
   mode: { mtr: "港鐵", bus: "巴士", minibus: "小巴", ferry: "渡輪", taxi: "的士", tram: "電車" },
+  mtrLines: {
+    AEL: "機場快綫",
+    DRL: "迪士尼綫",
+    EAL: "東鐵綫",
+    ISL: "港島綫",
+    KTL: "觀塘綫",
+    SIL: "南港島綫",
+    TCL: "東涌綫",
+    TKL: "將軍澳綫",
+    TML: "屯馬綫",
+    TWL: "荃灣綫",
+  },
   switchLanguage: "切換語言",
+  languageName: "EN",
+  weekdaysShort: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"],
+  directions: { outbound: "去程", inbound: "回程" },
+  search: {
+    bus: "路線，例如 86、281A、1",
+    minibus: "路線，例如 804、65M",
+    ferry: "目的地，例如 中環",
+    tram: "路線或站點，例如 跑馬地",
+    other: "車站或站點名稱",
+    confirm: "確認搜尋",
+    go: "搜尋",
+    cancel: "取消",
+  },
+  legal: {
+    label: "法律資訊",
+    back: "返回",
+    map: "地圖",
+    privacy: "私隱",
+    terms: "條款",
+    data: "資料",
+    dataAndLicences: "資料與特許",
+  },
+  routeInfo: {
+    title: "路線詳情",
+    serviceHours: "服務時間",
+    loading: "載入中…",
+    noStops: "未有站序資料。",
+    operators: { ctb: "城巴", kmb: "九巴", nlb: "嶼巴" },
+  },
+  bookmarks: {
+    only: "只顯示收藏站點",
+    onlyCount: (count) => `只顯示收藏站點，共 ${count} 個`,
+    empty: "尚未收藏任何站點。",
+  },
+  consent: {
+    notice: "可選的匿名瀏覽統計現為關閉。不論選擇，地圖都可使用。",
+    privacy: "私隱",
+    reject: "拒絕",
+    accept: "接受",
+  },
   mtrClosedTitle: "港鐵已收車",
   ferryClosedTitle: "渡輪已收船",
   closedHours: (hours) => `服務時間 ${hours}（香港時間）`,

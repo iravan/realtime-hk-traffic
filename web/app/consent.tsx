@@ -35,7 +35,7 @@ function storeChoice(choice: Choice) {
 // Audience measurement stays off until the visitor accepts. The map does not
 // depend on it. A stored rejection is respected on later visits.
 export function Consent() {
-  const { locale } = useI18n();
+  const { t } = useI18n();
   const [choice, setChoice] = useState<Choice | null | "unknown">("unknown");
 
   useEffect(() => {
@@ -43,7 +43,6 @@ export function Consent() {
   }, []);
 
   if (choice === "unknown") return null;
-  const en = locale === "en";
   return (
     <>
       {choice === "accepted" ? (
@@ -55,21 +54,19 @@ export function Consent() {
       {choice == null ? (
         <div className="consent" role="dialog" aria-labelledby="consent-title">
           <p id="consent-title">
-            {en
-              ? "Optional, anonymous page-view measurement is off. The map works either way."
-              : "可選的匿名瀏覽統計現為關閉。不論選擇，地圖都可使用。"}{" "}
-            <Link href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/privacy/`}>{en ? "Privacy" : "私隱"}</Link>
+            {t.consent.notice}{" "}
+            <Link href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/privacy/`}>{t.consent.privacy}</Link>
           </p>
           <div className="consent-actions">
             <button type="button" onClick={() => setChoice(remember("rejected"))}>
-              {en ? "Reject" : "拒絕"}
+              {t.consent.reject}
             </button>
             <button
               type="button"
               className="consent-accept"
               onClick={() => setChoice(remember("accepted"))}
             >
-              {en ? "Accept" : "接受"}
+              {t.consent.accept}
             </button>
           </div>
         </div>

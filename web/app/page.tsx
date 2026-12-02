@@ -16,7 +16,7 @@ import {
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Modal, StopSheet, type TimetableDestination } from "./stop-sheet";
-import { useI18n, type Locale } from "./i18n";
+import { useI18n, type Messages } from "./i18n";
 import { currentPlatform, type Platform } from "./platform";
 import { readBookmarks, writeBookmarks } from "./bookmarks";
 import {
@@ -114,9 +114,8 @@ function busOperatorIcon(operator: BusOperator): string {
   return operator === "ctb" ? `${basePath}/icons/citybus.svg` : `${basePath}/icons/bus.svg`;
 }
 
-function busOperatorLabel(operator: BusOperator, locale: Locale): string {
-  if (operator === "ctb") return locale === "en" ? "Citybus" : "城巴";
-  return locale === "en" ? "KMB" : "九巴";
+function busOperatorLabel(operator: BusOperator, t: Messages): string {
+  return t.routeInfo.operators[operator];
 }
 
 const kmbFeedOperators = ["KMB", "LWB", "KMB+CTB", "LWB+CTB"];
@@ -127,14 +126,14 @@ const citybusFeedOperators = ["CTB", "KMB+CTB", "LWB+CTB"];
 function busRouteHoursLabel(
   hours: ServiceHours | null,
   route: string,
-  locale: Locale,
+  t: Messages,
   formatTime: (value: string) => string,
   overnight: (from: string, to: string) => string,
 ): string | null {
   const spans: { name: string; feed: readonly string[] }[] = [
-    { name: locale === "en" ? "KMB" : "九巴", feed: kmbFeedOperators },
-    { name: locale === "en" ? "Citybus" : "城巴", feed: citybusFeedOperators },
-    { name: locale === "en" ? "NLB" : "嶼巴", feed: ["NLB"] },
+    { name: t.routeInfo.operators.kmb, feed: kmbFeedOperators },
+    { name: t.routeInfo.operators.ctb, feed: citybusFeedOperators },
+    { name: t.routeInfo.operators.nlb, feed: ["NLB"] },
   ];
   const labels = spans.flatMap(({ name, feed }) => {
     const schedule = busRouteSchedule(hours, route, feed);
@@ -273,7 +272,7 @@ type LocateState = "idle" | "locating" | "error";
 // The header clock has its own one-second tick so the page does not rerender
 // the whole map just to roll the minute over.
 function BrandClock() {
-  const { locale, t } = useI18n();
+  const { t } = useI18n();
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     setNow(new Date());
@@ -283,9 +282,7 @@ function BrandClock() {
   const day = new Date().getDay();
   return (
     <span style={{ fontSize: "0.85rem", marginRight: "0.35rem" }}>
-      {locale === "en"
-        ? ["Sun", "Mon", "Tue", "Wed", "Thu.", "Fri", "Sat"][day]
-        : ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][day]}
+      {t.weekdaysShort[day]}
       {now
         ? ` ${t.clock(`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`)}`
         : ""}
@@ -346,7 +343,7 @@ export default function Page() {
       setRouteInfoLoading(true);
       return;
     }
-    const cacheKey = `route-details:v15:${active}:${route}`;
+    const cacheKey = `route-details:v16:${active}:${locale}:${route}`;
     const busHours = (operators: readonly string[]) => {
       const schedule = busRouteSchedule(hours, routeCode, operators);
       return schedule ? serviceSpanLabel(schedule, t.clock, t.nextDayHours) : null;
@@ -485,7 +482,7 @@ export default function Page() {
             if (stops.length) {
               // No mode default: a route the headway feed does not list shows no hours.
               const serviceHours = busHours(kmbFeedOperators);
-              dirs.push({ label: orig && dest ? `${orig} → ${dest}` : (bound === "O" ? (locale === "en" ? "Outbound" : "去程") : (locale === "en" ? "Inbound" : "回程")), stops, serviceHours, operator: "kmb" });
+              dirs.push({ label: orig && dest ? `${orig} → ${dest}` : (bound === "O" ? t.directions.outbound : t.directions.inbound), stops, serviceHours, operator: "kmb" });
             }
           }
         } catch {}
@@ -503,8 +500,8 @@ export default function Page() {
               .filter(Boolean) as Stop[];
             if (stops.length) {
               const label = direction === "outbound"
-                ? (orig && dest ? `${orig} → ${dest}` : (locale === "en" ? "Outbound" : "去程"))
-                : (orig && dest ? `${dest} → ${orig}` : (locale === "en" ? "Inbound" : "回程"));
+                ? (orig && dest ? `${orig} → ${dest}` : t.directions.outbound)
+                : (orig && dest ? `${dest} → ${orig}` : t.directions.inbound);
               dirs.push({ label, stops, serviceHours: busHours(citybusFeedOperators), operator: "ctb" });
             }
           }
@@ -550,7 +547,7 @@ export default function Page() {
       }
     })();
     return () => { cancelled = true; };
-  }, [routeInfoOpen, appliedQuery, active, locale, hours]);
+  }, [routeInfoOpen, appliedQuery, active, locale, hours, t]);
 
   useEffect(() => {
     setBookmarks(readBookmarks());
@@ -1981,14 +1978,14 @@ export default function Page() {
                 <path d="M3 12h18" />
                 <path d="M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" />
               </svg>
-              {locale === "en" ? "中文" : "EN"}
+              {t.languageName}
             </button>
           </div>
           <p>{t.stopsInView(stops.length)}</p>
-          <nav className="legal-nav" aria-label={locale === "en" ? "Legal" : "法律資訊"}>
-            <a href={`${basePath}/privacy/`}>{locale === "en" ? "Privacy" : "私隱"}</a>
-            <a href={`${basePath}/terms/`}>{locale === "en" ? "Terms" : "條款"}</a>
-            <a href={`${basePath}/attribution/`}>{locale === "en" ? "Data" : "資料"}</a>
+          <nav className="legal-nav" aria-label={t.legal.label}>
+            <a href={`${basePath}/privacy/`}>{t.legal.privacy}</a>
+            <a href={`${basePath}/terms/`}>{t.legal.terms}</a>
+            <a href={`${basePath}/attribution/`}>{t.legal.data}</a>
           </nav>
           <div className="stop-filter-row">
             <img className="stop-filter-mode-icon" src={categoryIcons[active]} alt="" />
@@ -2025,16 +2022,16 @@ export default function Page() {
                   }
                 }
               }}
-              placeholder={filterPlaceholder(active, locale)}
-              aria-label={filterPlaceholder(active, locale)}
+              placeholder={filterPlaceholder(active, t)}
+              aria-label={filterPlaceholder(active, t)}
               disabled={bookmarkOnly || submitted}
             />
             {submitted ? (
               <button
                 type="button"
                 className="route-info"
-                aria-label={locale === "en" ? "Route details" : "路線詳情"}
-                title={locale === "en" ? "Route details" : "路線詳情"}
+                aria-label={t.routeInfo.title}
+                title={t.routeInfo.title}
                 onClick={() => {
                   setRouteInfoRoute(appliedQuery);
                   setRouteInfoOpen(true);
@@ -2100,17 +2097,17 @@ export default function Page() {
               }}
               disabled={bookmarkOnly}
               style={{ background: modeColor[active], color: "#fff" }}
-              aria-label={locale === "en" ? "Confirm search" : "確認搜尋"}
+              aria-label={t.search.confirm}
             >
-              {submitted ? (locale === "en" ? "Cancel" : "取消") : (locale === "en" ? "Go" : "搜尋")}
+              {submitted ? t.search.cancel : t.search.go}
             </button>
             {bookmarks.size > 0 ? (
               <button
                 type="button"
                 className="bookmark-search"
                 aria-pressed={bookmarkOnly}
-                aria-label={locale === "en" ? `Show bookmarked stops only, ${bookmarks.size} total` : `只顯示收藏站點，共 ${bookmarks.size} 個`}
-                title={locale === "en" ? "Show bookmarked stops only" : "只顯示收藏站點"}
+                aria-label={t.bookmarks.onlyCount(bookmarks.size)}
+                title={t.bookmarks.only}
                 onClick={() => {
                   setBookmarkOnly((on) => {
                     const next = !on;
@@ -2135,7 +2132,7 @@ export default function Page() {
             <div className="bookmark-list">
               {bookmarkedStops.length === 0 ? (
                 <p className="bookmark-list-empty">
-                  {locale === "en" ? "No bookmarked stops yet." : "尚未收藏任何站點。"}
+                  {t.bookmarks.empty}
                 </p>
               ) : (
                 bookmarkedStops.map((stop) => (
@@ -2168,6 +2165,8 @@ export default function Page() {
                 type="button"
                 data-mode={mode}
                 aria-pressed={active === mode}
+                aria-label={t.mode[mode]}
+                title={t.mode[mode]}
                 className={active === mode ? "on" : ""}
                 onClick={() => {
                   if (mode === active) return;
@@ -2290,8 +2289,8 @@ export default function Page() {
       </div>
       {routeInfoOpen ? (
         <Modal
-          title={locale === "en" ? "Route details" : "路線詳情"}
-          closeLabel={locale === "en" ? "Close" : "關閉"}
+          title={t.routeInfo.title}
+          closeLabel={t.sheet.close}
           onClose={() => setRouteInfoOpen(false)}
         >
           {routeInfoLoading ? (
@@ -2304,16 +2303,16 @@ export default function Page() {
                       return schedule?.length ? serviceSpanLabel(schedule, t.clock, t.nextDayHours) : null;
                     })()
                   : active === "bus"
-                    ? busRouteHoursLabel(hours, code, locale, t.clock, t.nextDayHours)
+                    ? busRouteHoursLabel(hours, code, t, t.clock, t.nextDayHours)
                     : null;
                 if (!label) return null;
                 return (
                   <p style={{ margin: 0, fontSize: "0.9rem" }}>
-                    {locale === "en" ? "Service hours" : "服務時間"}: {label}
+                    {t.routeInfo.serviceHours}: {label}
                   </p>
                 );
               })()}
-              <p>{locale === "en" ? "Loading…" : "載入中…"}</p>
+              <p>{t.routeInfo.loading}</p>
             </>
           ) : routeInfoDirections && routeInfoDirections.length ? (
             <div style={{ display: "grid", gap: "0.75rem" }}>
@@ -2342,7 +2341,7 @@ export default function Page() {
                         <img
                           className="route-dir-bus"
                           src={busOperatorIcon(operator)}
-                          alt={busOperatorLabel(operator, locale)}
+                          alt={busOperatorLabel(operator, t)}
                         />
                       ) : null}
                       {dir.label}
@@ -2352,7 +2351,7 @@ export default function Page() {
               </div>
               {routeInfoDirections[routeInfoTab]?.serviceHours ? (
                 <p style={{ margin: 0, color: "var(--ink-soft, inherit)", fontSize: "0.9rem" }}>
-                  {locale === "en" ? "Service hours" : "服務時間"}: {routeInfoDirections[routeInfoTab]?.serviceHours}
+                  {t.routeInfo.serviceHours}: {routeInfoDirections[routeInfoTab]?.serviceHours}
                 </p>
               ) : null}
               <ol style={{ margin: 0, paddingLeft: "1.2rem", display: "grid", gap: "0.35rem", listStyle: "none" }}>
@@ -2388,7 +2387,7 @@ export default function Page() {
               </ol>
             </div>
           ) : (
-            <p>{locale === "en" ? "No stop sequence available." : "未有站序資料。"}</p>
+            <p>{t.routeInfo.noStops}</p>
           )}
         </Modal>
       ) : null}
@@ -2647,12 +2646,12 @@ function bookmarkedCount(bookmarks: Set<string>, mode: Mode): number {
   return count;
 }
 
-function filterPlaceholder(mode: Mode, locale: Locale): string {
-  if (mode === "bus") return locale === "en" ? "Route, e.g. 86, 281A, 1" : "路線，例如 86、281A、1";
-  if (mode === "minibus") return locale === "en" ? "Route, e.g. 804, 65M" : "路線，例如 804、65M";
-  if (mode === "ferry") return locale === "en" ? "Destination, e.g. Central" : "目的地，例如 中環";
-  if (mode === "tram") return locale === "en" ? "Route or stop, e.g. Happy Valley" : "路線或站點，例如 跑馬地";
-  return locale === "en" ? "Station or stop name" : "車站或站點名稱";
+function filterPlaceholder(mode: Mode, t: Messages): string {
+  if (mode === "bus") return t.search.bus;
+  if (mode === "minibus") return t.search.minibus;
+  if (mode === "ferry") return t.search.ferry;
+  if (mode === "tram") return t.search.tram;
+  return t.search.other;
 }
 
 function matchesQuery(stop: Stop, query: string): boolean {
