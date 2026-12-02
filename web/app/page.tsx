@@ -270,6 +270,29 @@ type Fix = { latitude: number; longitude: number };
 // stays quiet, so a denied permission does not open on a red button.
 type LocateState = "idle" | "locating" | "error";
 
+// The header clock has its own one-second tick so the page does not rerender
+// the whole map just to roll the minute over.
+function BrandClock() {
+  const { locale, t } = useI18n();
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    setNow(new Date());
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const day = new Date().getDay();
+  return (
+    <span style={{ fontSize: "0.85rem", marginRight: "0.35rem" }}>
+      {locale === "en"
+        ? ["Sun", "Mon", "Tue", "Wed", "Thu.", "Fri", "Sat"][day]
+        : ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][day]}
+      {now
+        ? ` ${t.clock(`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`)}`
+        : ""}
+    </span>
+  );
+}
+
 export default function Page() {
   const { locale, t, toggleLocale } = useI18n();
   const container = useRef<HTMLDivElement>(null);
@@ -1937,14 +1960,7 @@ export default function Page() {
           <h1>{t.brand}</h1>
           <div className="brand-head">
             <div className="brand-weather" aria-hidden="true">
-              <span style={{ fontSize: "0.85rem", marginRight: "0.35rem" }}>
-                {locale === "en"
-                  ? ["Sun", "Mon", "Tue", "Wed", "Thu.", "Fri", "Sat"][new Date().getDay()]
-                  : ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][new Date().getDay()]}
-                {now
-                  ? ` ${t.clock(`${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`)}`
-                  : ""}
-              </span>
+              <BrandClock />
               <span style={{ fontSize: "1.2rem" }}>{weatherEmoji}</span>
               {temperature != null ? (
                 <span style={{ color: temperature < 18 ? "#2563eb" : temperature > 27 ? "#dc2626" : undefined }}>

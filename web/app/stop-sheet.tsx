@@ -384,11 +384,27 @@ export function StopSheet({
   }, [state]);
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 15000);
+    const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  const rows = snapshot ? soonestFirst(snapshot.rows) : [];
+  // The feed reports whole minutes at snapshot time. Count them down against the
+  // snapshot's timestamp so the list keeps moving between the 60-second polls.
+  const fetchedAt = snapshot ? Date.parse(snapshot.fetched_at) : Number.NaN;
+  const elapsedMinutes = Number.isNaN(fetchedAt)
+    ? 0
+    : Math.max(0, Math.floor((now - fetchedAt) / 60000));
+  const rows = snapshot
+    ? soonestFirst(
+        elapsedMinutes
+          ? snapshot.rows.map((row) =>
+              row.minutes === undefined
+                ? row
+                : { ...row, minutes: Math.max(0, row.minutes - elapsedMinutes) },
+            )
+          : snapshot.rows,
+      )
+    : [];
   const bodyRef = useRef<HTMLDivElement>(null);
   const [activeMtrLine, setActiveMtrLine] = useState<string | null>(null);
   const prioritize = (prioritizeRoute || "").trim().toLowerCase();
