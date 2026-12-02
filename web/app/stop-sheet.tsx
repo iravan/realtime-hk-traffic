@@ -1,18 +1,47 @@
 "use client";
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import { useI18n, type Locale, type Messages } from "./i18n";
-import { mtrDestinationColor, mtrStationColor, type StationColor } from "./mtr-station-color";
+import {
+  mtrDestinationColor,
+  mtrStationColor,
+  type StationColor,
+} from "./mtr-station-color";
 import { ferryDestinationColor } from "./ferry-destination-color";
-import { loadTaxiKindImages, loadVehicleImages, citybusIconUrl, ferryBoatIconUrl, isCitybus, isLantauBus, isLightRail, isStarFerry, lantauBusIconUrl, lightRailIconUrl, modeColor, stopIconUrl, type Mode, type TaxiKind } from "./stop-icon";
+import {
+  loadTaxiKindImages,
+  loadVehicleImages,
+  citybusIconUrl,
+  ferryBoatIconUrl,
+  isCitybus,
+  isLantauBus,
+  isLightRail,
+  isStarFerry,
+  lantauBusIconUrl,
+  lightRailIconUrl,
+  modeColor,
+  stopIconUrl,
+  type Mode,
+  type TaxiKind,
+} from "./stop-icon";
 import { loadCachedJson } from "./catalogue-cache";
 import { stopPath } from "./stop-link";
 import { localizeBilingualName, localizeStopName } from "./stop-name";
 import bundledFerryLinks from "./ferry-links.json";
 import type { TaxiLabel } from "./taxi-stand";
 // public holidays loaded in FerryTimetable via fetch
-let ferryLinks: Record<string, string> = bundledFerryLinks as unknown as Record<string, string>;
+let ferryLinks: Record<string, string> = bundledFerryLinks as unknown as Record<
+  string,
+  string
+>;
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 // On Vercel the API is same-origin behind the /api rewrite. A static host such
@@ -84,11 +113,23 @@ type State = "loading" | "waiting" | "gone" | "error";
 
 type TimetableSession = { time: string; remark: string; operator: string };
 
-type TimetableBand = { from: string; to: string; frequency: string; operator: string };
+type TimetableBand = {
+  from: string;
+  to: string;
+  frequency: string;
+  operator: string;
+};
 
-type TimetableDay = { day: string; sessions: TimetableSession[]; bands: TimetableBand[] };
+type TimetableDay = {
+  day: string;
+  sessions: TimetableSession[];
+  bands: TimetableBand[];
+};
 
-export type TimetableDestination = { destination: string; days: TimetableDay[] };
+export type TimetableDestination = {
+  destination: string;
+  days: TimetableDay[];
+};
 
 // The day groups server/scripts/ferry_timetables.py files every sailing under.
 const FERRY_WEEKDAYS = "Mondays to Fridays except public holidays";
@@ -209,7 +250,10 @@ export function StopSheet({
       return response.json() as Promise<Facility[]>;
     })
       .then((body) => {
-        if (!cancelled) setFacility(body.find((entry) => entry.station_code === code) ?? null);
+        if (!cancelled)
+          setFacility(
+            body.find((entry) => entry.station_code === code) ?? null,
+          );
       })
       .catch(() => {
         // A missing catalogue only hides the facility icons.
@@ -227,18 +271,21 @@ export function StopSheet({
     let cancelled = false;
     // A deep link opens the sheet before the SVG artwork has loaded. Drawing
     // then keeps the plain fallback instead of the full sign.
-    void Promise.all([loadVehicleImages(basePath), loadTaxiKindImages(basePath)]).then(() => {
+    void Promise.all([
+      loadVehicleImages(basePath),
+      loadTaxiKindImages(basePath),
+    ]).then(() => {
       if (!cancelled) {
         setSign(
           mode === "mtr" && isLightRail(id)
-             ? lightRailIconUrl()
-             : mode === "ferry" && !isStarFerry(id)
-               ? ferryBoatIconUrl()
-               : mode === "bus" && isCitybus(id)
-                 ? citybusIconUrl()
-                 : mode === "bus" && isLantauBus(id)
-                   ? lantauBusIconUrl()
-                   : stopIconUrl(mode),
+            ? lightRailIconUrl()
+            : mode === "ferry" && !isStarFerry(id)
+              ? ferryBoatIconUrl()
+              : mode === "bus" && isCitybus(id)
+                ? citybusIconUrl()
+                : mode === "bus" && isLantauBus(id)
+                  ? lantauBusIconUrl()
+                  : stopIconUrl(mode),
         );
       }
     });
@@ -348,19 +395,26 @@ export function StopSheet({
   const sortedRows =
     mode === "mtr" || mode === "bus" || mode === "minibus"
       ? [...rows].sort((a, b) => {
-          const aMatch = prioritize && (a.route || "").toLowerCase() === prioritize ? 0 : 1;
-          const bMatch = prioritize && (b.route || "").toLowerCase() === prioritize ? 0 : 1;
+          const aMatch =
+            prioritize && (a.route || "").toLowerCase() === prioritize ? 0 : 1;
+          const bMatch =
+            prioritize && (b.route || "").toLowerCase() === prioritize ? 0 : 1;
           if (aMatch !== bMatch) return aMatch - bMatch;
           const routeCmp = (a.route || "").localeCompare(b.route || "");
           if (routeCmp) return routeCmp;
           if (mode === "mtr") {
-            const destinationCmp = (a.destination || "").localeCompare(b.destination || "");
+            const destinationCmp = (a.destination || "").localeCompare(
+              b.destination || "",
+            );
             if (destinationCmp) return destinationCmp;
           }
           return (a.minutes ?? 0) - (b.minutes ?? 0);
         })
       : rows;
-  const mtrLines = mode === "mtr" ? [...new Set(sortedRows.map((row) => row.route).filter(Boolean))] : [];
+  const mtrLines =
+    mode === "mtr"
+      ? [...new Set(sortedRows.map((row) => row.route).filter(Boolean))]
+      : [];
   const mtrLineKey = mtrLines.join("|");
   useEffect(() => {
     if (mode !== "mtr" || !mtrLineKey) return;
@@ -384,20 +438,33 @@ export function StopSheet({
   }, [mode, mtrLineKey]);
   useEffect(() => {
     if (!activeMtrLine) return;
-    const tab = document.querySelector<HTMLElement>(`.mtr-line-tab[data-line="${CSS.escape(activeMtrLine)}"]`);
+    const tab = document.querySelector<HTMLElement>(
+      `.mtr-line-tab[data-line="${CSS.escape(activeMtrLine)}"]`,
+    );
     const strip = tab?.parentElement;
     if (!tab || !strip) return;
     const tabBox = tab.getBoundingClientRect();
     const stripBox = strip.getBoundingClientRect();
-    if (tabBox.left < stripBox.left) strip.scrollLeft -= stripBox.left - tabBox.left;
-    else if (tabBox.right > stripBox.right) strip.scrollLeft += tabBox.right - stripBox.right;
+    if (tabBox.left < stripBox.left)
+      strip.scrollLeft -= stripBox.left - tabBox.left;
+    else if (tabBox.right > stripBox.right)
+      strip.scrollLeft += tabBox.right - stripBox.right;
   }, [activeMtrLine]);
   const age = snapshot ? ageOf(snapshot.fetched_at, now, t) : "";
-  const timetable = snapshot ? !snapshot.live && snapshot.note !== "no-arrivals" : false;
+  const timetable = snapshot
+    ? !snapshot.live && snapshot.note !== "no-arrivals"
+    : false;
   const station = mode === "mtr" ? mtrStationColor(id) : null;
   const routeChipsRaw =
     mode === "bus" || mode === "minibus"
-      ? [...new Set((routes && routes.length ? routes : rows.map((r) => r.route)).filter(Boolean))]
+      ? [
+          ...new Set(
+            (routes && routes.length
+              ? routes
+              : rows.map((r) => r.route)
+            ).filter(Boolean),
+          ),
+        ]
       : [];
   const routeChips = prioritize
     ? [
@@ -408,16 +475,30 @@ export function StopSheet({
   const description =
     mode === "taxi" ? (
       <>
-        {taxiType ? <p className="muted">{locale === "en" ? taxiType.en : taxiType.tc}</p> : null}
+        {taxiType ? (
+          <p className="muted">{locale === "en" ? taxiType.en : taxiType.tc}</p>
+        ) : null}
         <p className="muted">{t.sheet.hours}</p>
-        <p>{taxiHours ? (locale === "en" ? taxiHours.en : taxiHours.tc) : t.sheet.taxiAllDay}</p>
+        <p>
+          {taxiHours
+            ? locale === "en"
+              ? taxiHours.en
+              : taxiHours.tc
+            : t.sheet.taxiAllDay}
+        </p>
       </>
     ) : mode === "ferry" ? (
       <>
         {(destinations ?? []).length > 0 ? (
           <div className="ferry-destinations">
             {(destinations ?? []).map((destination, index) => (
-              <FerryDestination key={`${destination}-${index}`} name={destination} locale={locale} stopId={id} onOpenStop={onOpenStop} />
+              <FerryDestination
+                key={`${destination}-${index}`}
+                name={destination}
+                locale={locale}
+                stopId={id}
+                onOpenStop={onOpenStop}
+              />
             ))}
           </div>
         ) : null}
@@ -432,7 +513,11 @@ export function StopSheet({
             collapseLabel={t.sheet.showFewerRoutes}
           >
             {routes.map((route) => (
-              <span key={route} className="station-chip" style={{ background: modeColor.tram, color: "#fff" }}>
+              <span
+                key={route}
+                className="station-chip"
+                style={{ background: modeColor.tram, color: "#fff" }}
+              >
                 {localizeBilingualName(route, locale)}
               </span>
             ))}
@@ -449,7 +534,11 @@ export function StopSheet({
   return (
     <aside className={mode === "ferry" ? "sheet ferry-compact" : "sheet"}>
       <header
-        className={station ? ["station", station.badge].filter(Boolean).join(" ") : undefined}
+        className={
+          station
+            ? ["station", station.badge].filter(Boolean).join(" ")
+            : undefined
+        }
         style={
           station && !station.badge
             ? { background: station.color, color: station.font }
@@ -477,7 +566,6 @@ export function StopSheet({
                 <h2>{localizeStopName(name, mode, locale, nameTc, nameEn)}</h2>
               </div>
               <div className="sheet-actions">
-
                 <MapMenu
                   latitude={latitude}
                   longitude={longitude}
@@ -510,7 +598,12 @@ export function StopSheet({
                       key={route}
                       className="station-chip"
                       onClick={() => onOpenRoute?.(route)}
-                      style={{ background: mode === "minibus" ? "#2f7d4f" : "#e52029", color: "#fff", fontWeight: 600, cursor: onOpenRoute ? "pointer" : "default" }}
+                      style={{
+                        background: mode === "minibus" ? "#2f7d4f" : "#e52029",
+                        color: "#fff",
+                        fontWeight: 600,
+                        cursor: onOpenRoute ? "pointer" : "default",
+                      }}
                     >
                       {localizeBilingualName(route, locale)}
                     </span>
@@ -520,129 +613,197 @@ export function StopSheet({
             ) : null}
             {true ? (
               <>
-              <section className={description ? "description" : "description icon-only"}>
-                {description}
-                <div className="icon-row">
-                  {toilet ? (
-                    <ToiletMenu
-                      toilet={toilet}
-                      layout={layout}
-                      locale={locale}
-                      station={station}
-                      label={t.sheet.toilet}
-                      closeLabel={t.sheet.close}
-                      pdfLabel={t.sheet.toiletLayout}
-                    />
-                  ) : null}
-                  {water ? (
-                    <WaterMenu
-                      water={water}
-                      layout={layout}
-                      locale={locale}
-                      station={station}
-                      label={locale === "en" ? "Water dispenser" : "飲水機"}
-                      closeLabel={t.sheet.close}
-                      pdfLabel={t.sheet.toiletLayout}
-                    />
-                  ) : null}
-                  {babycare ? (
-                    <BabycareMenu
-                      babycare={babycare}
-                      layout={layout}
-                      locale={locale}
-                      station={station}
-                      label={locale === "en" ? "Babycare room" : "育嬰室"}
-                      closeLabel={t.sheet.close}
-                      pdfLabel={t.sheet.toiletLayout}
-                    />
-                  ) : null}
-                  {mode === "mtr" && !isLightRail(id) ? (
-                    <WifiMenu
-                      locale={locale}
-                      station={station}
-                      label="Wi-Fi"
-                      closeLabel={t.sheet.close}
-                    />
-                  ) : null}
-                  {mode !== "ferry" && mode !== "tram" ? (
-                    <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "0.25rem" }}>
-                      <ShareStop
-                        id={id}
-                        label={t.sheet.share}
-                        copyLabel={t.sheet.copy}
-                        copiedLabel={t.sheet.copied}
+                <section
+                  className={
+                    description ? "description" : "description icon-only"
+                  }
+                >
+                  {description}
+                  <div className="icon-row">
+                    {toilet ? (
+                      <ToiletMenu
+                        toilet={toilet}
+                        layout={layout}
+                        locale={locale}
+                        station={station}
+                        label={t.sheet.toilet}
+                        closeLabel={t.sheet.close}
+                        pdfLabel={t.sheet.toiletLayout}
+                      />
+                    ) : null}
+                    {water ? (
+                      <WaterMenu
+                        water={water}
+                        layout={layout}
+                        locale={locale}
+                        station={station}
+                        label={locale === "en" ? "Water dispenser" : "飲水機"}
+                        closeLabel={t.sheet.close}
+                        pdfLabel={t.sheet.toiletLayout}
+                      />
+                    ) : null}
+                    {babycare ? (
+                      <BabycareMenu
+                        babycare={babycare}
+                        layout={layout}
+                        locale={locale}
+                        station={station}
+                        label={locale === "en" ? "Babycare room" : "育嬰室"}
+                        closeLabel={t.sheet.close}
+                        pdfLabel={t.sheet.toiletLayout}
+                      />
+                    ) : null}
+                    {mode === "mtr" && !isLightRail(id) ? (
+                      <WifiMenu
+                        locale={locale}
+                        station={station}
+                        label="Wi-Fi"
                         closeLabel={t.sheet.close}
                       />
-                      <button
-                        type="button"
-                        className="sheet-icon"
-                        aria-label={bookmarked ? (locale === "en" ? "Remove bookmark" : "取消收藏") : locale === "en" ? "Bookmark" : "收藏"}
-                        aria-pressed={bookmarked}
-                        onClick={onToggleBookmark}
+                    ) : null}
+                    {mode !== "ferry" && mode !== "tram" ? (
+                      <div
+                        style={{
+                          marginLeft: "auto",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "0.25rem",
+                        }}
                       >
-                        <svg viewBox="0 0 24 24" aria-hidden="true" fill={bookmarked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
-                          <path d="M6 3h12v18l-6-4.5L6 21z" />
-                        </svg>
-                      </button>
-                    </div>
-                  ) : null}
-                </div>
-              </section>
+                        <ShareStop
+                          id={id}
+                          label={t.sheet.share}
+                          copyLabel={t.sheet.copy}
+                          copiedLabel={t.sheet.copied}
+                          closeLabel={t.sheet.close}
+                        />
+                        <button
+                          type="button"
+                          className="sheet-icon"
+                          aria-label={
+                            bookmarked
+                              ? locale === "en"
+                                ? "Remove bookmark"
+                                : "取消收藏"
+                              : locale === "en"
+                                ? "Bookmark"
+                                : "收藏"
+                          }
+                          aria-pressed={bookmarked}
+                          onClick={onToggleBookmark}
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                            fill={bookmarked ? "currentColor" : "none"}
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M6 3h12v18l-6-4.5L6 21z" />
+                          </svg>
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                </section>
               </>
             ) : null}
-              <div className="sheet-actions" style={{ marginTop: "0.25rem", justifyContent: "space-between" }}>
-                {mode === "ferry" ? (
-                  <FerryTimetable
-                    buttonOnly
-                    destinations={destinations ?? []}
-                    timetable={ferryTimetable ?? []}
-                    locale={locale}
-                    t={t}
+            <div
+              className="sheet-actions"
+              style={{ marginTop: "0.25rem", justifyContent: "space-between" }}
+            >
+              {mode === "ferry" ? (
+                <FerryTimetable
+                  buttonOnly
+                  destinations={destinations ?? []}
+                  timetable={ferryTimetable ?? []}
+                  locale={locale}
+                  t={t}
+                />
+              ) : mode === "tram" ? (
+                <button
+                  type="button"
+                  className="ferry-timetable-btn"
+                  aria-label={t.sheet.ferryTimetable}
+                  onClick={() =>
+                    window.open(
+                      locale === "en"
+                        ? "https://www.hktramways.com/en/schedules-fares/"
+                        : "https://www.hktramways.com/tc/schedules-fares/",
+                      "_blank",
+                      "noopener,noreferrer",
+                    )
+                  }
+                >
+                  <img
+                    src={`${basePath}/icons/ferry-timetable.svg`}
+                    alt=""
+                    className="ferry-timetable-icon"
                   />
-                ) : mode === "tram" ? (
+                </button>
+              ) : (
+                <span />
+              )}
+              {mode === "ferry" || mode === "tram" ? (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.25rem",
+                  }}
+                >
+                  <ShareStop
+                    id={id}
+                    label={t.sheet.share}
+                    copyLabel={t.sheet.copy}
+                    copiedLabel={t.sheet.copied}
+                    closeLabel={t.sheet.close}
+                  />
                   <button
                     type="button"
-                    className="ferry-timetable-btn"
-                    aria-label={t.sheet.ferryTimetable}
-                    onClick={() => window.open(locale === "en" ? "https://www.hktramways.com/en/schedules-fares/" : "https://www.hktramways.com/tc/schedules-fares/", "_blank", "noopener,noreferrer")}
+                    className="sheet-icon"
+                    aria-label={
+                      bookmarked
+                        ? locale === "en"
+                          ? "Remove bookmark"
+                          : "取消收藏"
+                        : locale === "en"
+                          ? "Bookmark"
+                          : "收藏"
+                    }
+                    aria-pressed={bookmarked}
+                    onClick={onToggleBookmark}
                   >
-                    <img src={`${basePath}/icons/ferry-timetable.svg`} alt="" className="ferry-timetable-icon" />
-                  </button>
-                ) : <span />}
-                {(mode === "ferry" || mode === "tram") ? (
-                  <div style={{ display: "flex", alignItems: "center", gap: "0.25rem" }}>
-                    <ShareStop
-                      id={id}
-                      label={t.sheet.share}
-                      copyLabel={t.sheet.copy}
-                      copiedLabel={t.sheet.copied}
-                      closeLabel={t.sheet.close}
-                    />
-                    <button
-                      type="button"
-                      className="sheet-icon"
-                      aria-label={bookmarked ? (locale === "en" ? "Remove bookmark" : "取消收藏") : locale === "en" ? "Bookmark" : "收藏"}
-                      aria-pressed={bookmarked}
-                      onClick={onToggleBookmark}
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      fill={bookmarked ? "currentColor" : "none"}
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinejoin="round"
                     >
-                      <svg viewBox="0 0 24 24" aria-hidden="true" fill={bookmarked ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
-                        <path d="M6 3h12v18l-6-4.5L6 21z" />
-                      </svg>
-                    </button>
-                  </div>
-                ) : null}
-              </div>
-
+                      <path d="M6 3h12v18l-6-4.5L6 21z" />
+                    </svg>
+                  </button>
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
       </header>
       {mtrLines.length > 0 ? (
         <div className="mtr-line-tabs" role="tablist">
           {mtrLines.map((line) => {
-            const current = mtrLines.includes(activeMtrLine ?? "") ? activeMtrLine : mtrLines[0];
+            const current = mtrLines.includes(activeMtrLine ?? "")
+              ? activeMtrLine
+              : mtrLines[0];
             const selected = line === current;
             const color = MTR_LINE_COLOR[line] ?? "#11254a";
-            const label = locale === "en" ? MTR_LINE_NAME[line]?.en ?? line : MTR_LINE_NAME[line]?.zh ?? line;
+            const label =
+              locale === "en"
+                ? (MTR_LINE_NAME[line]?.en ?? line)
+                : (MTR_LINE_NAME[line]?.zh ?? line);
             return (
               <button
                 key={line}
@@ -657,9 +818,17 @@ export function StopSheet({
                     block: "start",
                   });
                 }}
-                style={selected ? { background: color, borderColor: color, color: "#fff" } : undefined}
+                style={
+                  selected
+                    ? { background: color, borderColor: color, color: "#fff" }
+                    : undefined
+                }
               >
-                <span className="mtr-line-dot" style={{ background: selected ? "#fff" : color }} aria-hidden="true" />
+                <span
+                  className="mtr-line-dot"
+                  style={{ background: selected ? "#fff" : color }}
+                  aria-hidden="true"
+                />
                 {label}
               </button>
             );
@@ -672,7 +841,13 @@ export function StopSheet({
             <button
               type="button"
               className="tram-download-apps"
-              onClick={() => window.open("https://www.hktramways.com/download-app/", "_blank", "noopener,noreferrer")}
+              onClick={() =>
+                window.open(
+                  "https://www.hktramways.com/download-app/",
+                  "_blank",
+                  "noopener,noreferrer",
+                )
+              }
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -686,7 +861,13 @@ export function StopSheet({
                 cursor: "pointer",
               }}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="currentColor">
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                width="16"
+                height="16"
+                fill="currentColor"
+              >
                 <path d="M17 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-5 18a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm4-4H8V5h8v11z" />
               </svg>
               {t.sheet.tramDownloadApps}
@@ -694,133 +875,176 @@ export function StopSheet({
           </div>
         ) : mode !== "taxi" && apiBase ? (
           <>
-          {snapshot?.note === "no-arrivals" ? (
-            <p className="muted">{t.sheet.taxiNote}</p>
-          ) : snapshot ? (
-            <>
-              {snapshot.status === "delayed" ? <p className="stale">{t.sheet.delayed}</p> : null}
-              {timetable ? <p className="muted">{t.sheet.timetable}</p> : null}
-              {rows.length === 0 ? (
-                <p className="muted">{t.sheet.noArrivals}</p>
-              ) : (
-                <ul>
-                  {sortedRows.map((row, index) => (
-                    <Fragment key={`${row.route}-${index}`}>
-                    {(mode === "bus" || mode === "minibus") && (index === 0 || row.route !== sortedRows[index - 1]?.route) ? (
-                      <li
-                        key={`header-${row.route}`}
-                        className="mtr-line-header"
-                        style={{ listStyle: "none", fontWeight: 700, marginTop: "0.5rem" }}
-                      >
-                        <span
-                          style={{
-                            backgroundColor: mode === "bus" ? "#e52029" : "#2f7d4f",
-                            display: "inline-block",
-                            width: "0.8em",
-                            height: "0.8em",
-                            borderRadius: "999px",
-                            marginRight: "0.4em",
-                            verticalAlign: "middle",
-                          }}
-                          aria-hidden="true"
-                        />
-                        {row.route}
-                        {mode === "bus" ? ` · ${busOperator(id, locale)}` : ""}
-                      </li>
-                    ) : null}
-                    <li
-                      id={mode === "mtr" && (index === 0 || row.route !== sortedRows[index - 1]?.route) ? `mtr-line-${row.route}` : undefined}
-                      key={`${row.route}-${index}`}
-                      style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontWeight: row.minutes !== undefined && row.minutes <= 5 ? 700 : undefined }}
-                    >
-                      {mode === "ferry" ? (
-                        <div className="ferry-arrival-head">
-                          {row.operator ? (
-                            <img
-                              src={operatorIcon(row.operator)}
-                              alt=""
-                              className="ferry-op-icon"
-                            />
-                          ) : null}
-                          {row.route ? (
-                            <strong>{localizeBilingualName(row.route, locale)}</strong>
-                          ) : null}
-                        </div>
-                      ) : (
-                        <>
-                          {row.route && mode !== "mtr" && mode !== "bus" && mode !== "minibus" ? (
-                            <strong>{row.route}</strong>
-                          ) : null}
-                        </>
-                      )}
-                      {mode === "mtr" ? (
-                        <span
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "0.4rem",
-                            minWidth: 0,
-                            visibility:
-                              index > 0 &&
-                              sortedRows[index - 1]?.route === row.route &&
-                              sortedRows[index - 1]?.destination === row.destination
-                                ? "hidden"
-                                : undefined,
-                          }}
-                        >
-                          <span
-                            className="mtr-line-dot"
-                            style={{ background: MTR_LINE_COLOR[row.route] ?? "#11254a" }}
-                            aria-hidden="true"
-                          />
-                          <StationChip name={row.destination} locale={locale} />
-                        </span>
-                      ) : row.destination ? (
-                        mode === "ferry" ? (
-                          <FerryDestination name={row.destination} locale={locale} stopId={id} onOpenStop={onOpenStop} />
-                        ) : (
-                          <span
-                            style={
-                              (mode === "bus" || mode === "minibus") &&
-                              index > 0 &&
-                              sortedRows[index - 1]?.destination === row.destination &&
-                              sortedRows[index - 1]?.route === row.route
-                                ? { visibility: "hidden" }
-                                : undefined
-                            }
-                          >
-                            {mode === "bus" || mode === "minibus" || mode === "tram"
-                              ? localizeBilingualName(row.destination, locale)
-                              : row.destination}
-                          </span>
-                        )
-                      ) : null}
-                      <span style={{ whiteSpace: "nowrap" }}>
-                        {row.not_departed ? (
-                          <span>
-                            {" "}
-                            · {t.sheet.origin} {t.sheet.notDeparted}
-                          </span>
-                        ) : null}
-                        {row.time && (row.minutes === undefined || row.minutes > 5) ? <span> · {t.clock(row.time)}</span> : null}
-                        <span> · {row.minutes !== undefined ? t.sheet.minutes(row.minutes) : row.time}</span>
-                      </span>
-                    </li>
-                    </Fragment>
-                  ))}
-                </ul>
-              )}
-              {age ? <p className="muted">{t.sheet.updated(age)}</p> : null}
-            </>
-          ) : (
-            <p className={state === "error" || state === "gone" ? "stale" : "muted"}>
-              {copy(state, t)}
-            </p>
-          )}
+            {snapshot?.note === "no-arrivals" ? (
+              <p className="muted">{t.sheet.taxiNote}</p>
+            ) : snapshot ? (
+              <>
+                {snapshot.status === "delayed" ? (
+                  <p className="stale">{t.sheet.delayed}</p>
+                ) : null}
+                {timetable ? (
+                  <p className="muted">{t.sheet.timetable}</p>
+                ) : null}
+                {rows.length === 0 ? (
+                  <p className="muted">{t.sheet.noArrivals}</p>
+                ) : (
+                  <ul>
+                    {sortedRows.map((row, index) => (
+                      <ArrivalRow
+                        key={`${row.route}-${index}`}
+                        row={row}
+                        previous={sortedRows[index - 1]}
+                        mode={mode}
+                        stopId={id}
+                        locale={locale}
+                        onOpenStop={onOpenStop}
+                        t={t}
+                        linksRevision={linksRevision}
+                      />
+                    ))}
+                  </ul>
+                )}
+                {age ? <p className="muted">{t.sheet.updated(age)}</p> : null}
+              </>
+            ) : (
+              <p
+                className={
+                  state === "error" || state === "gone" ? "stale" : "muted"
+                }
+              >
+                {copy(state, t)}
+              </p>
+            )}
           </>
         ) : null}
       </div>
     </aside>
+  );
+}
+
+function ArrivalRow({
+  row,
+  previous,
+  mode,
+  stopId,
+  locale,
+  onOpenStop,
+  t,
+  linksRevision,
+}: {
+  row: Row;
+  previous?: Row;
+  mode: Mode;
+  stopId: string;
+  locale: Locale;
+  onOpenStop?: (id: string) => void;
+  t: Messages;
+  linksRevision: number;
+}) {
+  const newRoute = !previous || previous.route !== row.route;
+  const repeat =
+    previous?.route === row.route && previous.destination === row.destination;
+  const routeHeader = mode === "bus" || mode === "minibus";
+  return (
+    <Fragment>
+      {routeHeader && newRoute ? (
+        <li
+          className="mtr-line-header"
+          style={{ listStyle: "none", fontWeight: 700, marginTop: "0.5rem" }}
+        >
+          <span
+            style={{
+              backgroundColor: mode === "bus" ? "#e52029" : "#2f7d4f",
+              display: "inline-block",
+              width: "0.8em",
+              height: "0.8em",
+              borderRadius: "999px",
+              marginRight: "0.4em",
+              verticalAlign: "middle",
+            }}
+            aria-hidden="true"
+          />
+          {row.route}
+          {mode === "bus" ? ` · ${busOperator(stopId, locale)}` : ""}
+        </li>
+      ) : null}
+      <li
+        id={mode === "mtr" && newRoute ? `mtr-line-${row.route}` : undefined}
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          fontWeight:
+            row.minutes !== undefined && row.minutes <= 5 ? 700 : undefined,
+        }}
+      >
+        {mode === "ferry" ? (
+          <div className="ferry-arrival-head">
+            {row.operator ? (
+              <img
+                src={operatorIcon(row.operator)}
+                alt={operatorName(row.operator, locale)}
+                className="ferry-op-icon"
+              />
+            ) : null}
+            {row.destination ? (
+              <FerryDestination
+                key={`${row.destination}-${linksRevision}`}
+                name={row.destination}
+                locale={locale}
+                stopId={stopId}
+                onOpenStop={onOpenStop}
+              />
+            ) : null}
+          </div>
+        ) : mode !== "mtr" && !routeHeader && row.route ? (
+          <strong>{row.route}</strong>
+        ) : null}
+        {mode === "mtr" ? (
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.4rem",
+              minWidth: 0,
+              visibility: repeat ? "hidden" : undefined,
+            }}
+          >
+            <span
+              className="mtr-line-dot"
+              style={{ background: MTR_LINE_COLOR[row.route] ?? "#11254a" }}
+              aria-hidden="true"
+            />
+            <StationChip name={row.destination} locale={locale} />
+          </span>
+        ) : mode !== "ferry" && row.destination ? (
+          <span style={routeHeader && repeat ? { visibility: "hidden" } : undefined}>
+            {mode === "bus" || mode === "minibus" || mode === "tram"
+              ? localizeBilingualName(row.destination, locale)
+              : row.destination}
+          </span>
+        ) : null}
+        <ArrivalWhen row={row} t={t} />
+      </li>
+    </Fragment>
+  );
+}
+
+function ArrivalWhen({ row, t }: { row: Row; t: Messages }) {
+  return (
+    <span style={{ whiteSpace: "nowrap" }}>
+      {row.not_departed ? (
+        <span>
+          {" "}· {t.sheet.origin} {t.sheet.notDeparted}
+        </span>
+      ) : null}
+      {row.time && (row.minutes === undefined || row.minutes > 5) ? (
+        <span> · {t.clock(row.time)}</span>
+      ) : null}
+      <span>
+        {" "}· {row.minutes !== undefined ? t.sheet.minutes(row.minutes) : row.time}
+      </span>
+    </span>
   );
 }
 
@@ -912,12 +1136,17 @@ function FerryDestination({
   stopId?: string;
   onOpenStop?: (id: string) => void;
 }) {
-  const link = stopId && onOpenStop ? (ferryLinks as Record<string, string>)[`${stopId}|${name}`] : undefined;
+  const link =
+    stopId && onOpenStop
+      ? (ferryLinks as Record<string, string>)[`${stopId}|${name}`]
+      : undefined;
   return (
     <>
       {name.split(" / ").map((part, index) => {
         const color = ferryDestinationColor(part);
-        const style = color ? { background: color.color, color: color.font } : undefined;
+        const style = color
+          ? { background: color.color, color: color.font }
+          : undefined;
         const label = localizeBilingualName(part, locale);
         return link ? (
           <button
@@ -931,7 +1160,11 @@ function FerryDestination({
             {label}
           </button>
         ) : (
-          <span key={`${part}-${index}`} className="station-chip ferry-chip" style={style}>
+          <span
+            key={`${part}-${index}`}
+            className="station-chip ferry-chip"
+            style={style}
+          >
             {label}
           </span>
         );
@@ -969,20 +1202,39 @@ function ShareStop({
           setOpen(true);
         }}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <path d="M12 15V4" />
           <path d="M8 7l4-4 4 4" />
           <path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7" />
         </svg>
       </button>
       {open ? (
-        <Modal title={label} closeLabel={closeLabel} onClose={() => setOpen(false)}>
-          <input className="modal-link" readOnly value={link} onFocus={(event) => event.currentTarget.select()} />
+        <Modal
+          title={label}
+          closeLabel={closeLabel}
+          onClose={() => setOpen(false)}
+        >
+          <input
+            className="modal-link"
+            readOnly
+            value={link}
+            onFocus={(event) => event.currentTarget.select()}
+          />
           <button
             type="button"
             className="modal-copy"
             onClick={() => {
-              void navigator.clipboard?.writeText(link).then(() => setCopied(true));
+              void navigator.clipboard
+                ?.writeText(link)
+                .then(() => setCopied(true));
             }}
           >
             {copied ? copiedLabel : copyLabel}
@@ -1003,7 +1255,8 @@ function shareLink(id: string): string {
 function busOperator(id: string, locale: Locale): string {
   if (id.startsWith("bus:ctb:")) return locale === "en" ? "Citybus" : "城巴";
   if (id.startsWith("bus:kmb:")) return locale === "en" ? "KMB" : "九巴";
-  if (id.startsWith("bus:nlb:")) return locale === "en" ? "NLB" : "新大嶼山巴士";
+  if (id.startsWith("bus:nlb:"))
+    return locale === "en" ? "NLB" : "新大嶼山巴士";
   return "";
 }
 
@@ -1043,23 +1296,64 @@ function sessionMinutes(time: string): number {
 // Hong Kong public holidays (YYYY-MM-DD). Update yearly.
 const HK_PUBLIC_HOLIDAYS = new Set([
   // 2025
-  "2025-01-01", "2025-01-29", "2025-01-30", "2025-01-31",
-  "2025-04-04", "2025-04-05", "2025-04-06", "2025-04-18",
-  "2025-04-19", "2025-04-21", "2025-05-01", "2025-05-05",
-  "2025-05-31", "2025-07-01", "2025-10-01", "2025-10-07",
-  "2025-10-29", "2025-12-25", "2025-12-26",
+  "2025-01-01",
+  "2025-01-29",
+  "2025-01-30",
+  "2025-01-31",
+  "2025-04-04",
+  "2025-04-05",
+  "2025-04-06",
+  "2025-04-18",
+  "2025-04-19",
+  "2025-04-21",
+  "2025-05-01",
+  "2025-05-05",
+  "2025-05-31",
+  "2025-07-01",
+  "2025-10-01",
+  "2025-10-07",
+  "2025-10-29",
+  "2025-12-25",
+  "2025-12-26",
   // 2026
-  "2026-01-01", "2026-02-17", "2026-02-18", "2026-02-19",
-  "2026-04-03", "2026-04-04", "2026-04-05", "2026-04-06",
-  "2026-05-01", "2026-05-24", "2026-05-25", "2026-07-01",
-  "2026-09-26", "2026-10-01", "2026-10-19", "2026-10-26",
-  "2026-12-25", "2026-12-26",
+  "2026-01-01",
+  "2026-02-17",
+  "2026-02-18",
+  "2026-02-19",
+  "2026-04-03",
+  "2026-04-04",
+  "2026-04-05",
+  "2026-04-06",
+  "2026-05-01",
+  "2026-05-24",
+  "2026-05-25",
+  "2026-07-01",
+  "2026-09-26",
+  "2026-10-01",
+  "2026-10-19",
+  "2026-10-26",
+  "2026-12-25",
+  "2026-12-26",
   // 2027
-  "2027-01-01", "2027-02-06", "2027-02-07", "2027-02-08",
-  "2027-03-26", "2027-03-27", "2027-03-29", "2027-04-05",
-  "2027-04-06", "2027-05-01", "2027-05-13", "2027-05-14",
-  "2027-07-01", "2027-09-16", "2027-10-01", "2027-10-08",
-  "2027-10-20", "2027-12-25", "2027-12-27",
+  "2027-01-01",
+  "2027-02-06",
+  "2027-02-07",
+  "2027-02-08",
+  "2027-03-26",
+  "2027-03-27",
+  "2027-03-29",
+  "2027-04-05",
+  "2027-04-06",
+  "2027-05-01",
+  "2027-05-13",
+  "2027-05-14",
+  "2027-07-01",
+  "2027-09-16",
+  "2027-10-01",
+  "2027-10-08",
+  "2027-10-20",
+  "2027-12-25",
+  "2027-12-27",
 ]);
 
 function isHongKongPublicHoliday(date: Date): boolean {
@@ -1067,11 +1361,16 @@ function isHongKongPublicHoliday(date: Date): boolean {
   return HK_PUBLIC_HOLIDAYS.has(key);
 }
 
-function isCurrentDayGroup(day: string, holidaySet: Set<string> | null): boolean {
+function isCurrentDayGroup(
+  day: string,
+  holidaySet: Set<string> | null,
+): boolean {
   const now = new Date();
   const dow = now.getDay(); // 0=Sun, 6=Sat
   const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  const isHoliday = holidaySet ? holidaySet.has(key) : isHongKongPublicHoliday(now);
+  const isHoliday = holidaySet
+    ? holidaySet.has(key)
+    : isHongKongPublicHoliday(now);
   switch (day) {
     case FERRY_DAILY:
       return true;
@@ -1088,7 +1387,9 @@ function isCurrentDayGroup(day: string, holidaySet: Set<string> | null): boolean
 }
 
 function operatorIcon(operator: string): string {
-  return operator === "sun" ? `${basePath}/icons/ferry-boat.svg` : `${basePath}/icons/ferry.svg`;
+  return operator === "sun"
+    ? `${basePath}/icons/ferry-boat.svg`
+    : `${basePath}/icons/ferry.svg`;
 }
 
 function FerryTimetable({
@@ -1110,12 +1411,16 @@ function FerryTimetable({
   useEffect(() => {
     // Without an API the bundled holiday list decides the day group.
     if (!apiBase) return;
-    loadCachedJson<string[]>("hk-public-holidays", async () => {
-      const response = await fetch(`${apiBase}/holidays`);
-      if (!response.ok) throw new Error("holidays");
-      const data = await response.json();
-      return (data.dates ?? []) as string[];
-    }, 365 * 24 * 60 * 60 * 1000)
+    loadCachedJson<string[]>(
+      "hk-public-holidays",
+      async () => {
+        const response = await fetch(`${apiBase}/holidays`);
+        if (!response.ok) throw new Error("holidays");
+        const data = await response.json();
+        return (data.dates ?? []) as string[];
+      },
+      365 * 24 * 60 * 60 * 1000,
+    )
       .then((dates) => setHolidays(new Set(dates)))
       .catch(() => setHolidays(null));
   }, []);
@@ -1125,11 +1430,17 @@ function FerryTimetable({
       {!buttonOnly && destinations.length > 0 ? (
         <div className="ferry-destinations">
           {destinations.map((destination, index) => (
-            <FerryDestination key={`${destination}-${index}`} name={destination} locale={locale} />
+            <FerryDestination
+              key={`${destination}-${index}`}
+              name={destination}
+              locale={locale}
+            />
           ))}
         </div>
       ) : null}
-      {timetable.length === 0 ? <p className="muted">{t.sheet.noTimetable}</p> : (
+      {timetable.length === 0 ? (
+        <p className="muted">{t.sheet.noTimetable}</p>
+      ) : (
         <button
           type="button"
           className="ferry-timetable-btn"
@@ -1146,7 +1457,11 @@ function FerryTimetable({
         </button>
       )}
       {open ? (
-        <Modal title={t.sheet.ferryTimetable} closeLabel={t.sheet.close} onClose={() => setOpen(false)}>
+        <Modal
+          title={t.sheet.ferryTimetable}
+          closeLabel={t.sheet.close}
+          onClose={() => setOpen(false)}
+        >
           {current ? (
             <>
               {timetable.length > 1 ? (
@@ -1163,7 +1478,11 @@ function FerryTimetable({
                         className="ferry-tab"
                         style={
                           selected
-                            ? { background: color?.color ?? "var(--ink)", color: color?.font ?? "var(--paper)", borderColor: color?.color ?? "var(--ink)" }
+                            ? {
+                                background: color?.color ?? "var(--ink)",
+                                color: color?.font ?? "var(--paper)",
+                                borderColor: color?.color ?? "var(--ink)",
+                              }
                             : undefined
                         }
                         onClick={() => setActive(index)}
@@ -1174,8 +1493,16 @@ function FerryTimetable({
                   })}
                 </div>
               ) : null}
-              {current.days.some((day) => day.sessions.some((session) => session.operator === "sun" && (session.remark === "1" || session.remark === "4"))) ? (
-                <p className="ferry-timetable-legend muted">{t.sheet.ferryTimetableLegend}</p>
+              {current.days.some((day) =>
+                day.sessions.some(
+                  (session) =>
+                    session.operator === "sun" &&
+                    (session.remark === "1" || session.remark === "4"),
+                ),
+              ) ? (
+                <p className="ferry-timetable-legend muted">
+                  {t.sheet.ferryTimetableLegend}
+                </p>
               ) : null}
               <div role="tabpanel">
                 {[...current.days]
@@ -1187,78 +1514,148 @@ function FerryTimetable({
                   .map((day) => {
                     const isCurrent = isCurrentDayGroup(day.day, holidays);
                     return (
-                  <section key={day.day} className={`ferry-day ${isCurrent ? "" : "ferry-day-past"}`.trim()}>
-                    <h3 className={isCurrent ? "ferry-day-title-current" : ""}>{t.sheet.ferryDay(day.day)}</h3>
-                    {(() => {
-                      const operators = [...new Set(day.bands.map((band) => band.operator))];
-                      const sessionOps = [...new Set(day.sessions.map((session) => session.operator))];
-                      const allOps = [...new Set([...operators, ...sessionOps])];
-                      return allOps.map((op) => {
-                        const opBands = day.bands.filter((band) => band.operator === op);
-                        const opSessions = day.sessions.filter((session) => session.operator === op);
-                        if (opBands.length === 0 && opSessions.length === 0) return null;
-                        // `^` marks the last sailing of the day within this operator.
-                        const markedSession = opSessions.find((s) => s.remark.includes("^"));
-                        return (
-                          <div key={op} className="ferry-operator">
-                            <h4 className="ferry-operator-name">
-                              <img src={operatorIcon(op)} alt="" className="ferry-op-icon" />
-                              {operatorName(op, locale)}
-                            </h4>
-                            {opBands.length > 0 ? (
-                              <ul className="ferry-bands">
-                                {opBands.map((band, index) => (
-                                  <li key={`${band.from}-${index}`}>
-                                    {t.clock(band.from)}–{t.clock(band.to)} · {t.sheet.everyMinutes(band.frequency)}
-                                  </li>
-                                ))}
-                              </ul>
-                            ) : null}
-                            {opSessions.length > 0 ? (
-                              <ol className="ferry-sessions">
-                                {[...opSessions]
-                                  .sort((a, b) => {
-                                    const am = sessionMinutes(a.time);
-                                    const bm = sessionMinutes(b.time);
-                                    const aKey = am < 240 ? am + 1440 : am;
-                                    const bKey = bm < 240 ? bm + 1440 : bm;
-                                    return aKey - bKey;
-                                  })
-                                  .map((session, index, sorted) => {
-                                  const minutes = sessionMinutes(session.time);
-                                  const hasEarlierValid = sorted
-                                    .slice(0, index)
-                                    .some((s) => sessionMinutes(s.time) >= 240);
-                                  const isFirst = minutes >= 240 && !hasEarlierValid;
-                                  const lastIdx = markedSession
-                                    ? sorted.findIndex((s) => s === markedSession)
-                                    : sorted.length - 1;
-                                  const highlight = [isFirst ? "first" : "", index === lastIdx ? "last" : ""]
-                                    .filter(Boolean)
-                                    .join(" ");
-                                  const now = new Date();
-                                  const nowMinutes = now.getHours() * 60 + now.getMinutes();
-                                  const nowKey = nowMinutes < 240 ? nowMinutes + 1440 : nowMinutes;
-                                  const sessionKey = minutes < 240 ? minutes + 1440 : minutes;
-                                  const isPast = sessionKey < nowKey;
-                    const destColor = (isFirst || index === lastIdx)
-                      ? ferryDestinationColor(destinations[active])
-                      : null;
-                                  return (
-                                    <li key={`${session.time}-${index}`} className={[highlight, (session.operator === "sun" && (session.remark === "1" || session.remark === "4")) ? "ferry-session-bold" : "", isPast ? "past" : ""].filter(Boolean).join(" ")} style={destColor ? { background: destColor.color, color: destColor.font } : undefined}>
-                                      {t.clock(session.time)}
-                                    </li>
-                                  );
-                                })}
-                              </ol>
-                            ) : null}
-                          </div>
-                        );
-                      });
-                    })()}
-                  </section>
-                  );
-                })}
+                      <section
+                        key={day.day}
+                        className={`ferry-day ${isCurrent ? "" : "ferry-day-past"}`.trim()}
+                      >
+                        <h3
+                          className={isCurrent ? "ferry-day-title-current" : ""}
+                        >
+                          {t.sheet.ferryDay(day.day)}
+                        </h3>
+                        {(() => {
+                          const operators = [
+                            ...new Set(day.bands.map((band) => band.operator)),
+                          ];
+                          const sessionOps = [
+                            ...new Set(
+                              day.sessions.map((session) => session.operator),
+                            ),
+                          ];
+                          const allOps = [
+                            ...new Set([...operators, ...sessionOps]),
+                          ];
+                          return allOps.map((op) => {
+                            const opBands = day.bands.filter(
+                              (band) => band.operator === op,
+                            );
+                            const opSessions = day.sessions.filter(
+                              (session) => session.operator === op,
+                            );
+                            if (opBands.length === 0 && opSessions.length === 0)
+                              return null;
+                            // `^` marks the last sailing of the day within this operator.
+                            const markedSession = opSessions.find((s) =>
+                              s.remark.includes("^"),
+                            );
+                            return (
+                              <div key={op} className="ferry-operator">
+                                <h4 className="ferry-operator-name">
+                                  <img
+                                    src={operatorIcon(op)}
+                                    alt=""
+                                    className="ferry-op-icon"
+                                  />
+                                  {operatorName(op, locale)}
+                                </h4>
+                                {opBands.length > 0 ? (
+                                  <ul className="ferry-bands">
+                                    {opBands.map((band, index) => (
+                                      <li key={`${band.from}-${index}`}>
+                                        {t.clock(band.from)}–{t.clock(band.to)}{" "}
+                                        · {t.sheet.everyMinutes(band.frequency)}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                ) : null}
+                                {opSessions.length > 0 ? (
+                                  <ol className="ferry-sessions">
+                                    {[...opSessions]
+                                      .sort((a, b) => {
+                                        const am = sessionMinutes(a.time);
+                                        const bm = sessionMinutes(b.time);
+                                        const aKey = am < 240 ? am + 1440 : am;
+                                        const bKey = bm < 240 ? bm + 1440 : bm;
+                                        return aKey - bKey;
+                                      })
+                                      .map((session, index, sorted) => {
+                                        const minutes = sessionMinutes(
+                                          session.time,
+                                        );
+                                        const hasEarlierValid = sorted
+                                          .slice(0, index)
+                                          .some(
+                                            (s) =>
+                                              sessionMinutes(s.time) >= 240,
+                                          );
+                                        const isFirst =
+                                          minutes >= 240 && !hasEarlierValid;
+                                        const lastIdx = markedSession
+                                          ? sorted.findIndex(
+                                              (s) => s === markedSession,
+                                            )
+                                          : sorted.length - 1;
+                                        const highlight = [
+                                          isFirst ? "first" : "",
+                                          index === lastIdx ? "last" : "",
+                                        ]
+                                          .filter(Boolean)
+                                          .join(" ");
+                                        const now = new Date();
+                                        const nowMinutes =
+                                          now.getHours() * 60 +
+                                          now.getMinutes();
+                                        const nowKey =
+                                          nowMinutes < 240
+                                            ? nowMinutes + 1440
+                                            : nowMinutes;
+                                        const sessionKey =
+                                          minutes < 240
+                                            ? minutes + 1440
+                                            : minutes;
+                                        const isPast = sessionKey < nowKey;
+                                        const destColor =
+                                          isFirst || index === lastIdx
+                                            ? ferryDestinationColor(
+                                                destinations[active],
+                                              )
+                                            : null;
+                                        return (
+                                          <li
+                                            key={`${session.time}-${index}`}
+                                            className={[
+                                              highlight,
+                                              session.operator === "sun" &&
+                                              (session.remark === "1" ||
+                                                session.remark === "4")
+                                                ? "ferry-session-bold"
+                                                : "",
+                                              isPast ? "past" : "",
+                                            ]
+                                              .filter(Boolean)
+                                              .join(" ")}
+                                            style={
+                                              destColor
+                                                ? {
+                                                    background: destColor.color,
+                                                    color: destColor.font,
+                                                  }
+                                                : undefined
+                                            }
+                                          >
+                                            {t.clock(session.time)}
+                                          </li>
+                                        );
+                                      })}
+                                  </ol>
+                                ) : null}
+                              </div>
+                            );
+                          });
+                        })()}
+                      </section>
+                    );
+                  })}
               </div>
             </>
           ) : null}
@@ -1297,14 +1694,26 @@ function MapMenu({
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <path d="M14 5h5v5" />
           <path d="M13 11l6-6" />
           <path d="M19 13v6a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6" />
         </svg>
       </button>
       {open ? (
-        <Modal title={label} closeLabel={closeLabel} onClose={() => setOpen(false)}>
+        <Modal
+          title={label}
+          closeLabel={closeLabel}
+          onClose={() => setOpen(false)}
+        >
           <ul className="modal-maps">
             {maps.map(([choice, text]) => (
               <li key={choice}>
@@ -1326,7 +1735,8 @@ function MapMenu({
 }
 
 // MTR Free Wi-Fi QR code (WIFI:T:nopass;S:MTR Free Wi-Fi;;), transparent background.
-const wifiQrSrc = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQCAYAAACAvzbMAAAG50lEQVR42u3csY7bQBBEwR5D///L48SxYRxkLme2KnFknERSelgFnQDAD9Sff9uleMV9eLN+8H21e/21a1JLr6PvrBc8y79cAwB+QkAAEBAABAQAAQFAQABAQAAQEAAEBAABAUBAAEBAAPiCT3YPAGbxwNvmcb3NI4wT7lsvHhP1vfXF++0EAoCAACAgAAgIAAICAAICgIAAICAACAgAAgIAAgKAgAAgIADkljXeLF5MLa8x1mDftarbnv/csrQ95r45gQAgIAAICAACAoCAAICAACAgAAgIAAICgIAAgIAAICAACAgAscZLrIMmmbMYvPla9oBn0vqvEwgAAgIAAgKAgAAgIAAICAACAgACAoCAACAgAAgIAAICADGmeIdaPHg3YYSxhww3br5vOIEAICAACAgACAgAAgKAgAAgIAAICAAICAACAoCAACAgAAgIAOTVa7wWO7+jvUbLs//pHviMuiZOIAAICAACAoCAACAgACAgAAgIAAICgIAAICAAICAACAgAAgJArPFm1hos+dqqaL/8b2XIYm0vXoOd8N58bzmBACAgAAgIAAICAAICgIAAICAACAgAAgIAAgKAgAAgIAAICACxzMol2nNpjRecQAAQEAAEBAABAQABAUBAABAQAAQEAAEBAAEBQEAAEBAAsmBMsV2Ko0N5W6+J4cBcNbhZxizvGup0AgFAQAAQEAAEBAABAQABAUBAABAQAAQEAAEBAAEBQEAAEBAAcssa74TF2lq8flqLX6NVY8vGb1sa3rxi/eO/5wQCQPyEBYCAACAgAAgIAAgIAAICgIAAICAACAgACAgAAgKAgACQC5ZBk93roBY771kMnvSZs349b7E2mxebnUAAEBAABAQAAQFAQABAQAAQEAAEBAABAUBAAEBAABAQAHJ42K1dipFDeVsZs3TftlzHzSOk5QQCQPyEBYCAACAgAAgIAAgIAAICgIAAICAACAgACAgAAgKAgAAwySfWcXPZGunmxdQasv7LuTVk7+2Ln1MnEAAEBAABAUBAABAQABAQAAQEAAEBQEAAEBAAEBAABAQAAQEg1mozful2whrs08uz5eNyzYKve332c9ND1qjLCQSA+AkLAAEBQEAAEBAAEBAABAQAAQFAQAAQEAAQEAAEBAABAWCST3avwY5ZtRywBttWZDNxsbZjsfaWpeHHr4kTCAACAoCAACAgAAgIAAgIAAICgIAAICAACAgACAgAAgJADo8pxuDd0b83Ycwyi+/b1jHRLB4BnHL9O04gACAgAAgIAAICgIAAICAAICAACAgAAgKAgAAgIAAgIAAICAAZv8bbAxZapyxhlkfxmuvvXs/8bHd2rno7gQAQP2EBICAACAgACAgAAgKAgAAgIAAICAAICAACAoCAACAgAMQab6yRvnxFsxZf//bRdL9ftlhbi5/lH18TJxAA4icsAAQEAAEBQEAAQEAAEBAABAQAAQFAQABAQAAQEAAEBIBcssY7YeXz6QXNHnAtJ7zGCcun5evj6LW02PyCZ9kJBAABAUBAABAQAAQEAAQEAAEBQEAAEBAABAQABAQAAQEgh0e02uDdOD1gqHDCMzJlzHLCUKHvhMu+S5xAAIifsAAQEAAEBAABAQABAUBAABAQAAQEAAEBAAEBQEAAEBAAYo03b1r6zOKlVYu185aGY9WVLc+WEwgAAgKAgAAgIAAICAAICAACAoCAACAgAAgIAAgIAAICgIAAEKuPxGLt+uerF3/G2/fQ0WtijReA+AkLAAQEAAEBQEAAEBAABAQABAQAAQFAQAAQEAAEBAD+7pNZw3AxaplJo3BG+c6OWebhEcxePCaKEwgAAgKAgAAgIAAICAAICAACAoCAACAgAAgIAAgIAAICgIAAkCVrvLFqmWnrs+W9HX1vT7/GGrKIbHn5ou9JJxAABAQAAQFAQAAQEAAQEAAEBAABAUBAABAQABAQAAQEAAEBILes8WbxOmhZ/r1KDbhv9eD/a89ybloDLycQAOInLAAEBAABAQABAUBAABAQAAQEAAEBAAEBQEAAEBAABASAWOOFnFi5bdfk6DWpAWuwU56RXroG7gQCgIAAICAACAgAAgIAAgKAgAAgIAAICAACAgACAoCAABBjimTAUF4MDuaWocj2HLv+TiAACAgAAgKAgAAgIAAgIAAICAACAoCAACAgACAgAAgIAAICQKzxxormpXrxYm09+Bo9/zOXbsvnxgkEAAEBQEAAEBAABAQABAQAAQFAQAAQEAAEBAAEBAABAUBAAMi9a7zt8vEyE1ZMJ6z49uJ7XZ5/JxAA4icsAAQEAAEBAAEBQEAAEBAABAQAAQEAAQFAQAAQEAAEBAAA4J/9BtgGrEmvV/HsAAAAAElFTkSuQmCC";
+const wifiQrSrc =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQCAYAAACAvzbMAAAG50lEQVR42u3csY7bQBBEwR5D///L48SxYRxkLme2KnFknERSelgFnQDAD9Sff9uleMV9eLN+8H21e/21a1JLr6PvrBc8y79cAwB+QkAAEBAABAQAAQFAQABAQAAQEAAEBAABAUBAAEBAAPiCT3YPAGbxwNvmcb3NI4wT7lsvHhP1vfXF++0EAoCAACAgAAgIAAICAAICgIAAICAACAgAAgIAAgKAgAAgIADkljXeLF5MLa8x1mDftarbnv/csrQ95r45gQAgIAAICAACAoCAAICAACAgAAgIAAICgIAAgIAAICAACAgAscZLrIMmmbMYvPla9oBn0vqvEwgAAgIAAgKAgAAgIAAICAACAgACAoCAACAgAAgIAAICADGmeIdaPHg3YYSxhww3br5vOIEAICAACAgACAgAAgKAgAAgIAAICAAICAACAoCAACAgAAgIAOTVa7wWO7+jvUbLs//pHviMuiZOIAAICAACAoCAACAgACAgAAgIAAICgIAAICAAICAACAgAAgJArPFm1hos+dqqaL/8b2XIYm0vXoOd8N58bzmBACAgAAgIAAICAAICgIAAICAACAgAAgIAAgKAgAAgIAAICACxzMol2nNpjRecQAAQEAAEBAABAQABAUBAABAQAAQEAAEBAAEBQEAAEBAAsmBMsV2Ko0N5W6+J4cBcNbhZxizvGup0AgFAQAAQEAAEBAABAQABAUBAABAQAAQEAAEBAAEBQEAAEBAAcssa74TF2lq8flqLX6NVY8vGb1sa3rxi/eO/5wQCQPyEBYCAACAgAAgIAAgIAAICgIAAICAACAgACAgAAgKAgACQC5ZBk93roBY771kMnvSZs349b7E2mxebnUAAEBAABAQAAQFAQABAQAAQEAAEBAABAUBAAEBAABAQAHJ42K1dipFDeVsZs3TftlzHzSOk5QQCQPyEBYCAACAgAAgIAAgIAAICgIAAICAACAgACAgAAgKAgAAwySfWcXPZGunmxdQasv7LuTVk7+2Ln1MnEAAEBAABAUBAABAQABAQAAQEAAEBQEAAEBAAEBAABAQAAQEg1mozful2whrs08uz5eNyzYKve332c9ND1qjLCQSA+AkLAAEBQEAAEBAAEBAABAQAAQFAQAAQEAAQEAAEBAABAWCST3avwY5ZtRywBttWZDNxsbZjsfaWpeHHr4kTCAACAoCAACAgAAgIAAgIAAICgIAAICAACAgACAgAAgJADo8pxuDd0b83Ycwyi+/b1jHRLB4BnHL9O04gACAgAAgIAAICgIAAICAAICAACAgAAgKAgAAgIAAgIAAICAAZv8bbAxZapyxhlkfxmuvvXs/8bHd2rno7gQAQP2EBICAACAgACAgAAgKAgAAgIAAICAAICAACAoCAACAgAMQab6yRvnxFsxZf//bRdL9ftlhbi5/lH18TJxAA4icsAAQEAAEBQEAAQEAAEBAABAQAAQFAQABAQAAQEAAEBIBcssY7YeXz6QXNHnAtJ7zGCcun5evj6LW02PyCZ9kJBAABAUBAABAQAAQEAAQEAAEBQEAAEBAABAQABAQAAQEgh0e02uDdOD1gqHDCMzJlzHLCUKHvhMu+S5xAAIifsAAQEAAEBAABAQABAUBAABAQAAQEAAEBAAEBQEAAEBAAYo03b1r6zOKlVYu185aGY9WVLc+WEwgAAgKAgAAgIAAICAAICAACAoCAACAgAAgIAAgIAAICgIAAEKuPxGLt+uerF3/G2/fQ0WtijReA+AkLAAQEAAEBQEAAEBAABAQABAQAAQFAQAAQEAAEBAD+7pNZw3AxaplJo3BG+c6OWebhEcxePCaKEwgAAgKAgAAgIAAICAAICAACAoCAACAgAAgIAAgIAAICgIAAkCVrvLFqmWnrs+W9HX1vT7/GGrKIbHn5ou9JJxAABAQAAQFAQAAQEAAQEAAEBAABAUBAABAQABAQAAQEAAEBILes8WbxOmhZ/r1KDbhv9eD/a89ybloDLycQAOInLAAEBAABAQABAUBAABAQAAQEAAEBAAEBQEAAEBAABASAWOOFnFi5bdfk6DWpAWuwU56RXroG7gQCgIAAICAACAgAAgIAAgKAgAAgIAAICAACAgACAoCAABBjimTAUF4MDuaWocj2HLv+TiAACAgAAgKAgAAgIAAgIAAICAACAoCAACAgACAgAAgIAAICQKzxxormpXrxYm09+Bo9/zOXbsvnxgkEAAEBQEAAEBAABAQABAQAAQFAQAAQEAAEBAAEBAABAUBAAMi9a7zt8vEyE1ZMJ6z49uJ7XZ5/JxAA4icsAAQEAAEBAAEBQEAAEBAABAQAAQEAAQFAQAAQEAAEBAAA4J/9BtgGrEmvV/HsAAAAAElFTkSuQmCC";
 
 function WaterMenu({
   water,
@@ -1350,7 +1760,11 @@ function WaterMenu({
     setOpen(false);
   }, [water]);
   const location = locale === "en" ? water.location : water.location_zh;
-  const pdfUrl = layout ? (locale === "en" ? layout.pdf_url : layout.pdf_url_zh) : null;
+  const pdfUrl = layout
+    ? locale === "en"
+      ? layout.pdf_url
+      : layout.pdf_url_zh
+    : null;
   return (
     <>
       <button
@@ -1366,7 +1780,11 @@ function WaterMenu({
         </svg>
       </button>
       {open ? (
-        <Modal title={label} closeLabel={closeLabel} onClose={() => setOpen(false)}>
+        <Modal
+          title={label}
+          closeLabel={closeLabel}
+          onClose={() => setOpen(false)}
+        >
           <div className="modal-location">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
               <path d="M12 11.5A2.5 2.5 0 0 1 9.5 9A2.5 2.5 0 0 1 12 6.5A2.5 2.5 0 0 1 14.5 9a2.5 2.5 0 0 1-2.5 2.5M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7" />
@@ -1374,8 +1792,16 @@ function WaterMenu({
             <span className="modal-address">{location}</span>
             {pdfUrl ? (
               <a
-                className={station?.badge ? "modal-layout station-badge-chh" : "modal-layout"}
-                style={station && !station.badge ? { background: station.color, color: station.font } : undefined}
+                className={
+                  station?.badge
+                    ? "modal-layout station-badge-chh"
+                    : "modal-layout"
+                }
+                style={
+                  station && !station.badge
+                    ? { background: station.color, color: station.font }
+                    : undefined
+                }
                 href={pdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -1412,7 +1838,11 @@ function BabycareMenu({
 }) {
   const [open, setOpen] = useState(false);
   const location = locale === "en" ? babycare.location : babycare.location_zh;
-  const pdfUrl = layout ? (locale === "en" ? layout.pdf_url : layout.pdf_url_zh) : null;
+  const pdfUrl = layout
+    ? locale === "en"
+      ? layout.pdf_url
+      : layout.pdf_url_zh
+    : null;
   return (
     <>
       <button
@@ -1430,7 +1860,11 @@ function BabycareMenu({
         </svg>
       </button>
       {open ? (
-        <Modal title={label} closeLabel={closeLabel} onClose={() => setOpen(false)}>
+        <Modal
+          title={label}
+          closeLabel={closeLabel}
+          onClose={() => setOpen(false)}
+        >
           <div className="modal-location">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
               <path d="M12 11.5A2.5 2.5 0 0 1 9.5 9A2.5 2.5 0 0 1 12 6.5A2.5 2.5 0 0 1 14.5 9a2.5 2.5 0 0 1-2.5 2.5M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7" />
@@ -1438,8 +1872,16 @@ function BabycareMenu({
             <span className="modal-address">{location}</span>
             {pdfUrl ? (
               <a
-                className={station?.badge ? "modal-layout station-badge-chh" : "modal-layout"}
-                style={station && !station.badge ? { background: station.color, color: station.font } : undefined}
+                className={
+                  station?.badge
+                    ? "modal-layout station-badge-chh"
+                    : "modal-layout"
+                }
+                style={
+                  station && !station.badge
+                    ? { background: station.color, color: station.font }
+                    : undefined
+                }
                 href={pdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -1488,10 +1930,16 @@ function WifiMenu({
         </svg>
       </button>
       {open ? (
-        <Modal title={label} closeLabel={closeLabel} onClose={() => setOpen(false)}>
+        <Modal
+          title={label}
+          closeLabel={closeLabel}
+          onClose={() => setOpen(false)}
+        >
           <div className="flex items-start gap-4 py-4">
             <div className="flex flex-col items-center gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#6f675e]">{locale === "en" ? "Scan QR code" : "掃描 QR 碼"}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#6f675e]">
+                {locale === "en" ? "Scan QR code" : "掃描 QR 碼"}
+              </p>
               <img
                 src={wifiQrSrc}
                 alt="MTR Free Wi-Fi QR code"
@@ -1500,33 +1948,60 @@ function WifiMenu({
             </div>
             <div className="relative flex items-center self-stretch">
               <div className="h-full w-px bg-[rgb(28_25_21/0.12)]" />
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[rgb(244_239_230/0.96)] px-1 text-xs text-[#6f675e]">{locale === "en" ? "Or" : "或"}</span>
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[rgb(244_239_230/0.96)] px-1 text-xs text-[#6f675e]">
+                {locale === "en" ? "Or" : "或"}
+              </span>
             </div>
             <div className="flex-1 text-left">
               <div className="mb-2 flex items-center gap-2">
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 text-[#2563eb]" fill="currentColor">
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  className="h-5 w-5 text-[#2563eb]"
+                  fill="currentColor"
+                >
                   <path d="M12 18a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m-4.24-4.24a6 6 0 0 1 8.48 0l-1.41 1.41a4 4 0 0 0-5.66 0zm-2.83-2.83a10 10 0 0 1 14.14 0l-1.41 1.41a8 8 0 0 0-11.31 0zM1.96 8.17a14 14 0 0 1 20.08 0l-1.41 1.41a12 12 0 0 0-17.25 0z" />
                 </svg>
                 <p className="text-base font-semibold">MTR Free Wi-Fi</p>
               </div>
               <ol className="list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-[#4b453f]">
-                <li>{locale === "en" ? "Open your device Wi-Fi settings." : "開啟裝置的 Wi-Fi 設定。"}</li>
-                <li>{locale === "en" ? 'Select "MTR Free Wi-Fi".' : '選擇「MTR Free Wi-Fi」。'}</li>
-                <li>{locale === "en" ? "Follow the on-screen prompts to connect." : "按照畫面提示完成連線。"}</li>
+                <li>
+                  {locale === "en"
+                    ? "Open your device Wi-Fi settings."
+                    : "開啟裝置的 Wi-Fi 設定。"}
+                </li>
+                <li>
+                  {locale === "en"
+                    ? 'Select "MTR Free Wi-Fi".'
+                    : "選擇「MTR Free Wi-Fi」。"}
+                </li>
+                <li>
+                  {locale === "en"
+                    ? "Follow the on-screen prompts to connect."
+                    : "按照畫面提示完成連線。"}
+                </li>
               </ol>
             </div>
           </div>
-            <div className="flex justify-end">
-              <a
-                className={station?.badge ? "modal-layout station-badge-chh" : "modal-layout"}
-                style={station && !station.badge ? { background: station.color, color: station.font } : undefined}
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {locale === "en" ? "Visit official site" : "前往官方網站"}
-              </a>
-            </div>
+          <div className="flex justify-end">
+            <a
+              className={
+                station?.badge
+                  ? "modal-layout station-badge-chh"
+                  : "modal-layout"
+              }
+              style={
+                station && !station.badge
+                  ? { background: station.color, color: station.font }
+                  : undefined
+              }
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {locale === "en" ? "Visit official site" : "前往官方網站"}
+            </a>
+          </div>
         </Modal>
       ) : null}
     </>
@@ -1555,7 +2030,11 @@ function ToiletMenu({
     setOpen(false);
   }, [toilet]);
   const location = locale === "en" ? toilet.location : toilet.location_zh;
-  const pdfUrl = layout ? (locale === "en" ? layout.pdf_url : layout.pdf_url_zh) : null;
+  const pdfUrl = layout
+    ? locale === "en"
+      ? layout.pdf_url
+      : layout.pdf_url_zh
+    : null;
   return (
     <>
       <button
@@ -1571,7 +2050,11 @@ function ToiletMenu({
         </svg>
       </button>
       {open ? (
-        <Modal title={label} closeLabel={closeLabel} onClose={() => setOpen(false)}>
+        <Modal
+          title={label}
+          closeLabel={closeLabel}
+          onClose={() => setOpen(false)}
+        >
           <div className="modal-location">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
               <path d="M12 11.5A2.5 2.5 0 0 1 9.5 9A2.5 2.5 0 0 1 12 6.5A2.5 2.5 0 0 1 14.5 9a2.5 2.5 0 0 1-2.5 2.5M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7" />
@@ -1579,8 +2062,16 @@ function ToiletMenu({
             <span className="modal-address">{location}</span>
             {pdfUrl ? (
               <a
-                className={station?.badge ? "modal-layout station-badge-chh" : "modal-layout"}
-                style={station && !station.badge ? { background: station.color, color: station.font } : undefined}
+                className={
+                  station?.badge
+                    ? "modal-layout station-badge-chh"
+                    : "modal-layout"
+                }
+                style={
+                  station && !station.badge
+                    ? { background: station.color, color: station.font }
+                    : undefined
+                }
                 href={pdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -1617,7 +2108,10 @@ export function Modal({
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
   return createPortal(
-    <div className="fixed inset-0 z-30 overflow-y-auto bg-[rgb(28_25_21/0.45)]" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-30 overflow-y-auto bg-[rgb(28_25_21/0.45)]"
+      onClick={onClose}
+    >
       <div className="flex min-h-full items-center justify-center p-4">
         <div
           role="dialog"
@@ -1627,7 +2121,9 @@ export function Modal({
           onClick={(event) => event.stopPropagation()}
         >
           <header className="flex items-center justify-between gap-3 border-b border-[rgb(28_25_21/0.12)] px-4 py-[0.85rem]">
-            <h2 className="min-w-0 text-[1.05rem] font-semibold [overflow-wrap:anywhere]">{title}</h2>
+            <h2 className="min-w-0 text-[1.05rem] font-semibold [overflow-wrap:anywhere]">
+              {title}
+            </h2>
             <button
               type="button"
               className="-m-2 flex size-11 shrink-0 items-center justify-center border-0 bg-transparent p-0"
@@ -1657,7 +2153,12 @@ export function Modal({
 
 type MapChoice = "google" | "apple" | "baidu" | "amap" | "osm";
 
-function mapUrl(choice: MapChoice, latitude: number, longitude: number, name: string): string {
+function mapUrl(
+  choice: MapChoice,
+  latitude: number,
+  longitude: number,
+  name: string,
+): string {
   const at = `${latitude},${longitude}`;
   const place = encodeURIComponent(name);
   if (choice === "google") {
@@ -1687,7 +2188,9 @@ function StationChip({ name, locale }: { name: string; locale: Locale }) {
     <span
       className={color?.badge ? `station-chip ${color.badge}` : "station-chip"}
       style={
-        color && !color.badge ? { background: color.color, color: color.font } : undefined
+        color && !color.badge
+          ? { background: color.color, color: color.font }
+          : undefined
       }
     >
       {localizeStopName(name, "mtr", locale)}
