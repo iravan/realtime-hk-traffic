@@ -637,7 +637,7 @@ export function StopSheet({
                         layout={layout}
                         locale={locale}
                         station={station}
-                        label={locale === "en" ? "Water dispenser" : "飲水機"}
+                        label={t.sheet.water}
                         closeLabel={t.sheet.close}
                         pdfLabel={t.sheet.toiletLayout}
                       />
@@ -648,7 +648,7 @@ export function StopSheet({
                         layout={layout}
                         locale={locale}
                         station={station}
-                        label={locale === "en" ? "Babycare room" : "育嬰室"}
+                        label={t.sheet.babycare}
                         closeLabel={t.sheet.close}
                         pdfLabel={t.sheet.toiletLayout}
                       />
@@ -657,7 +657,7 @@ export function StopSheet({
                       <WifiMenu
                         locale={locale}
                         station={station}
-                        label="Wi-Fi"
+                        label={t.sheet.wifi.label}
                         closeLabel={t.sheet.close}
                       />
                     ) : null}
@@ -682,12 +682,8 @@ export function StopSheet({
                           className="sheet-icon"
                           aria-label={
                             bookmarked
-                              ? locale === "en"
-                                ? "Remove bookmark"
-                                : "取消收藏"
-                              : locale === "en"
-                                ? "Bookmark"
-                                : "收藏"
+                              ? t.sheet.removeBookmark
+                              : t.sheet.bookmark
                           }
                           aria-pressed={bookmarked}
                           onClick={onToggleBookmark}
@@ -764,13 +760,7 @@ export function StopSheet({
                     type="button"
                     className="sheet-icon"
                     aria-label={
-                      bookmarked
-                        ? locale === "en"
-                          ? "Remove bookmark"
-                          : "取消收藏"
-                        : locale === "en"
-                          ? "Bookmark"
-                          : "收藏"
+                      bookmarked ? t.sheet.removeBookmark : t.sheet.bookmark
                     }
                     aria-pressed={bookmarked}
                     onClick={onToggleBookmark}
@@ -965,7 +955,7 @@ function ArrivalRow({
             aria-hidden="true"
           />
           {row.route}
-          {mode === "bus" ? ` · ${busOperator(stopId, locale)}` : ""}
+          {mode === "bus" ? ` · ${busOperator(stopId, t)}` : ""}
         </li>
       ) : null}
       <li
@@ -983,7 +973,7 @@ function ArrivalRow({
             {row.operator ? (
               <img
                 src={operatorIcon(row.operator)}
-                alt={operatorName(row.operator, locale)}
+                alt={operatorName(row.operator, t)}
                 className="ferry-op-icon"
               />
             ) : null}
@@ -1252,39 +1242,18 @@ function shareLink(id: string): string {
   return url.toString();
 }
 
-function busOperator(id: string, locale: Locale): string {
-  if (id.startsWith("bus:ctb:")) return locale === "en" ? "Citybus" : "城巴";
-  if (id.startsWith("bus:kmb:")) return locale === "en" ? "KMB" : "九巴";
-  if (id.startsWith("bus:nlb:"))
-    return locale === "en" ? "NLB" : "新大嶼山巴士";
+function busOperator(id: string, t: Messages): string {
+  if (id.startsWith("bus:ctb:")) return t.sheet.busOperator.ctb;
+  if (id.startsWith("bus:kmb:")) return t.sheet.busOperator.kmb;
+  if (id.startsWith("bus:nlb:")) return t.sheet.busOperator.nlb;
   return "";
 }
 
-function operatorName(operator: string, locale: Locale): string {
-  switch (operator) {
-    case "hkkf":
-      return locale === "en" ? "Hong Kong & Kowloon Ferry" : "港九小輪";
-    case "sun":
-      return locale === "en" ? "Sun Ferry" : "新渡輪";
-    case "star":
-      return locale === "en" ? "Star Ferry" : "天星小輪";
-    case "tsuiwah":
-      return locale === "en" ? "Tsui Wah Ferry" : "翠華船務";
-    case "chuenkee":
-      return locale === "en" ? "Chuen Kee Ferry" : "全記渡輪";
-    case "dbtsl":
-      return locale === "en" ? "Discovery Bay Transportation" : "愉景灣航運";
-    case "pitcl":
-      return locale === "en" ? "Park Island Transport" : "珀麗灣客運";
-    case "fortune":
-      return locale === "en" ? "Fortune Ferry" : "富裕小輪";
-    case "coralsea":
-      return locale === "en" ? "Coral Sea Ferry" : "珊瑚海船務";
-    case "pckaito":
-      return locale === "en" ? "Peng Chau Kaito" : "坪洲街渡";
-    default:
-      return operator;
-  }
+function operatorName(operator: string, t: Messages): string {
+  return (
+    t.sheet.ferryOperator[operator as keyof Messages["sheet"]["ferryOperator"]] ??
+    operator
+  );
 }
 
 function sessionMinutes(time: string): number {
@@ -1556,7 +1525,7 @@ function FerryTimetable({
                                     alt=""
                                     className="ferry-op-icon"
                                   />
-                                  {operatorName(op, locale)}
+                                  {operatorName(op, t)}
                                 </h4>
                                 {opBands.length > 0 ? (
                                   <ul className="ferry-bands">
@@ -1910,6 +1879,7 @@ function WifiMenu({
   label: string;
   closeLabel: string;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const url =
     locale === "en"
@@ -1938,18 +1908,18 @@ function WifiMenu({
           <div className="flex items-start gap-4 py-4">
             <div className="flex flex-col items-center gap-2">
               <p className="text-xs font-semibold uppercase tracking-wide text-[#6f675e]">
-                {locale === "en" ? "Scan QR code" : "掃描 QR 碼"}
+                {t.sheet.wifi.scan}
               </p>
               <img
                 src={wifiQrSrc}
-                alt="MTR Free Wi-Fi QR code"
+                alt={t.sheet.wifi.qrAlt}
                 className="h-28 w-28 shrink-0 mix-blend-multiply"
               />
             </div>
             <div className="relative flex items-center self-stretch">
               <div className="h-full w-px bg-[rgb(28_25_21/0.12)]" />
               <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[rgb(244_239_230/0.96)] px-1 text-xs text-[#6f675e]">
-                {locale === "en" ? "Or" : "或"}
+                {t.sheet.wifi.or}
               </span>
             </div>
             <div className="flex-1 text-left">
@@ -1965,21 +1935,9 @@ function WifiMenu({
                 <p className="text-base font-semibold">MTR Free Wi-Fi</p>
               </div>
               <ol className="list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-[#4b453f]">
-                <li>
-                  {locale === "en"
-                    ? "Open your device Wi-Fi settings."
-                    : "開啟裝置的 Wi-Fi 設定。"}
-                </li>
-                <li>
-                  {locale === "en"
-                    ? 'Select "MTR Free Wi-Fi".'
-                    : "選擇「MTR Free Wi-Fi」。"}
-                </li>
-                <li>
-                  {locale === "en"
-                    ? "Follow the on-screen prompts to connect."
-                    : "按照畫面提示完成連線。"}
-                </li>
+                {t.sheet.wifi.steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
               </ol>
             </div>
           </div>
@@ -1999,7 +1957,7 @@ function WifiMenu({
               target="_blank"
               rel="noopener noreferrer"
             >
-              {locale === "en" ? "Visit official site" : "前往官方網站"}
+              {t.sheet.wifi.official}
             </a>
           </div>
         </Modal>

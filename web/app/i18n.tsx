@@ -77,6 +77,31 @@ export type Messages = {
     ferryTimetableLegend: string;
     toilet: string;
     toiletLayout: string;
+    water: string;
+    babycare: string;
+    bookmark: string;
+    removeBookmark: string;
+    wifi: {
+      label: string;
+      scan: string;
+      or: string;
+      qrAlt: string;
+      steps: string[];
+      official: string;
+    };
+    busOperator: { ctb: string; kmb: string; nlb: string };
+    ferryOperator: {
+      hkkf: string;
+      sun: string;
+      star: string;
+      tsuiwah: string;
+      chuenkee: string;
+      dbtsl: string;
+      pitcl: string;
+      fortune: string;
+      coralsea: string;
+      pckaito: string;
+    };
     noArrivals: string;
     origin: string;
     notDeparted: string;
@@ -215,6 +240,35 @@ const en: Messages = {
     ferryTimetableLegend: "Bold times: ordinary ferry with freight service available.",
     toilet: "Toilet",
     toiletLayout: "Layout",
+    water: "Water dispenser",
+    babycare: "Babycare room",
+    bookmark: "Bookmark",
+    removeBookmark: "Remove bookmark",
+    wifi: {
+      label: "Wi-Fi",
+      scan: "Scan QR code",
+      or: "Or",
+      qrAlt: "MTR Free Wi-Fi QR code",
+      steps: [
+        "Open your device Wi-Fi settings.",
+        'Select "MTR Free Wi-Fi".',
+        "Follow the on-screen prompts to connect.",
+      ],
+      official: "Visit official site",
+    },
+    busOperator: { ctb: "Citybus", kmb: "KMB", nlb: "NLB" },
+    ferryOperator: {
+      hkkf: "Hong Kong & Kowloon Ferry",
+      sun: "Sun Ferry",
+      star: "Star Ferry",
+      tsuiwah: "Tsui Wah Ferry",
+      chuenkee: "Chuen Kee Ferry",
+      dbtsl: "Discovery Bay Transportation",
+      pitcl: "Park Island Transport",
+      fortune: "Fortune Ferry",
+      coralsea: "Coral Sea Ferry",
+      pckaito: "Peng Chau Kaito",
+    },
     noArrivals: "No arrivals right now.",
     origin: "Origin",
     notDeparted: "Not yet departed",
@@ -307,6 +361,35 @@ const zhHant: Messages = {
     ferryTimetableLegend: "粗體時間：普通渡輪，可載貨。",
     toilet: "洗手間",
     toiletLayout: "平面圖",
+    water: "飲水機",
+    babycare: "育嬰室",
+    bookmark: "收藏",
+    removeBookmark: "取消收藏",
+    wifi: {
+      label: "Wi-Fi",
+      scan: "掃描 QR 碼",
+      or: "或",
+      qrAlt: "港鐵免費 Wi-Fi QR 碼",
+      steps: [
+        "開啟裝置的 Wi-Fi 設定。",
+        "選擇「MTR Free Wi-Fi」。",
+        "按照畫面提示完成連線。",
+      ],
+      official: "前往官方網站",
+    },
+    busOperator: { ctb: "城巴", kmb: "九巴", nlb: "新大嶼山巴士" },
+    ferryOperator: {
+      hkkf: "港九小輪",
+      sun: "新渡輪",
+      star: "天星小輪",
+      tsuiwah: "翠華船務",
+      chuenkee: "全記渡輪",
+      dbtsl: "愉景灣航運",
+      pitcl: "珀麗灣客運",
+      fortune: "富裕小輪",
+      coralsea: "珊瑚海船務",
+      pckaito: "坪洲街渡",
+    },
     noArrivals: "暫無到站班次。",
     origin: "始站",
     notDeparted: "未開出",
