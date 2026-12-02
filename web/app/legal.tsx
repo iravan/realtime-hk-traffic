@@ -1,0 +1,552 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
+import { useI18n, type Locale } from "./i18n";
+
+const updated = "2 December 2026";
+const updatedZh = "2026年12月2日";
+
+export function LegalPage({ kind }: { kind: "privacy" | "terms" | "attribution" }) {
+  const { locale, toggleLocale, t } = useI18n();
+  const router = useRouter();
+  const copy = pages[kind][locale];
+  return (
+    <main className="legal">
+      <header className="legal-bar">
+        <button
+          type="button"
+          className="legal-back"
+          onClick={() => {
+            if (window.history.length > 1) router.back();
+            else router.push("/");
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+            <path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          {locale === "en" ? "Back" : "返回"}
+        </button>
+        <Link className="legal-brand" href="/">{t.brand}</Link>
+        <button type="button" onClick={toggleLocale} aria-label={t.switchLanguage}>
+          {locale === "en" ? "中文" : "EN"}
+        </button>
+      </header>
+      <article>
+        <h1>{copy.title}</h1>
+        <p className="legal-updated">{copy.updated}</p>
+        {copy.sections.map((section) => (
+          <section key={section.heading}>
+            <h2>{section.heading}</h2>
+            {section.body}
+          </section>
+        ))}
+      </article>
+      <footer className="legal-links">
+        <Link href="/">{locale === "en" ? "Map" : "地圖"}</Link>
+        <Link href="/privacy/">{locale === "en" ? "Privacy" : "私隱"}</Link>
+        <Link href="/terms/">{locale === "en" ? "Terms" : "條款"}</Link>
+        <Link href="/attribution/">{locale === "en" ? "Data and licences" : "資料與特許"}</Link>
+        <a href="https://github.com/iravan/realtime-hk-traffic/issues/new" target="_blank" rel="noopener noreferrer">
+          {t.report}
+        </a>
+      </footer>
+    </main>
+  );
+}
+
+type Section = { heading: string; body: ReactNode };
+type Copy = { title: string; updated: string; sections: Section[] };
+
+const pages: Record<"privacy" | "terms" | "attribution", Record<Locale, Copy>> = {
+  privacy: {
+    en: {
+      title: "Privacy notice",
+      updated: `Last updated ${updated}`,
+      sections: [
+        {
+          heading: "Who is responsible",
+          body: (
+            <>
+              <p>
+                港時間 (HK transport time) is an independent, free website. It is not operated by the
+                Hong Kong SAR Government, the MTR Corporation, any franchised bus or ferry operator, or
+                the Hong Kong Observatory.
+              </p>
+              <p>
+                The person responsible for personal data under the Personal Data (Privacy) Ordinance
+                (Cap. 486) can be reached through a{" "}
+                <a href="https://github.com/iravan/realtime-hk-traffic/issues/new">GitHub issue</a>.
+                There is no account, and this site does not ask for your name, email, phone number, or
+                Hong Kong identity card number.
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "What stays on your device",
+          body: (
+            <>
+              <p>These items are written only in your browser. They are not uploaded as an account or profile:</p>
+              <ul>
+                <li>your language choice;</li>
+                <li>the stop last opened on each tab, so the map can reopen it;</li>
+                <li>stops you bookmark;</li>
+                <li>a short-lived copy of stop catalogues, route details, and the weather reading, so a return visit does not download them again;</li>
+                <li>your choice, if you make one, about optional audience measurement.</li>
+              </ul>
+              <p>
+                You can delete them in your browser&apos;s site data settings. Private browsing may refuse
+                the write; the page still works for that visit.
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "Location",
+          body: (
+            <p>
+              The map asks the browser for your location so it can centre on you and open a nearby stop.
+              The browser asks permission first. A fix is used in that page session to draw your position
+              and pick a stop. It is not stored in a server profile and is not sold. If you refuse, the map
+              still opens on Hong Kong. You can withdraw permission in the browser or device settings.
+            </p>
+          ),
+        },
+        {
+          heading: "What the server receives",
+          body: (
+            <>
+              <p>
+                Opening a stop asks this site&apos;s API for the latest published arrivals. The request
+                carries the stop id, not your location. Like any web request, the host and its platform
+                (Vercel) may process the connection&apos;s IP address, time, and user-agent to deliver the
+                response, limit abuse, and keep the service available. This API does not run its own
+                analytics database of visitors.
+              </p>
+              <p>
+                Arrival answers are cached for about 60 seconds so the same stop is not fetched again
+                immediately. That cache is the public timetable snapshot, not a record of who asked.
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "Cookies and measurement",
+          body: (
+            <>
+              <p>
+                This site does not use advertising cookies and does not sell personal data. Optional
+                Vercel Web Analytics and Speed Insights measure anonymous page views and performance
+                (such as country derived from IP, browser, and device type). They are off until you
+                choose Accept. Rejecting leaves the map fully usable. You can change the choice by
+                clearing this site&apos;s data; the notice appears again.
+              </p>
+              <p>
+                A direct visit to the API host can receive a platform cookie used to route the request.
+                The map itself does not set that cookie.
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "Other sites",
+          body: (
+            <p>
+              Share, route details, report-a-problem, and external-map links leave this site. Those
+              services have their own privacy notices. Map tiles and transport data are described on the{" "}
+              <Link href="/attribution/">data and licences</Link> page.
+            </p>
+          ),
+        },
+        {
+          heading: "Children",
+          body: (
+            <p>
+              The site is a public timetable. It is not directed at children and does not knowingly
+              collect a child&apos;s personal data.
+            </p>
+          ),
+        },
+        {
+          heading: "Your rights",
+          body: (
+            <p>
+              Under the PDPO you may ask whether personal data is held, and request access or correction.
+              Because no account is kept, there is usually no identifiable record to produce. Complaints
+              about personal data handling may also be made to the Office of the Privacy Commissioner for
+              Personal Data at <a href="https://www.pcpd.org.hk/">pcpd.org.hk</a>.
+            </p>
+          ),
+        },
+        {
+          heading: "Changes",
+          body: (
+            <p>
+              If this notice changes, the date above changes with it. Continued use after the date means
+              the updated notice applies.
+            </p>
+          ),
+        },
+      ],
+    },
+    "zh-Hant": {
+      title: "私隱聲明",
+      updated: `最後更新：${updatedZh}`,
+      sections: [
+        {
+          heading: "誰負責",
+          body: (
+            <>
+              <p>
+                港時間是一個獨立、免費的網站，並非由香港特別行政區政府、港鐵公司、任何專營巴士或渡輪公司，或香港天文台營運。
+              </p>
+              <p>
+                《個人資料（私隱）條例》（第486章）下的個人資料負責人，可經{" "}
+                <a href="https://github.com/iravan/realtime-hk-traffic/issues/new">GitHub 問題</a>
+                聯絡。本網站沒有帳戶，不會要求你的姓名、電郵、電話或香港身份證號碼。
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "留在你裝置上的資料",
+          body: (
+            <>
+              <p>以下項目只寫入你的瀏覽器，不會作為帳戶或個人檔案上傳：</p>
+              <ul>
+                <li>語言選擇；</li>
+                <li>每個分頁最後開啟的站點，以便地圖再次打開；</li>
+                <li>你收藏的站點；</li>
+                <li>站點目錄、路線詳情和天氣讀數的短暫複本，避免回訪時再下載一次；</li>
+                <li>你對可選用量統計所做的選擇（如有）。</li>
+              </ul>
+              <p>你可在瀏覽器的網站資料設定中刪除。無痕模式可能拒絕寫入；該次瀏覽仍然可用。</p>
+            </>
+          ),
+        },
+        {
+          heading: "位置",
+          body: (
+            <p>
+              地圖會向瀏覽器索取位置，以便把畫面移到你附近並開啟鄰近站點。瀏覽器會先徵求許可。位置只在該次頁面使用，用來繪製你的位置及挑選站點，不會存成伺服器上的個人檔案，亦不會出售。若你拒絕，地圖仍會在香港打開。你可在瀏覽器或裝置設定中撤回許可。
+            </p>
+          ),
+        },
+        {
+          heading: "伺服器收到什麼",
+          body: (
+            <>
+              <p>
+                開啟站點時，會向本網站的 API 查詢最新公布的到站資料。請求帶有站點編號，而不是你的位置。與任何網頁請求一樣，主機及其平台（Vercel）可能處理連線的 IP
+                地址、時間和用戶代理，以傳送回應、限制濫用並維持服務。此 API 本身不設訪客分析資料庫。
+              </p>
+              <p>到站回覆會暫存約 60 秒，以免同一站點被立刻再取一次。該暫存是公開班次快照，不是誰曾查詢的紀錄。</p>
+            </>
+          ),
+        },
+        {
+          heading: "Cookie 與統計",
+          body: (
+            <>
+              <p>
+                本網站不使用廣告 Cookie，亦不出售個人資料。可選的 Vercel Web Analytics 與 Speed
+                Insights 統計匿名頁面瀏覽和效能（例如由 IP 推算的國家、瀏覽器和裝置類型）。在你選擇「接受」之前，它們不會啟動。拒絕後地圖仍可完整使用。清除本網站資料後，通知會再次出現。
+              </p>
+              <p>直接造訪 API 主機時，平台可能設置用於路由請求的 Cookie。地圖本身不會設置該 Cookie。</p>
+            </>
+          ),
+        },
+        {
+          heading: "其他網站",
+          body: (
+            <p>
+              分享、路線詳情、回報問題及外部地圖連結會離開本網站。該等服務有自己的私隱聲明。地圖圖磚和交通資料見{" "}
+              <Link href="/attribution/">資料與特許</Link>。
+            </p>
+          ),
+        },
+        {
+          heading: "兒童",
+          body: <p>本網站是公開時間表，並非針對兒童，亦不會故意收集兒童的個人資料。</p>,
+        },
+        {
+          heading: "你的權利",
+          body: (
+            <p>
+              根據《個人資料（私隱）條例》，你可查詢是否持有個人資料，並要求查閱或改正。由於沒有帳戶，通常沒有可識別的紀錄可以提供。有關個人資料處理的投訴，亦可向個人資料私隱專員公署提出：
+              <a href="https://www.pcpd.org.hk/">pcpd.org.hk</a>。
+            </p>
+          ),
+        },
+        {
+          heading: "更改",
+          body: <p>本聲明如有更改，上方日期會一併更新。在該日期後繼續使用，即適用已更新的聲明。</p>,
+        },
+      ],
+    },
+  },
+  terms: {
+    en: {
+      title: "Terms of use",
+      updated: `Last updated ${updated}`,
+      sections: [
+        {
+          heading: "What this site is",
+          body: (
+            <p>
+              港時間 is a free map of published Hong Kong public-transport information. Using the site
+              means you accept these terms and the <Link href="/privacy/">privacy notice</Link>. If you
+              do not accept them, do not use the site.
+            </p>
+          ),
+        },
+        {
+          heading: "Not an official service",
+          body: (
+            <p>
+              Times, service status, facilities, and stop positions come from third-party open data and
+              can be late, incomplete, or wrong. This site does not operate any vehicle, pier, station,
+              or stand. Do not rely on it as the only source when a missed connection would matter. Check
+              the operator, station notice, or pier board. Walking and cycling routes are not provided.
+            </p>
+          ),
+        },
+        {
+          heading: "No warranty",
+          body: (
+            <p>
+              The site is provided &quot;as is&quot; and &quot;as available&quot;, without warranty of
+              accuracy, availability, fitness for a particular purpose, or non-infringement. Arrivals are
+              estimates published by the operator feeds, not a promise that a vehicle will arrive.
+            </p>
+          ),
+        },
+        {
+          heading: "Acceptable use",
+          body: (
+            <>
+              <p>You may use the site for personal journey planning. You may not:</p>
+              <ul>
+                <li>scrape, overload, or interfere with the site or its API;</li>
+                <li>resell the site or present it as an official government or operator service;</li>
+                <li>use it to track a person, or to collect data you are not entitled to hold;</li>
+                <li>attempt to break, probe, or bypass the service except as the law allows for security research that does not harm other users.</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          heading: "Third-party data and maps",
+          body: (
+            <p>
+              Stop lists, arrivals, weather, and map tiles belong to their publishers. Their terms and
+              licences are listed on the <Link href="/attribution/">data and licences</Link> page and
+              continue to apply. Opening an external map sends that stop&apos;s coordinates to the map
+              provider you choose.
+            </p>
+          ),
+        },
+        {
+          heading: "Liability",
+          body: (
+            <p>
+              To the extent permitted by Hong Kong law, the operator of this site is not liable for loss
+              or damage arising from use of, or inability to use, the site, including a missed vehicle,
+              a wrong stop, or a decision made from a displayed time. Nothing in these terms limits
+              liability that cannot legally be limited, including liability for fraud or for death or
+              personal injury caused by negligence.
+            </p>
+          ),
+        },
+        {
+          heading: "Law",
+          body: (
+            <p>
+              These terms are governed by the laws of the Hong Kong Special Administrative Region. The
+              courts of Hong Kong have jurisdiction, without limiting any right you have as a consumer
+              that cannot be waived.
+            </p>
+          ),
+        },
+      ],
+    },
+    "zh-Hant": {
+      title: "使用條款",
+      updated: `最後更新：${updatedZh}`,
+      sections: [
+        {
+          heading: "本網站是什麼",
+          body: (
+            <p>
+              港時間是顯示已公布香港公共交通資料的免費地圖。使用本網站即表示你接受本條款及{" "}
+              <Link href="/privacy/">私隱聲明</Link>。若不接受，請勿使用。
+            </p>
+          ),
+        },
+        {
+          heading: "並非官方服務",
+          body: (
+            <p>
+              時間、服務狀況、設施和站點位置來自第三方公開資料，可能延遲、不完整或錯誤。本網站不營運任何車輛、碼頭、車站或的士站。若錯過班次會造成重要後果，請勿只依賴本網站。請核對營辦商、車站告示或碼頭告示板。本網站不提供步行或單車路線。
+            </p>
+          ),
+        },
+        {
+          heading: "不作出保證",
+          body: (
+            <p>
+              本網站按「現況」及「現有」提供，不保證準確、可供使用、適合某特定用途或不侵權。到站時間是營辦商資料源公布的估計，並非車輛必定到達的承諾。
+            </p>
+          ),
+        },
+        {
+          heading: "可接受的使用",
+          body: (
+            <>
+              <p>你可將本網站用於個人行程規劃。你不得：</p>
+              <ul>
+                <li>抓取、超載或干擾本網站或其 API；</li>
+                <li>轉售本網站，或將其表述為政府或營辦商的官方服務；</li>
+                <li>用於追蹤他人，或收集你無權持有的資料；</li>
+                <li>試圖破壞、探測或繞過服務，但法律允許、且不損害其他使用者的保安研究除外。</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          heading: "第三方資料與地圖",
+          body: (
+            <p>
+              站點列表、到站資料、天氣和地圖圖磚屬各自發布者。其條款和特許列於{" "}
+              <Link href="/attribution/">資料與特許</Link>，並繼續適用。開啟外部地圖會把該站點座標發送給你選擇的地圖供應商。
+            </p>
+          ),
+        },
+        {
+          heading: "法律責任",
+          body: (
+            <p>
+              在香港法律允許的範圍內，本網站營運者不對因使用或無法使用本網站而產生的損失或損害負責，包括錯過車輛、錯誤站點，或根據所顯示時間作出的決定。本條款不限制法律上不能限制的責任，包括欺詐，或因疏忽造成的死亡或人身傷害。
+            </p>
+          ),
+        },
+        {
+          heading: "適用法律",
+          body: (
+            <p>
+              本條款受香港特別行政區法律管轄。香港法院具有司法管轄權，但不減損你作為消費者而不能被放棄的權利。
+            </p>
+          ),
+        },
+      ],
+    },
+  },
+  attribution: {
+    en: {
+      title: "Data and licences",
+      updated: `Last updated ${updated}`,
+      sections: [
+        {
+          heading: "Map",
+          body: (
+            <p>
+              The basemap is © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>{" "}
+              contributors, served by <a href="https://openfreemap.org/">OpenFreeMap</a>. MTR line
+              geometry is also derived from OpenStreetMap. OpenStreetMap data is available under the{" "}
+              <a href="https://opendatacommons.org/licenses/odbl/">Open Database Licence</a>. Tile
+              rendering follows the OpenFreeMap and OpenMapTiles attribution shown on the map.
+            </p>
+          ),
+        },
+        {
+          heading: "Transport and weather",
+          body: (
+            <>
+              <p>
+                Arrival times and stop catalogues are fetched from public feeds and shown with the
+                publisher&apos;s own names. They remain the publishers&apos; data. Using them here does
+                not grant you a licence to republish those feeds beyond what each publisher allows.
+              </p>
+              <ul>
+                <li>MTR next-train and station data: MTR Corporation / data.gov.hk</li>
+                <li>KMB and LWB: Kowloon Motor Bus, Long Win Bus, and the Transport Department / data.gov.hk</li>
+                <li>Citybus and New Lantao Bus: Citybus Limited, New Lantao Bus, and the Transport Department / data.gov.hk</li>
+                <li>Green minibus: Transport Department green-minibus ETA and route feeds on data.gov.hk</li>
+                <li>Ferries: Transport Department pier lists, Hong Kong and Kowloon Ferry, and Sun Ferry</li>
+                <li>Taxi stands: Transport Department / CSDI via data.gov.hk</li>
+                <li>Trams: Hong Kong Tramways and the Transport Department. Live tram ETAs are not shown; the sheet links to the operator.</li>
+                <li>Weather icon and temperature: Hong Kong Observatory open data</li>
+              </ul>
+              <p>
+                data.gov.hk datasets are used on the terms published with each dataset, commonly the
+                Conditions of Re-use of Data.gov.hk and the licence named on that dataset page.
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "This website",
+          body: (
+            <p>
+              The source code of this website is released under the MIT licence. See the repository
+              licence file. That licence covers the code, not the transport feeds, weather data, map
+              data, or operator names and logos, which stay with their owners. Names of operators are
+              used to identify the service shown and do not imply endorsement.
+            </p>
+          ),
+        },
+      ],
+    },
+    "zh-Hant": {
+      title: "資料與特許",
+      updated: `最後更新：${updatedZh}`,
+      sections: [
+        {
+          heading: "地圖",
+          body: (
+            <p>
+              底圖為 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>{" "}
+              貢獻者，由 <a href="https://openfreemap.org/">OpenFreeMap</a>{" "}
+              提供。港鐵路綫幾何亦源自 OpenStreetMap。OpenStreetMap 資料可在{" "}
+              <a href="https://opendatacommons.org/licenses/odbl/">開放資料庫特許</a>
+              下使用。圖磚繪製遵循地圖上顯示的 OpenFreeMap 及 OpenMapTiles 署名。
+            </p>
+          ),
+        },
+        {
+          heading: "交通與天氣",
+          body: (
+            <>
+              <p>
+                到站時間和站點目錄取自公開資料源，並以發布者自身的名稱顯示。該等資料仍屬發布者所有。在此使用並不賦予你超出各發布者所允許範圍而再發布該等資料的特許。
+              </p>
+              <ul>
+                <li>港鐵下班車及車站資料：港鐵公司 / data.gov.hk</li>
+                <li>九巴及龍運：九龍巴士、龍運巴士及運輸署 / data.gov.hk</li>
+                <li>城巴及新大嶼山巴士：城巴有限公司、新大嶼山巴士及運輸署 / data.gov.hk</li>
+                <li>綠色專線小巴：運輸署在 data.gov.hk 的小巴到站及路綫資料</li>
+                <li>渡輪：運輸署碼頭列表、港九小輪及新渡輪</li>
+                <li>的士站：運輸署 / 空間數據共享平台，經 data.gov.hk</li>
+                <li>電車：香港電車及運輸署。本網站不顯示電車實時到站，站頁連結至營辦商。</li>
+                <li>天氣圖示及氣溫：香港天文台開放資料</li>
+              </ul>
+              <p>
+                data.gov.hk 數據集按其頁面公布的條款使用，通常包括 data.gov.hk 資料再使用條款，以及該數據集頁面所列的特許。
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "本網站",
+          body: (
+            <p>
+              本網站的源碼以 MIT 特許發布，見儲存庫的特許檔。該特許涵蓋程式碼，不包括交通資料、天氣資料、地圖資料，或營辦商名稱和標誌；該等項目仍屬其擁有人。使用營辦商名稱是為識別所顯示的服務，並不表示獲得認可。
+            </p>
+          ),
+        },
+      ],
+    },
+  },
+};

@@ -57,6 +57,15 @@ button { cursor: pointer; }
 .brand { flex: none; padding: 0.65rem 0.8rem; }
 .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.08em; }
 .brand p { margin: 0.25rem 0 0; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: #6f675e; }
+.legal-nav { display: flex; gap: 0.55rem; margin-top: 0.35rem; }
+.legal-nav a {
+  color: #6f675e;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.legal-nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .brand-weather { display: flex; align-items: center; justify-content: flex-start; gap: 0.2rem; margin-top: 0; font-size: 0.85rem; }
 .stop-filter-row {
   position: relative;
@@ -613,6 +622,74 @@ button { cursor: pointer; }
   .visit.sheet-open .map-actions { right: calc(22rem + 1.5rem); }
 }
 .maplibregl-ctrl-attrib { background: rgba(244, 239, 230, 0.92); font-size: 11px; }
+
+.consent {
+  position: fixed;
+  z-index: 20;
+  right: 0.75rem;
+  bottom: calc(env(safe-area-inset-bottom) + 0.75rem);
+  left: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: 36rem;
+  margin-left: auto;
+  padding: 0.75rem 0.85rem;
+  background: rgba(244, 239, 230, 0.98);
+  border: 1px solid rgba(28, 25, 21, 0.14);
+  box-shadow: 0 12px 32px rgba(28, 25, 21, 0.16);
+}
+.consent p { margin: 0; font-size: 0.85rem; line-height: 1.4; }
+.consent a { color: var(--ink); }
+.consent-actions { display: flex; gap: 0.4rem; }
+.consent button {
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: 1px solid rgba(28, 25, 21, 0.2);
+  border-radius: 0.45rem;
+  background: transparent;
+}
+.consent button.consent-accept { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.legal {
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+}
+.legal-bar, .legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 1.25rem;
+}
+.legal-bar { justify-content: space-between; border-bottom: 1px solid rgba(28, 25, 21, 0.12); }
+.legal-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid rgba(28, 25, 21, 0.2);
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-decoration: none;
+}
+.legal-back svg { width: 18px; height: 18px; }
+.legal-brand { color: var(--ink); font-weight: 650; letter-spacing: 0.06em; text-decoration: none; }
+.legal article { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1.25rem 2.5rem; }
+.legal h1 { margin: 0; font-size: 1.7rem; }
+.legal h2 { margin: 1.6rem 0 0.4rem; font-size: 1.05rem; }
+.legal p, .legal li { font-size: 0.98rem; line-height: 1.55; }
+.legal a { color: var(--mtr); }
+.legal-updated { margin: 0.4rem 0 0; color: #6f675e; font-size: 0.85rem; }
+.legal-links { border-top: 1px solid rgba(28, 25, 21, 0.12); }
+.legal-links a { color: #5d564e; }
 
 /* A board listing every route that serves the selected minibus stop, placed
    to the right of the marker. */

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Consent } from "./consent";
 import { I18nProvider } from "./i18n";
 import "./globals.css";
 
@@ -24,8 +23,6 @@ const image = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export const metadata: Metadata = {
@@ -118,20 +115,23 @@ const jsonLd = {
   operatingSystem: "Web",
   inLanguage: ["zh-Hant", "en"],
   offers: { "@type": "Offer", price: "0", priceCurrency: "HKD" },
+  termsOfService: `${site}/terms/`,
+  privacyPolicy: `${site}/privacy/`,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-Hant">
       <body>
-        <Analytics />
-        <SpeedInsights />
         <meta itemProp="name" content={title} />
         <meta itemProp="description" content={description} />
         <meta itemProp="image" content={image.url} />
         <link rel="image_src" href={image.url} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <I18nProvider>{children}</I18nProvider>
+        <I18nProvider>
+          {children}
+          <Consent />
+        </I18nProvider>
       </body>
     </html>
   );

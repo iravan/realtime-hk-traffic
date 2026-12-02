@@ -2,7 +2,7 @@ mod catalog;
 mod holidays;
 
 use axum::extract::{Path, Query, State};
-use axum::http::{HeaderValue, Method, StatusCode};
+use axum::http::{header, HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
@@ -15,6 +15,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use tokio::sync::RwLock;
 use tower_http::cors::CorsLayer;
+use tower_http::set_header::SetResponseHeaderLayer;
 
 const ETA_TTL_SECS: u64 = 60;
 
@@ -209,6 +210,24 @@ async fn main() {
                 .allow_origin(origins)
                 .allow_methods([Method::GET, Method::OPTIONS]),
         )
+        .layer(SetResponseHeaderLayer::overriding(
+            header::X_CONTENT_TYPE_OPTIONS,
+            HeaderValue::from_static("nosniff"),
+        ))
+        .layer(SetResponseHeaderLayer::overriding(
+            header::REFERRER_POLICY,
+            HeaderValue::from_static("strict-origin-when-cross-origin"),
+        ))
+        .layer(SetResponseHeaderLayer::overriding(
+            header::X_FRAME_OPTIONS,
+            HeaderValue::from_static("DENY"),
+        ))
+        .layer(SetResponseHeaderLayer::overriding(
+            header::HeaderName::from_static("permissions-policy"),
+            HeaderValue::from_static(
+                "camera=(), microphone=(), payment=(), usb=(), geolocation=()",
+            ),
+        ))
         .with_state(app);
     let listener = tokio::net::TcpListener::bind(&bind).await.expect("bind");
     println!("listening on http://{bind}");
@@ -1151,7 +1170,11 @@ async fn mtr_arrivals(http: &reqwest::Client, stop: &Stop) -> Option<Snapshot> {
         a.route
             .cmp(&b.route)
             .then_with(|| a.destination.cmp(&b.destination))
-            .then_with(|| a.minutes.unwrap_or(i64::MAX).cmp(&b.minutes.unwrap_or(i64::MAX)))
+            .then_with(|| {
+                a.minutes
+                    .unwrap_or(i64::MAX)
+                    .cmp(&b.minutes.unwrap_or(i64::MAX))
+            })
     });
     rows.truncate(16);
     Some(Snapshot {

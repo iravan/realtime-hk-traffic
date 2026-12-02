@@ -1969,6 +1969,11 @@ export default function Page() {
             </button>
           </div>
           <p>{t.stopsInView(stops.length)}</p>
+          <nav className="legal-nav" aria-label={locale === "en" ? "Legal" : "法律資訊"}>
+            <a href={`${basePath}/privacy/`}>{locale === "en" ? "Privacy" : "私隱"}</a>
+            <a href={`${basePath}/terms/`}>{locale === "en" ? "Terms" : "條款"}</a>
+            <a href={`${basePath}/attribution/`}>{locale === "en" ? "Data" : "資料"}</a>
+          </nav>
           <div className="stop-filter-row">
             <img className="stop-filter-mode-icon" src={categoryIcons[active]} alt="" />
             <input
