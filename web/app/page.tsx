@@ -660,6 +660,12 @@ export default function Page() {
       ],
       renderWorldCopies: false,
       attributionControl: false,
+      locale: {
+        "Map.Title": t.mapUi.map,
+        "NavigationControl.ZoomIn": t.mapUi.zoomIn,
+        "NavigationControl.ZoomOut": t.mapUi.zoomOut,
+        "AttributionControl.ToggleAttribution": t.mapUi.attribution,
+      },
       dragRotate: false,
       pitchWithRotate: false,
       touchPitch: false,
@@ -1933,6 +1939,26 @@ export default function Page() {
     }, 60_000);
     return () => clearInterval(timer);
   }, []);
+
+  // MapLibre's controls ship English titles. Re-apply them when the language
+  // changes, since the map itself is only created once.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.getCanvas().setAttribute("aria-label", t.mapUi.map);
+    const container = map.getContainer();
+    const titles: [string, string][] = [
+      [".maplibregl-ctrl-zoom-in", t.mapUi.zoomIn],
+      [".maplibregl-ctrl-zoom-out", t.mapUi.zoomOut],
+      [".maplibregl-ctrl-attrib-button", t.mapUi.attribution],
+    ];
+    for (const [selector, label] of titles) {
+      const button = container.querySelector(selector);
+      if (!button) continue;
+      button.setAttribute("title", label);
+      button.setAttribute("aria-label", label);
+    }
+  }, [locale, t]);
 
   const weatherEmoji =
     weatherIcon != null && (weatherIcons as Record<string, { emoji: string }>)[String(weatherIcon)]

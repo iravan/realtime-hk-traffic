@@ -24,6 +24,12 @@ export type Messages = {
   stopsInView: (count: number) => string;
   mode: Record<Mode, string>;
   mtrLines: Record<string, string>;
+  mapUi: {
+    zoomIn: string;
+    zoomOut: string;
+    map: string;
+    attribution: string;
+  };
   switchLanguage: string;
   languageName: string;
   weekdaysShort: string[];
@@ -224,6 +230,12 @@ const en: Messages = {
     TWL: "Tsuen Wan Line",
   },
   switchLanguage: "Switch language",
+  mapUi: {
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    map: "Map",
+    attribution: "Toggle attribution",
+  },
   languageName: "中文",
   weekdaysShort: ["Sun", "Mon", "Tue", "Wed", "Thu.", "Fri", "Sat"],
   directions: { outbound: "Outbound", inbound: "Inbound" },
@@ -397,6 +409,12 @@ const zhHant: Messages = {
     TWL: "荃灣綫",
   },
   switchLanguage: "切換語言",
+  mapUi: {
+    zoomIn: "放大",
+    zoomOut: "縮小",
+    map: "地圖",
+    attribution: "顯示或隱藏資料來源",
+  },
   languageName: "EN",
   weekdaysShort: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"],
   directions: { outbound: "去程", inbound: "回程" },
