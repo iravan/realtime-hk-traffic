@@ -16,7 +16,7 @@ import {
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Modal, StopSheet, type TimetableDestination } from "./stop-sheet";
-import { useI18n, type Messages } from "./i18n";
+import { localizedText, useI18n, type Messages } from "./i18n";
 import { currentPlatform, type Platform } from "./platform";
 import { readBookmarks, writeBookmarks } from "./bookmarks";
 import {
@@ -377,7 +377,11 @@ export default function Page() {
           for (const dir of routeRow.directions ?? []) {
             const routeId = routeRow.route_id;
             const routeSeq = dir.route_seq;
-            const label = (locale === "en" ? (dir.orig_en && dir.dest_en ? `${dir.orig_en} → ${dir.dest_en}` : null) : (dir.orig_tc && dir.dest_tc ? `${dir.orig_tc} → ${dir.dest_tc}` : null)) || routeCode;
+            const label = localizedText(
+              locale,
+              dir.orig_tc && dir.dest_tc ? `${dir.orig_tc} → ${dir.dest_tc}` : null,
+              dir.orig_en && dir.dest_en ? `${dir.orig_en} → ${dir.dest_en}` : null,
+            ) || routeCode;
             let stops: Stop[] = [];
             try {
               const body = await fetch(`https://data.etagmb.gov.hk/route-stop/${routeId}/${routeSeq}`).then((r) => r.json());
@@ -390,7 +394,7 @@ export default function Page() {
                 const override = nameOverrides.minibus[id];
                 const nameTc = override?.name_tc ?? row.name_tc;
                 const nameEn = override?.name_en ?? row.name_en;
-                const name = (locale === "en" ? nameEn : nameTc) || nameTc || nameEn || "";
+                const name = localizedText(locale, nameTc, nameEn);
                 if (fromCatalogue) {
                   const mergedTc = nameTc || fromCatalogue.name_tc;
                   const mergedEn = nameEn || fromCatalogue.name_en;
@@ -399,7 +403,7 @@ export default function Page() {
                   // still split it.
                   const mergedName = override?.name
                     || ((mergedTc && mergedEn)
-                      ? ((locale === "en" ? mergedEn : mergedTc) || mergedTc || mergedEn)
+                      ? localizedText(locale, mergedTc, mergedEn)
                       : fromCatalogue.name);
                   return {
                     ...fromCatalogue,
@@ -411,7 +415,7 @@ export default function Page() {
                 return {
                   id,
                   mode: "minibus" as Mode,
-                  name: override?.name || (locale === "en" ? nameEn : nameTc) || nameTc || nameEn || "",
+                  name: override?.name || localizedText(locale, nameTc, nameEn),
                   name_tc: nameTc,
                   name_en: nameEn,
                   latitude: 0,
@@ -470,8 +474,8 @@ export default function Page() {
             try {
               const detail = await fetch(`https://data.etabus.gov.hk/v1/transport/kmb/route/${encodeURIComponent(routeCode)}/${direction}/${serviceType}`).then((r) => r.json());
               const d = detail?.data;
-              orig = (locale === "en" ? d?.orig_en : d?.orig_tc) || d?.orig_tc || d?.orig_en || "";
-              dest = (locale === "en" ? d?.dest_en : d?.dest_tc) || d?.dest_tc || d?.dest_en || "";
+              orig = localizedText(locale, d?.orig_tc, d?.orig_en);
+              dest = localizedText(locale, d?.dest_tc, d?.dest_en);
             } catch {}
             const ordered = rows
               .slice()
@@ -490,8 +494,8 @@ export default function Page() {
         try {
           const routeList = await fetch("https://rt.data.gov.hk/v2/transport/citybus/route/CTB").then((r) => r.json());
           const meta = (routeList?.data ?? []).find((r: any) => String(r.route).toUpperCase() === routeCode);
-          const orig = (locale === "en" ? meta?.orig_en : meta?.orig_tc) || meta?.orig_tc || meta?.orig_en || "";
-          const dest = (locale === "en" ? meta?.dest_en : meta?.dest_tc) || meta?.dest_tc || meta?.dest_en || "";
+          const orig = localizedText(locale, meta?.orig_tc, meta?.orig_en);
+          const dest = localizedText(locale, meta?.dest_tc, meta?.dest_en);
           for (const direction of ["outbound", "inbound"]) {
             const body = await fetch(`https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/${encodeURIComponent(routeCode)}/${direction}`).then((r) => r.json());
             const ordered = body?.data ?? [];

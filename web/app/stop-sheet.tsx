@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { useI18n, type Locale, type Messages } from "./i18n";
+import { localizedText, useI18n, type Locale, type Messages } from "./i18n";
 import {
   mtrDestinationColor,
   mtrStationColor,
@@ -479,14 +479,12 @@ export function StopSheet({
     mode === "taxi" ? (
       <>
         {taxiType ? (
-          <p className="muted">{locale === "en" ? taxiType.en : taxiType.tc}</p>
+          <p className="muted">{localizedText(locale, taxiType.tc, taxiType.en)}</p>
         ) : null}
         <p className="muted">{t.sheet.hours}</p>
         <p>
           {taxiHours
-            ? locale === "en"
-              ? taxiHours.en
-              : taxiHours.tc
+            ? localizedText(locale, taxiHours.tc, taxiHours.en)
             : t.sheet.taxiAllDay}
         </p>
       </>
@@ -727,9 +725,11 @@ export function StopSheet({
                   aria-label={t.sheet.ferryTimetable}
                   onClick={() =>
                     window.open(
-                      locale === "en"
-                        ? "https://www.hktramways.com/en/schedules-fares/"
-                        : "https://www.hktramways.com/tc/schedules-fares/",
+                      localizedText(
+                        locale,
+                        "https://www.hktramways.com/tc/schedules-fares/",
+                        "https://www.hktramways.com/en/schedules-fares/",
+                      ),
                       "_blank",
                       "noopener,noreferrer",
                     )
@@ -1728,11 +1728,9 @@ function WaterMenu({
   useEffect(() => {
     setOpen(false);
   }, [water]);
-  const location = locale === "en" ? water.location : water.location_zh;
+  const location = localizedText(locale, water.location_zh, water.location);
   const pdfUrl = layout
-    ? locale === "en"
-      ? layout.pdf_url
-      : layout.pdf_url_zh
+    ? localizedText(locale, layout.pdf_url_zh, layout.pdf_url)
     : null;
   return (
     <>
@@ -1806,11 +1804,9 @@ function BabycareMenu({
   pdfLabel: string;
 }) {
   const [open, setOpen] = useState(false);
-  const location = locale === "en" ? babycare.location : babycare.location_zh;
+  const location = localizedText(locale, babycare.location_zh, babycare.location);
   const pdfUrl = layout
-    ? locale === "en"
-      ? layout.pdf_url
-      : layout.pdf_url_zh
+    ? localizedText(locale, layout.pdf_url_zh, layout.pdf_url)
     : null;
   return (
     <>
@@ -1881,10 +1877,11 @@ function WifiMenu({
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const url =
-    locale === "en"
-      ? "https://www.mtr.com.hk/en/customer/services/free_wifi.html"
-      : "https://www.mtr.com.hk/ch/customer/services/free_wifi.html";
+  const url = localizedText(
+    locale,
+    "https://www.mtr.com.hk/ch/customer/services/free_wifi.html",
+    "https://www.mtr.com.hk/en/customer/services/free_wifi.html",
+  );
   return (
     <>
       <button
@@ -1987,11 +1984,9 @@ function ToiletMenu({
   useEffect(() => {
     setOpen(false);
   }, [toilet]);
-  const location = locale === "en" ? toilet.location : toilet.location_zh;
+  const location = localizedText(locale, toilet.location_zh, toilet.location);
   const pdfUrl = layout
-    ? locale === "en"
-      ? layout.pdf_url
-      : layout.pdf_url_zh
+    ? localizedText(locale, layout.pdf_url_zh, layout.pdf_url)
     : null;
   return (
     <>

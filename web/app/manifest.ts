@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
+import { brandEn, brandZh } from "./brand";
 
 export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "HK transport time",
-    short_name: "港時間",
+    name: brandEn,
+    short_name: brandZh,
     description: "Live Hong Kong public transport map. 香港公共交通實時地圖。",
     start_url: "/",
     display: "standalone",

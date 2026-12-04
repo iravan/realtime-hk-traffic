@@ -1,4 +1,4 @@
-import type { Locale } from "./i18n";
+import { localizedText, type Locale } from "./i18n";
 import type { Mode } from "./stop-icon";
 
 // Names are stored as one bilingual string: "金鐘 Admiralty". The English half
@@ -49,7 +49,7 @@ export function localizeStopName(
   // Light Rail stops) use them directly, so a name with Latin letters in its
   // Chinese half ("太古廣場 (A1)") still splits cleanly.
   if (nameTc || nameEn) {
-    return (locale === "en" ? nameEn : nameTc) || nameTc || nameEn || name;
+    return localizedText(locale, nameTc, nameEn) || name;
   }
   // MTR, ferry, green-minibus, taxi and older bus catalogues store Chinese and
   // English in one string, so they fall back to the same split.

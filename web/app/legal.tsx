@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useI18n, type Locale } from "./i18n";
+import { brandEn, brandZh } from "./brand";
 
 const updated = "2 December 2026";
 const updatedZh = "2026年12月2日";
@@ -70,7 +71,7 @@ const pages: Record<"privacy" | "terms" | "attribution", Record<Locale, Copy>> =
           body: (
             <>
               <p>
-                港時間 (HK transport time) is an independent, free website. It is not operated by the
+                {brandZh} ({brandEn}) is an independent, free website. It is not operated by the
                 Hong Kong SAR Government, the MTR Corporation, any franchised bus or ferry operator, or
                 the Hong Kong Observatory.
               </p>
@@ -200,7 +201,7 @@ const pages: Record<"privacy" | "terms" | "attribution", Record<Locale, Copy>> =
           body: (
             <>
               <p>
-                港時間是一個獨立、免費的網站，並非由香港特別行政區政府、港鐵公司、任何專營巴士或渡輪公司，或香港天文台營運。
+                {brandZh}是一個獨立、免費的網站，並非由香港特別行政區政府、港鐵公司、任何專營巴士或渡輪公司，或香港天文台營運。
               </p>
               <p>
                 《個人資料（私隱）條例》（第486章）下的個人資料負責人，可經{" "}
@@ -296,7 +297,7 @@ const pages: Record<"privacy" | "terms" | "attribution", Record<Locale, Copy>> =
           heading: "What this site is",
           body: (
             <p>
-              港時間 is a free map of published Hong Kong public-transport information. Using the site
+              {brandZh} is a free map of published Hong Kong public-transport information. Using the site
               means you accept these terms and the <Link href="/privacy/">privacy notice</Link>. If you
               do not accept them, do not use the site.
             </p>
@@ -380,7 +381,7 @@ const pages: Record<"privacy" | "terms" | "attribution", Record<Locale, Copy>> =
           heading: "本網站是什麼",
           body: (
             <p>
-              港時間是顯示已公布香港公共交通資料的免費地圖。使用本網站即表示你接受本條款及{" "}
+              {brandZh}是顯示已公布香港公共交通資料的免費地圖。使用本網站即表示你接受本條款及{" "}
               <Link href="/privacy/">私隱聲明</Link>。若不接受，請勿使用。
             </p>
           ),

@@ -11,8 +11,19 @@ import {
   type ReactNode,
 } from "react";
 import type { Mode } from "./stop-icon";
+import { brandEn, brandZh } from "./brand";
 
 export type Locale = "zh-Hant" | "en";
+
+// A feed publishes Chinese and English as two fields. Pick the reader's
+// language, then either language, so every caller falls back alike.
+export function localizedText(
+  locale: Locale,
+  zh: string | null | undefined,
+  en: string | null | undefined,
+): string {
+  return (locale === "en" ? en : zh) || zh || en || "";
+}
 
 // Every sentence the page can show lives here, so a new locale is one object
 // rather than a sweep of the components. Values that carry a number are
@@ -212,9 +223,14 @@ function chineseClock(value: string): string {
   return `晚上${hour - 12}:${minute}`;
 }
 
+// Words shared by more than one section are translated once per locale, so a
+// wording change cannot leave the copy disagreeing with itself.
+const enShared = { privacy: "Privacy", close: "Close" };
+const zhShared = { privacy: "私隱", close: "關閉" };
+
 const en: Messages = {
-  appTitle: "HK transport time",
-  brand: "HK transport time",
+  appTitle: `${brandEn} - A site for waiting estimation`,
+  brand: brandEn,
   stopsInView: (count) => `${count} stop${count === 1 ? "" : "s"} in view`,
   mode: { mtr: "MTR", bus: "Bus", minibus: "Minibus", ferry: "Ferry", taxi: "Taxi", tram: "Tram" },
   mtrLines: {
@@ -253,7 +269,7 @@ const en: Messages = {
     label: "Legal",
     back: "Back",
     map: "Map",
-    privacy: "Privacy",
+    privacy: enShared.privacy,
     terms: "Terms",
     data: "Data",
     dataAndLicences: "Data and licences",
@@ -272,7 +288,7 @@ const en: Messages = {
   },
   consent: {
     notice: "Optional, anonymous page-view measurement is off. The map works either way.",
-    privacy: "Privacy",
+    privacy: enShared.privacy,
     reject: "Reject",
     accept: "Accept",
   },
@@ -312,11 +328,11 @@ const en: Messages = {
     ],
     iosLabel: "iPhone / iPad",
     androidLabel: "Android",
-    close: "Close",
+    close: enShared.close,
   },
   report: "Report a problem",
   sheet: {
-    close: "Close",
+    close: enShared.close,
     share: "Share",
     copy: "Copy",
     copied: "Copied",
@@ -392,8 +408,8 @@ const en: Messages = {
 };
 
 const zhHant: Messages = {
-  appTitle: "港時間",
-  brand: "港時間",
+  appTitle: brandZh,
+  brand: brandZh,
   stopsInView: (count) => `畫面中有 ${count} 個站點`,
   mode: { mtr: "港鐵", bus: "巴士", minibus: "小巴", ferry: "渡輪", taxi: "的士", tram: "電車" },
   mtrLines: {
@@ -432,7 +448,7 @@ const zhHant: Messages = {
     label: "法律資訊",
     back: "返回",
     map: "地圖",
-    privacy: "私隱",
+    privacy: zhShared.privacy,
     terms: "條款",
     data: "資料",
     dataAndLicences: "資料與特許",
@@ -451,7 +467,7 @@ const zhHant: Messages = {
   },
   consent: {
     notice: "可選的匿名瀏覽統計現為關閉。不論選擇，地圖都可使用。",
-    privacy: "私隱",
+    privacy: zhShared.privacy,
     reject: "拒絕",
     accept: "接受",
   },
@@ -491,11 +507,11 @@ const zhHant: Messages = {
     ],
     iosLabel: "iPhone / iPad",
     androidLabel: "Android",
-    close: "關閉",
+    close: zhShared.close,
   },
   report: "回報問題",
   sheet: {
-    close: "關閉",
+    close: zhShared.close,
     share: "分享",
     copy: "複製",
     copied: "已複製",
