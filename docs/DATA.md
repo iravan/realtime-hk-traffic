@@ -778,11 +778,13 @@ Pier and day rules:
 
 ## Manual overrides
 
-`server/data/ferry-overrides.json` holds hand-entered ferry data for the piers
-the feeds cannot supply, or where a feed is wrong. `fetch-ferry-stops.py` reads
-it after the generated data on every run, so manual entries survive a refresh.
-A run fails if the file names a pier that is not in `RSTOP_FERRY.xml` or if any
-value is malformed, so a typo cannot slip into the catalogue.
+`server/data/ferry-overrides.json` is optional; the repository does not ship one
+because the generated data needs no patches today. When the file exists,
+`fetch-ferry-stops.py` reads it after the generated data on every run, so manual
+entries survive a refresh. Create it when a pier the feeds cannot supply, or a
+value a feed gets wrong, needs a hand correction. A run fails if the file names
+a pier that is not in `RSTOP_FERRY.xml` or if any value is malformed, so a typo
+cannot slip into the catalogue.
 
 Keys are `ferry:{STOP_ID}`. Keys starting with `_` are comments. Each pier
 entry may set:

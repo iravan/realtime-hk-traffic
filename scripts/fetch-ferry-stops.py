@@ -7,9 +7,10 @@ carries every place it reaches (`destinations`) and its full timetable
 (`timetable`), built by ferry_timetables.py from the operator and Transport
 Department files, so the page never asks a server for them.
 
-Hand-maintained patches in server/data/ferry-overrides.json are applied last,
-so a pier the feeds cannot supply can be filled in by hand and survives every
-re-run. See DATA.md, "Manual overrides".
+An optional server/data/ferry-overrides.json is applied last, so a pier the
+feeds cannot supply can be filled in by hand and survives every re-run. The
+repository ships no such file while the feeds need no patches. See DATA.md,
+"Manual overrides".
 
 Live departures are not in those files: Hong Kong & Kowloon Ferry and Sun
 Ferry publish ETA by route, so this script also writes the pier-to-sailing map
