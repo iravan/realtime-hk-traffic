@@ -2,6 +2,10 @@ node_modules
 .next
 out
 public/maplibre-gl-worker.mjs
+
+# Generated from server/data/stops.json by scripts/split-stops.mjs.
+public/stops.json
+public/stops-*.json
 next-env.d.ts
 tsconfig.tsbuildinfo
 .env*

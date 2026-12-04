@@ -2,7 +2,16 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const modes = ["mtr", "bus", "minibus", "ferry", "taxi", "tram"];
 const sourceUrl = new URL("../../server/data/stops.json", import.meta.url);
-const sourceText = await readFile(sourceUrl, "utf8");
+let sourceText;
+try {
+  sourceText = await readFile(sourceUrl, "utf8");
+} catch (error) {
+  console.error(
+    `Cannot read the canonical catalogue at ${sourceUrl.pathname}. ` +
+      "Run this script from a full checkout of the repository.",
+  );
+  throw error;
+}
 const source = JSON.parse(sourceText);
 
 // Keep a generated copy in public for static hosts and for code that still

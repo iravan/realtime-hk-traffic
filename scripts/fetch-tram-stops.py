@@ -22,7 +22,6 @@ from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 STOPS = ROOT / "server" / "data" / "stops.json"
-WEB_STOPS = ROOT / "web" / "public" / "stops-tram.json"
 KML_URL = "https://static.data.gov.hk/td/routes-fares-kml/KML_TRAM.zip"
 CSV_URL = "https://static.data.gov.hk/tramways/datasets/tram_stops/summary_tram_stops_en.csv"
 NS = {"k": "http://www.opengis.net/kml/2.2"}
@@ -134,8 +133,7 @@ def main() -> None:
     else:
         STOPS.write_text(json.dumps(stops, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    WEB_STOPS.write_text(json.dumps({"stops": list(by_stop.values())}, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"merged {len(by_stop)} tram stops")
+    print(f"merged {len(by_stop)} tram stops; run `cd web && bun run split-stops` to regenerate the web copies")
 
 
 if __name__ == "__main__":

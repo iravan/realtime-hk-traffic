@@ -15,6 +15,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+STOPS = ROOT / "server" / "data" / "stops.json"
 CACHE = ROOT / ".cache" / "street-geocode.json"
 UA = "realtime-hk-traffic/0.1 (stop name correction; local)"
 KEEP = {"minibus:20013745"}
@@ -71,11 +72,13 @@ def main():
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     # A previous run stored certificate failures. Those are not streets.
     cache = {key: value for key, value in cache.items() if not value.get("error")}
-    targets = []
-    for path in (ROOT / "web/public/stops-minibus.json", ROOT / "web/public/stops-bus.json"):
-        for stop in json.loads(path.read_text())["stops"]:
-            if needs_street(stop):
-                targets.append(stop)
+    document = json.loads(STOPS.read_text(encoding="utf-8"))
+    stops = document["stops"] if isinstance(document, dict) else document
+    targets = [
+        stop
+        for stop in stops
+        if stop.get("mode") in ("minibus", "bus") and needs_street(stop)
+    ]
 
     print(f"looking up {len(targets)} stops")
     missing = []
@@ -108,7 +111,9 @@ def main():
             "Keys starting with _ are comments."
         )
         out = {"_about": about}
-        for stop in json.loads((ROOT / "web/public" / f"stops-{mode}.json").read_text())["stops"]:
+        for stop in stops:
+            if stop.get("mode") != mode:
+                continue
             if stop["id"] in KEEP and stop["id"] in current:
                 out[stop["id"]] = current[stop["id"]]
                 continue

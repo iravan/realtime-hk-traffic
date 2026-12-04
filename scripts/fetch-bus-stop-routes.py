@@ -3,7 +3,8 @@
 
 The bus pins can be searched by route number. The bus stop file has no route
 list, so this script reads the KMB/LWB and Citybus route-stop feeds and writes
-a `routes` array onto every matching record in `web/public/stops-bus.json`.
+a `routes` array onto every matching bus record in `server/data/stops.json`.
+The web copies are generated from that file by `web/scripts/split-stops.mjs`.
 
 - KMB/LWB: one bulk list of every route variant's ordered stops
   (`bus:kmb:{stop}`).
@@ -12,7 +13,8 @@ a `routes` array onto every matching record in `web/public/stops-bus.json`.
   certificate chain on some machines.
 
 Stops that no route serves keep no `routes` key. Re-run this script after the
-bus network changes, then commit the regenerated file.
+bus network changes, then regenerate the web copies with
+`cd web && bun run split-stops`.
 
 Usage:
   python3 scripts/fetch-bus-stop-routes.py
@@ -25,7 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-STOPS = ROOT / "web" / "public" / "stops-bus.json"
+STOPS = ROOT / "server" / "data" / "stops.json"
 KMB_ROUTE_STOP = "https://data.etabus.gov.hk/v1/transport/kmb/route-stop/"
 CTB_ROUTE = "https://rt.data.gov.hk/v2/transport/citybus/route/CTB"
 CTB_ROUTE_STOP = "https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/{route}/{direction}"
@@ -59,6 +61,8 @@ def main() -> None:
     data = json.loads(STOPS.read_text(encoding="utf-8"))
     matched = 0
     for stop in data["stops"]:
+        if stop.get("mode") != "bus":
+            continue
         routes = routes_by_stop.get(stop["id"])
         if routes:
             stop["routes"] = sorted(routes, key=lambda r: (len(r), r))

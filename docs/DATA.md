@@ -86,8 +86,10 @@ are script-generated, web-only, or documented for future work.
 | `mtr-lines.geojson` | No | Generated | Yes | Web-only MTR line layer |
 
 The checked-in stop catalogue is canonical in `server/data/stops.json`; the page
-reads generated per-mode files under `web/public`. The server loads the bundled
-stops first and only refreshes the live catalogues when `LIVE_CATALOGUES=1`.
+reads generated per-mode files under `web/public`, written from it by
+`web/scripts/split-stops.mjs` before `dev` and `build` and ignored by Git. The
+server loads the bundled stops first and only refreshes the live catalogues when
+`LIVE_CATALOGUES=1`.
 
 ## Route details modal
 
@@ -974,9 +976,10 @@ holds `route_list` rows with `route_no`, `dest_en`, `dest_ch`, `time_en`,
 Hong Kong Tramways (ding ding) runs on Hong Kong Island. It appears on the
 Tram tab as 107 stops. Coordinates and names come from `KML_TRAM.zip`
 (`static.data.gov.hk/td/routes-fares-kml/`), which has one placemark per stop
-per route direction. The stops are written into `web/public/stops-tram.json`
-and `server/data/stops.json` as `tram:{stop code}` (for example `tram:01E`),
-by running `python3 scripts/fetch-tram-stops.py`.
+per route direction. The stops are written into `server/data/stops.json` as
+`tram:{stop code}` (for example `tram:01E`) by running
+`python3 scripts/fetch-tram-stops.py`; the web copies are regenerated from that
+file by `web/scripts/split-stops.mjs`.
 
 The stop code comes from the Tramways stop CSV
 (`static.data.gov.hk/tramways/datasets/tram_stops/summary_tram_stops_en.csv`).
@@ -1071,8 +1074,8 @@ one per route and direction.
 | --- | --- |
 | `server/data/mtr.json` | MTR station codes, names, coordinates, line membership |
 | `server/data/stops.json` | Canonical bundled stop catalogue used by the Rust service |
-| `web/public/stops.json` | Generated at build from the canonical catalogue |
-| `web/public/stops-*.json` | Generated at build from the canonical catalogue, one file per mode |
+| `web/public/stops.json` | Generated from the canonical catalogue before dev/build; ignored by Git |
+| `web/public/stops-*.json` | Generated from the canonical catalogue, one file per mode; ignored by Git |
 | `server/data/gmb-routes.json` | Green-minibus route id to route number map |
 | `server/data/ferry-departures.json` | Pier id to HKKF and Sun Ferry departures |
 | `web/app/mtr-line-terminals.json` | Generated line endpoint labels from the MTR CSV |
