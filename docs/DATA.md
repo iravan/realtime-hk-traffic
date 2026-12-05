@@ -1066,9 +1066,9 @@ The stop filter matches on different fields for each mode:
 
 A bus or minibus route matches when it starts with the typed text, so `8`
 shows every route beginning with 8. Ferry and name matches are case-insensitive
-substrings. The bus route file has 9,335 stops with at least one route, out of
-9,366. The KMB/LWB feed is one bulk request. The Citybus feed is 818 requests,
-one per route and direction.
+substrings. The bus route file has 9,332 stops with at least one route, out of
+9,366 KMB, LWB and Citybus stops. The KMB/LWB feed is one bulk request. The
+Citybus feed is 818 requests, one per route and direction.
 
 ## Checked-in files derived from these sources
 
