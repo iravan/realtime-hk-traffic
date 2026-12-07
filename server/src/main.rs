@@ -525,7 +525,16 @@ async fn weather_handler(State(app): State<Arc<App>>) -> Response {
 
 async fn holidays_handler(State(app): State<Arc<App>>) -> Response {
     let dates = holidays::fetch_holidays(&app.http, app.redis.clone()).await;
-    Json(json!({"dates": dates})).into_response()
+    let cache_control = if dates.is_empty() {
+        "no-store"
+    } else {
+        "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800"
+    };
+    (
+        [(header::CACHE_CONTROL, cache_control)],
+        Json(json!({"dates": dates})),
+    )
+        .into_response()
 }
 
 async fn arrivals(State(app): State<Arc<App>>, Path(id): Path<String>) -> Response {
