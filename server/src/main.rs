@@ -403,6 +403,7 @@ async fn list_stops(State(app): State<Arc<App>>, Query(bounds): Query<Bounds>) -
     {
         return (
             StatusCode::BAD_REQUEST,
+            [(header::CACHE_CONTROL, "no-store")],
             Json(json!({"error": "bounds are invalid"})),
         )
             .into_response();
@@ -443,7 +444,14 @@ async fn list_stops(State(app): State<Arc<App>>, Query(bounds): Query<Bounds>) -
             longitude: stop.longitude,
         });
     }
-    Json(json!({"stops": matched})).into_response()
+    (
+        [(
+            header::CACHE_CONTROL,
+            "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400",
+        )],
+        Json(json!({"stops": matched})),
+    )
+        .into_response()
 }
 
 fn weather_ok(body: String) -> Response {
@@ -580,15 +588,29 @@ async fn arrivals(State(app): State<Arc<App>>, Path(id): Path<String>) -> Respon
     let Some(stop) = app.by_id.read().await.get(&id).cloned() else {
         return (
             StatusCode::NOT_FOUND,
+            [(header::CACHE_CONTROL, "no-store")],
             Json(json!({"error": "unknown stop"})),
         )
             .into_response();
     };
     if stop.mode == "taxi" {
-        return (StatusCode::NOT_FOUND, Json(json!({"error": "no arrivals"}))).into_response();
+        return (
+            StatusCode::NOT_FOUND,
+            [(header::CACHE_CONTROL, "no-store")],
+            Json(json!({"error": "no arrivals"})),
+        )
+            .into_response();
     }
     if let Some(body) = read_snapshot(&app, &id).await {
-        return (StatusCode::OK, [("content-type", "application/json")], body).into_response();
+        return (
+            StatusCode::OK,
+            [
+                (header::CONTENT_TYPE, "application/json"),
+                (header::CACHE_CONTROL, "no-store"),
+            ],
+            body,
+        )
+            .into_response();
     }
     // Do not hold this request while fetching; kick off a background refresh
     // and let the client retry shortly. This keeps the API free under load.
@@ -603,6 +625,7 @@ async fn arrivals(State(app): State<Arc<App>>, Path(id): Path<String>) -> Respon
     }
     (
         StatusCode::ACCEPTED,
+        [(header::CACHE_CONTROL, "no-store")],
         Json(json!({"error": "snapshot pending"})),
     )
         .into_response()
