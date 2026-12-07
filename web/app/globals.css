@@ -839,36 +839,54 @@ button { cursor: pointer; }
   pointer-events: none;
   overflow: hidden;
   z-index: 4;
-  background: linear-gradient(180deg, rgba(15,23,42,0.18), rgba(15,23,42,0.06));
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.24) 0%,
+    rgba(30, 58, 138, 0.12) 55%,
+    rgba(15, 23, 42, 0.14) 100%
+  );
+  backdrop-filter: saturate(0.85);
 }
 .weather-rain::before,
 .weather-rain::after {
   content: "";
   position: absolute;
-  inset: -100% 0 0 0;
-  background-image: repeating-linear-gradient(
-    100deg,
-    rgba(255,255,255,0.18) 0px,
-    rgba(255,255,255,0.18) 1px,
-    transparent 1px,
-    transparent 30px
-  );
-  animation: rain-fall 2.4s linear infinite;
+  background-repeat: repeat;
+  will-change: transform;
 }
+/* Foreground drops: 120x240 tile travelling (-120px, +720px) along -1/6 slope. */
+.weather-rain::before {
+  top: -720px;
+  right: -120px;
+  bottom: 0;
+  left: 0;
+  background-size: 120px 240px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='240' viewBox='0 0 120 240'%3E%3Cg stroke='%231e3a8a' stroke-opacity='0.44' stroke-width='1.8' stroke-linecap='round'%3E%3Cline x1='18' y1='8' x2='13' y2='38'/%3E%3Cline x1='64' y1='26' x2='59' y2='56'/%3E%3Cline x1='104' y1='14' x2='100' y2='38'/%3E%3Cline x1='38' y1='78' x2='33' y2='108'/%3E%3Cline x1='88' y1='96' x2='83' y2='126'/%3E%3Cline x1='12' y1='138' x2='7' y2='168'/%3E%3Cline x1='58' y1='154' x2='53' y2='184'/%3E%3Cline x1='108' y1='174' x2='103' y2='204'/%3E%3Cline x1='32' y1='202' x2='27' y2='232'/%3E%3C/g%3E%3Cg stroke='%23ffffff' stroke-opacity='0.48' stroke-width='1.1' stroke-linecap='round'%3E%3Cline x1='20' y1='8' x2='15' y2='38'/%3E%3Cline x1='66' y1='26' x2='61' y2='56'/%3E%3Cline x1='40' y1='78' x2='35' y2='108'/%3E%3Cline x1='90' y1='96' x2='85' y2='126'/%3E%3Cline x1='60' y1='154' x2='55' y2='184'/%3E%3Cline x1='110' y1='174' x2='105' y2='204'/%3E%3C/g%3E%3C/svg%3E");
+  animation: rain-fall-near 1.3s linear infinite;
+}
+/* Background parallax layer: 100x200 tile travelling (-100px, +600px). */
 .weather-rain::after {
-  background-image: repeating-linear-gradient(
-    100deg,
-    rgba(255,255,255,0.12) 0px,
-    rgba(255,255,255,0.12) 1px,
-    transparent 1px,
-    transparent 42px
-  );
-  animation-duration: 3.6s;
-  opacity: 0.6;
+  top: -600px;
+  right: -100px;
+  bottom: 0;
+  left: 0;
+  background-size: 100px 200px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='200' viewBox='0 0 100 200'%3E%3Cg stroke='%23334155' stroke-opacity='0.3' stroke-width='1.2' stroke-linecap='round'%3E%3Cline x1='14' y1='12' x2='10' y2='36'/%3E%3Cline x1='52' y1='4' x2='48' y2='28'/%3E%3Cline x1='86' y1='34' x2='82' y2='58'/%3E%3Cline x1='30' y1='74' x2='26' y2='98'/%3E%3Cline x1='70' y1='92' x2='66' y2='116'/%3E%3Cline x1='18' y1='128' x2='14' y2='152'/%3E%3Cline x1='56' y1='146' x2='52' y2='170'/%3E%3Cline x1='90' y1='168' x2='86' y2='192'/%3E%3C/g%3E%3C/svg%3E");
+  animation: rain-fall-far 1.75s linear infinite;
 }
-@keyframes rain-fall {
-  from { transform: translateY(-10%); }
-  to { transform: translateY(10%); }
+@keyframes rain-fall-near {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-120px, 720px, 0); }
+}
+@keyframes rain-fall-far {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-100px, 600px, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .weather-rain::before,
+  .weather-rain::after {
+    animation: none;
+  }
 }
 
 .brand-head { display: flex; align-items: center; justify-content: space-between; gap: 0.9rem; white-space: nowrap; }
