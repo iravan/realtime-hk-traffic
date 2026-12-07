@@ -289,31 +289,52 @@ export function StopSheet({
 
   useEffect(() => {
     if (!apiBase || mode === "taxi" || mode === "tram") return;
+    const pollIntervalMs = 60_000;
     let cancelled = false;
+    let lastFetchedAt = 0;
+    let pollTimer: ReturnType<typeof setInterval> | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
     retryRef.current = 0;
     setSnapshot(null);
     setState("loading");
-    const loadSnapshot = () => {
-      if (cancelled) return;
+
+    const clearRetry = () => {
+      if (retryTimer != null) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+    };
+
+    const stopPolling = () => {
+      clearRetry();
+      if (pollTimer != null) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    };
+
+    const fetchArrivals = (initial: boolean) => {
+      if (cancelled || document.hidden) return;
+      clearRetry();
       fetch(`${apiBase}/stops/${encodeURIComponent(id)}/arrivals`)
         .then((response) => {
-          if (cancelled) return null;
+          if (cancelled || document.hidden) return null;
           if (response.status === 202) {
             // Server is preparing the snapshot; retry shortly.
-            setState("waiting");
-            setTimeout(loadSnapshot, 1000);
+            if (initial) setState("waiting");
+            retryTimer = setTimeout(() => fetchArrivals(initial), 1000);
             return null;
           }
           if (response.status === 404) {
             // Stop not ready yet; back off exponentially up to 6s.
             retryRef.current += 1;
             const delay = Math.min(1000 * 2 ** (retryRef.current - 1), 6000);
-            setState("waiting");
-            setTimeout(loadSnapshot, delay);
+            if (initial) setState("waiting");
+            retryTimer = setTimeout(() => fetchArrivals(initial), delay);
             return null;
           }
           if (!response.ok) {
-            setState("error");
+            if (initial) setState("error");
             return null;
           }
           return response.json() as Promise<Snapshot>;
@@ -321,45 +342,44 @@ export function StopSheet({
         .then((body) => {
           if (!cancelled && body) {
             retryRef.current = 0;
+            lastFetchedAt = Date.now();
             setSnapshot(body);
-            setState("loading");
+            if (initial) setState("loading");
           }
         })
         .catch(() => {
-          if (!cancelled) setState("error");
+          if (!cancelled && initial) setState("error");
         });
     };
-    loadSnapshot();
+
+    const startPolling = () => {
+      stopPolling();
+      const needsImmediate =
+        !snapshotRef.current || Date.now() - lastFetchedAt >= pollIntervalMs;
+      if (needsImmediate) {
+        fetchArrivals(!snapshotRef.current);
+      }
+      pollTimer = setInterval(() => fetchArrivals(false), pollIntervalMs);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stopPolling();
+      } else {
+        startPolling();
+      }
+    };
+
+    if (!document.hidden) {
+      startPolling();
+    }
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     return () => {
       cancelled = true;
+      stopPolling();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [id, mode]);
-
-  useEffect(() => {
-    if (!apiBase || mode === "taxi" || mode === "tram") return;
-    const poll = () => {
-      fetch(`${apiBase}/stops/${encodeURIComponent(id)}/arrivals`)
-        .then((response) => {
-          if (response.status === 202) {
-            setTimeout(poll, 1000);
-            return null;
-          }
-          if (response.status === 404) {
-            retryRef.current += 1;
-            const delay = Math.min(1000 * 2 ** (retryRef.current - 1), 6000);
-            setTimeout(poll, delay);
-            return null;
-          }
-          retryRef.current = 0;
-          return response.ok ? response.json() : null;
-        })
-        .then((body) => {
-          if (body) setSnapshot(body as Snapshot);
-        })
-        .catch(() => {});
-    };
-    const timer = setInterval(poll, 60000);
-    return () => clearInterval(timer);
   }, [id, mode]);
 
   useEffect(() => {
