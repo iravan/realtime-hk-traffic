@@ -5,6 +5,8 @@ use std::time::{Duration, Instant};
 
 const HOLIDAY_URL: &str = "https://www.1823.gov.hk/common/ical/en.json";
 const REFRESH_DEBOUNCE_SECS: u64 = 24 * 60 * 60;
+const REFRESH_RETRY_DEBOUNCE_SECS: u64 = 60 * 60;
+const STALE_REFRESH_TIMEOUT_SECS: u64 = 5;
 
 static CACHE: Mutex<Option<(Instant, Vec<String>)>> = Mutex::new(None);
 
@@ -23,7 +25,8 @@ pub async fn fetch_holidays(http: &reqwest::Client, redis: ConnectionManager) ->
         }
     }
 
-    // Redis next: return cached data instantly if available.
+    // Redis next: return cached data if available, with a bounded inline
+    // refresh once every 24h (serverless freezes detached background tasks).
     let mut conn = redis.clone();
     let cached: Option<String> = redis::cmd("GET")
         .arg(key)
@@ -40,7 +43,6 @@ pub async fn fetch_holidays(http: &reqwest::Client, redis: ConnectionManager) ->
                     *guard = Some((Instant::now(), dates.clone()));
                 }
 
-                // Debounced background refresh.
                 let mut conn2 = redis.clone();
                 let needs_refresh: bool = redis::cmd("EXISTS")
                     .arg(refresh_key)
@@ -50,20 +52,27 @@ pub async fn fetch_holidays(http: &reqwest::Client, redis: ConnectionManager) ->
                     == 0;
 
                 if needs_refresh {
+                    // Claim the refresh window with a shorter retry TTL first;
+                    // refresh_holidays extends it to 24h on success.
                     let mut conn3 = redis.clone();
                     let _: Result<(), _> = redis::cmd("SET")
                         .arg(refresh_key)
                         .arg("1")
                         .arg("EX")
-                        .arg(REFRESH_DEBOUNCE_SECS)
+                        .arg(REFRESH_RETRY_DEBOUNCE_SECS)
                         .query_async(&mut conn3)
                         .await;
 
-                    let http = http.clone();
-                    let redis = redis.clone();
-                    tokio::spawn(async move {
-                        refresh_holidays(&http, redis).await;
-                    });
+                    if let Ok(fresh) = tokio::time::timeout(
+                        Duration::from_secs(STALE_REFRESH_TIMEOUT_SECS),
+                        refresh_holidays(http, redis.clone()),
+                    )
+                    .await
+                    {
+                        if !fresh.is_empty() {
+                            return fresh;
+                        }
+                    }
                 }
 
                 return dates;

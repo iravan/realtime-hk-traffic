@@ -107,7 +107,7 @@ scope. Taxi stands are places, not vehicles.
 flowchart LR
     A[Official feeds<br/>data.gov.hk, KMB/LWB, Citybus/NLB] -->|fetch on click| B[Rust service<br/>Axum + Tokio]
     B -->|write snapshot TTL 90s| C[(Redis)]
-    B -->|GET /arrivals, /events| D[Next.js page<br/>MapLibre GL]
+    B -->|GET /arrivals| D[Next.js page<br/>MapLibre GL]
     F[stops-*.json] -->|first visit, then 24h on device| D
     C -->|read snapshot| B
     D -->|OpenStreetMap tiles| E[Map tiles]
@@ -351,8 +351,6 @@ GET /stops?south&west&north&east&modes
 
 GET /stops/{id}/arrivals
     { "fetched_at", "live", "status"?, "rows": [ { "route", "destination", "minutes"?, "time"?, "not_departed"? } ] }
-
-GET /stops/{id}/events      Server-sent events; each new snapshot is an `arrivals` event
 ```
 
 `modes` is a comma-separated subset of `mtr,bus,minibus,ferry,taxi`.
@@ -369,8 +367,7 @@ is still at its first stop, and the sheet shows 始站 beside 未開出.
 calls the feed once and answers with the result. Errors use these codes:
 
 - `404 {"error": "unknown stop"}` for an id the catalogue does not have.
-- `404 {"error": "no arrivals"}` for a taxi stand. No feed is called. The same
-  check applies to `/events`.
+- `404 {"error": "no arrivals"}` for a taxi stand. No feed is called.
 - `404 {"error": "snapshot is gone"}` when no snapshot can be fetched or stored.
   The stop stays on the map.
 
@@ -443,9 +440,12 @@ web/                 Next.js app (static export)
   public/            Generated stops*.json, facilities.json,
                      service-hours.json, MTR line GeoJSON, icons
   scripts/           MapLibre worker copy step, per-mode stop file split
-server/              Rust API (Axum + Tokio)
-  src/main.rs        Routes and feed fetchers
+server/              Rust API (Axum + Tokio + vercel_runtime)
+  src/lib.rs         Router, handlers, and feed fetchers
+  src/main.rs        Standalone local server entrypoint
   src/catalog.rs     Stop catalogues and bundled route data
+  src/holidays.rs    Hong Kong public-holiday cache and fetcher
+  api/index.rs       Vercel Rust Function entrypoint (`VercelLayer`)
   data/              Bundled stop seed, green-minibus route map, ferry departures
   scripts/           Catalogue and night-stop generators
 ```
@@ -453,15 +453,10 @@ server/              Rust API (Axum + Tokio)
 ## Deployment
 
 `vercel.json` declares two services in one project: `web/` as a static Next.js
-export and `server/` as a container built from `server/Dockerfile`. Requests to
-`/api/*` are routed to the server; everything else goes to the page. See
-[docs/DEPLOY.md](docs/DEPLOY.md) for the required environment variables and the GitHub
-Pages setup.
-
-The server RSS is small (about 40 MB after catalogue load), so provisioning it
-at 256 MB and allowing it to scale to zero is usually enough. That keeps Fluid
-Provisioned Memory (provisioned MB × runtime hours) down without changing the
-binary.
+export and `server/` on Vercel's native Rust Function runtime (`api/index.rs`
+using `vercel_runtime` 2.x + Axum). Requests to `/api/*` are routed to the
+server; everything else goes to the page. See [docs/DEPLOY.md](docs/DEPLOY.md)
+for the required environment variables and the GitHub Pages setup.
 
 ## Documentation
 

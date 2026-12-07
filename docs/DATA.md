@@ -139,7 +139,7 @@ map stop is opened, not on a timer.
 | MTR Bus and Feeder Bus ETA | Publisher says every 10s | Not integrated |
 | New Lantao Bus ETA | data.gov.hk v2 | Live NLB arrivals by route and stop |
 | Redis snapshots | Written on a successful click fetch; expire after 90s | Redis |
-| Arrival polling | Client polls `/stops/{id}/arrivals` every 60s; a missing snapshot returns 202 and the client retries after 2s | Browser |
+| Arrival polling | Client polls `/stops/{id}/arrivals` every 60s while visible; a cache miss awaits a coalesced upstream refresh and answers `200 OK` directly | Browser |
 
 Dynamic data is never committed to the repository. The only persisted copy is
 the Redis snapshot, and it expires. Static data is the material a new server
@@ -1303,8 +1303,6 @@ sequenceDiagram
     API->>Store: write snapshot TTL 60s
   end
   API-->>Page: JSON snapshot
-  Page->>API: EventSource /stops/{id}/events
-  API-->>Page: SSE arrivals events
 ```
 
 ## ETA flow
@@ -1313,14 +1311,13 @@ sequenceDiagram
 flowchart TD
   Client[Client stop sheet] -->|GET /stops/:id/arrivals| API[Arrivals handler]
   API -->|snapshot in Redis| OK[200 + JSON]
-  API -->|no snapshot| PENDING[202 + pending]
-  PENDING --> BG[tokio::spawn refresh]
-  BG --> INFLIGHT{in-flight set}
-  INFLIGHT -->|already running| SKIP[skip duplicate]
+  API -->|no snapshot| INFLIGHT{in-flight singleflight}
+  INFLIGHT -->|already running| WAIT[await leader result]
   INFLIGHT -->|new| FETCH[fetch_arrivals]
   FETCH --> REDIS[SET arrivals:id EX 60]
-  REDIS --> PUB[publish]
-  Client -->|retry 1s / backoff| API
+  REDIS --> OK
+  WAIT --> OK
+  FETCH -->|upstream failed| GONE[404 + snapshot is gone]
 ```
 
 ## Map clustering

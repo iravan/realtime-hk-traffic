@@ -4,6 +4,7 @@ WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY data ./data
 COPY src ./src
+COPY api ./api
 RUN cargo build --release --bin server
 
 FROM debian:bookworm-slim

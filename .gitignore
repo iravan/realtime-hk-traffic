@@ -2,7 +2,9 @@ node_modules
 .DS_Store
 .env
 .env.*
+.env*
 !.env.example
+!.env.schema
 target
 .next
 out
@@ -10,4 +12,3 @@ out
 .cache
 __pycache__/
 graphify-out
-.env*

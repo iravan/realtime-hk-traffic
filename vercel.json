@@ -3,8 +3,21 @@
   "services": {
     "server": {
       "root": "server",
-      "runtime": "container",
-      "entrypoint": "Dockerfile"
+      "runtime": "rust",
+      "entrypoint": "api/index.rs",
+      "routes": [
+        {
+          "src": "/(.*)",
+          "dest": "/index",
+          "transforms": [
+            {
+              "type": "request.path",
+              "op": "set",
+              "args": "/$1"
+            }
+          ]
+        }
+      ]
     },
     "web": {
       "root": "web",
