@@ -22,6 +22,7 @@ use tower_http::set_header::SetResponseHeaderLayer;
 const ETA_TTL_SECS: u64 = 60;
 const NLB_STOP_ROUTES_KEY: &str = "nlb:stop_routes:v1";
 const NLB_STOP_ROUTES_TTL_SECS: u64 = 24 * 60 * 60;
+const WEATHER_TTL_SECS: u64 = 600;
 
 #[derive(Clone)]
 struct Stop {
@@ -125,6 +126,7 @@ struct App {
     http: reqwest::Client,
     watch: std::sync::Mutex<HashMap<String, Vec<tokio::sync::mpsc::Sender<String>>>>,
     inflight: std::sync::Mutex<HashSet<String>>,
+    weather_cache: RwLock<Option<(Instant, String)>>,
     weather_lock: tokio::sync::Mutex<()>,
 }
 
@@ -193,6 +195,7 @@ async fn main() {
         http,
         watch: std::sync::Mutex::new(HashMap::new()),
         inflight: std::sync::Mutex::new(HashSet::new()),
+        weather_cache: RwLock::new(None),
         weather_lock: tokio::sync::Mutex::new(()),
     });
     let startup = app.clone();
@@ -443,15 +446,57 @@ async fn list_stops(State(app): State<Arc<App>>, Query(bounds): Query<Bounds>) -
     Json(json!({"stops": matched})).into_response()
 }
 
+fn weather_ok(body: String) -> Response {
+    (
+        StatusCode::OK,
+        [
+            (header::CONTENT_TYPE, "application/json"),
+            (
+                header::CACHE_CONTROL,
+                "public, max-age=300, s-maxage=600, stale-while-revalidate=300",
+            ),
+        ],
+        body,
+    )
+        .into_response()
+}
+
+fn weather_unavailable() -> Response {
+    (
+        StatusCode::SERVICE_UNAVAILABLE,
+        [(header::CACHE_CONTROL, "no-store")],
+        Json(json!({"error": "weather unavailable"})),
+    )
+        .into_response()
+}
+
 async fn weather_handler(State(app): State<Arc<App>>) -> Response {
+    let ttl = Duration::from_secs(WEATHER_TTL_SECS);
+    {
+        let cached = app.weather_cache.read().await;
+        if let Some((saved_at, body)) = cached.as_ref() {
+            if saved_at.elapsed() < ttl {
+                return weather_ok(body.clone());
+            }
+        }
+    }
     let _guard = app.weather_lock.lock().await;
+    {
+        let cached = app.weather_cache.read().await;
+        if let Some((saved_at, body)) = cached.as_ref() {
+            if saved_at.elapsed() < ttl {
+                return weather_ok(body.clone());
+            }
+        }
+    }
     let mut redis = app.redis.clone();
     if let Ok(Some(body)) = redis::cmd("GET")
         .arg("weather:current:v6")
         .query_async::<Option<String>>(&mut redis)
         .await
     {
-        return (StatusCode::OK, [("content-type", "application/json")], body).into_response();
+        *app.weather_cache.write().await = Some((Instant::now(), body.clone()));
+        return weather_ok(body);
     }
     let Ok(response) = app
         .http
@@ -459,18 +504,10 @@ async fn weather_handler(State(app): State<Arc<App>>) -> Response {
         .send()
         .await
     else {
-        return (
-            StatusCode::SERVICE_UNAVAILABLE,
-            Json(json!({"error":"weather unavailable"})),
-        )
-            .into_response();
+        return weather_unavailable();
     };
     let Ok(parsed) = response.json::<Value>().await else {
-        return (
-            StatusCode::SERVICE_UNAVAILABLE,
-            Json(json!({"error":"weather unavailable"})),
-        )
-            .into_response();
+        return weather_unavailable();
     };
     let rain_by_value = parsed
         .get("rainfall")
@@ -517,10 +554,11 @@ async fn weather_handler(State(app): State<Arc<App>>) -> Response {
         .arg("weather:current:v6")
         .arg(&body)
         .arg("EX")
-        .arg(600)
+        .arg(WEATHER_TTL_SECS)
         .query_async(&mut redis)
         .await;
-    (StatusCode::OK, [("content-type", "application/json")], body).into_response()
+    *app.weather_cache.write().await = Some((Instant::now(), body.clone()));
+    weather_ok(body)
 }
 
 async fn holidays_handler(State(app): State<Arc<App>>) -> Response {
