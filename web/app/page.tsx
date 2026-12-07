@@ -324,6 +324,7 @@ export default function Page() {
   const [routeInfoTab, setRouteInfoTab] = useState(0);
   const [routeInfoLoading, setRouteInfoLoading] = useState(false);
   const kmbRouteStopCacheRef = useRef<any>(null);
+  const ctbRouteListCacheRef = useRef<any>(null);
   const [bookmarkOnly, setBookmarkOnly] = useState(false);
   const [bookmarks, setBookmarks] = useState<Set<string>>(new Set());
   const [bookmarkedStops, setBookmarkedStops] = useState<Stop[]>([]);
@@ -456,7 +457,13 @@ export default function Page() {
       } else if (active === "bus") {
         try {
           if (!kmbRouteStopCacheRef.current) {
-            kmbRouteStopCacheRef.current = await fetch("https://data.etabus.gov.hk/v1/transport/kmb/route-stop/").then((r) => r.json());
+            kmbRouteStopCacheRef.current = await loadCachedJson<any>("kmb-route-stop-v1", async () => {
+              const response = await fetch("https://data.etabus.gov.hk/v1/transport/kmb/route-stop/");
+              if (!response.ok) throw new Error("kmb-route-stop");
+              const body = await response.json();
+              if (!Array.isArray(body?.data) || body.data.length === 0) throw new Error("kmb-route-stop");
+              return body;
+            });
           }
           const bulk = kmbRouteStopCacheRef.current;
           const variants = new Map<string, any[]>();
@@ -492,21 +499,32 @@ export default function Page() {
         } catch {}
         // Citybus directions
         try {
-          const routeList = await fetch("https://rt.data.gov.hk/v2/transport/citybus/route/CTB").then((r) => r.json());
+          if (!ctbRouteListCacheRef.current) {
+            ctbRouteListCacheRef.current = await loadCachedJson<any>("ctb-route-list-v1", async () => {
+              const response = await fetch("https://rt.data.gov.hk/v2/transport/citybus/route/CTB");
+              if (!response.ok) throw new Error("ctb-route-list");
+              const body = await response.json();
+              if (!Array.isArray(body?.data) || body.data.length === 0) throw new Error("ctb-route-list");
+              return body;
+            });
+          }
+          const routeList = ctbRouteListCacheRef.current;
           const meta = (routeList?.data ?? []).find((r: any) => String(r.route).toUpperCase() === routeCode);
-          const orig = localizedText(locale, meta?.orig_tc, meta?.orig_en);
-          const dest = localizedText(locale, meta?.dest_tc, meta?.dest_en);
-          for (const direction of ["outbound", "inbound"]) {
-            const body = await fetch(`https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/${encodeURIComponent(routeCode)}/${direction}`).then((r) => r.json());
-            const ordered = body?.data ?? [];
-            const stops = ordered
-              .map((row: any) => byId.get(`bus:ctb:${row.stop}`))
-              .filter(Boolean) as Stop[];
-            if (stops.length) {
-              const label = direction === "outbound"
-                ? (orig && dest ? `${orig} → ${dest}` : t.directions.outbound)
-                : (orig && dest ? `${dest} → ${orig}` : t.directions.inbound);
-              dirs.push({ label, stops, serviceHours: busHours(citybusFeedOperators), operator: "ctb" });
+          if (meta) {
+            const orig = localizedText(locale, meta?.orig_tc, meta?.orig_en);
+            const dest = localizedText(locale, meta?.dest_tc, meta?.dest_en);
+            for (const direction of ["outbound", "inbound"]) {
+              const body = await fetch(`https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/${encodeURIComponent(routeCode)}/${direction}`).then((r) => r.json());
+              const ordered = body?.data ?? [];
+              const stops = ordered
+                .map((row: any) => byId.get(`bus:ctb:${row.stop}`))
+                .filter(Boolean) as Stop[];
+              if (stops.length) {
+                const label = direction === "outbound"
+                  ? (orig && dest ? `${orig} → ${dest}` : t.directions.outbound)
+                  : (orig && dest ? `${dest} → ${orig}` : t.directions.inbound);
+                dirs.push({ label, stops, serviceHours: busHours(citybusFeedOperators), operator: "ctb" });
+              }
             }
           }
         } catch {}
