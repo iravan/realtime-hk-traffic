@@ -8,6 +8,8 @@ use axum::routing::get;
 use axum::{Json, Router};
 use chrono::{DateTime, Utc};
 use futures::future::join_all;
+use futures::stream::{self, StreamExt};
+use std::time::{Duration, Instant};
 use redis::aio::ConnectionManager;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -18,6 +20,8 @@ use tower_http::cors::CorsLayer;
 use tower_http::set_header::SetResponseHeaderLayer;
 
 const ETA_TTL_SECS: u64 = 60;
+const NLB_STOP_ROUTES_KEY: &str = "nlb:stop_routes:v1";
+const NLB_STOP_ROUTES_TTL_SECS: u64 = 24 * 60 * 60;
 
 #[derive(Clone)]
 struct Stop {
@@ -114,6 +118,9 @@ struct App {
     // route id -> route_seq -> bilingual destination. Filled when a stop is opened.
     gmb_directions: RwLock<HashMap<i64, HashMap<i64, String>>>,
     city_routes: RwLock<HashMap<String, catalog::RouteEnds>>,
+    // NLB stop_id -> (route_id, route_no) pairs, cached in memory and Redis.
+    nlb_stop_routes: RwLock<Option<(Instant, HashMap<i64, Vec<(i64, String)>>)>>,
+    nlb_lock: tokio::sync::Mutex<()>,
     redis: ConnectionManager,
     http: reqwest::Client,
     watch: std::sync::Mutex<HashMap<String, Vec<tokio::sync::mpsc::Sender<String>>>>,
@@ -180,6 +187,8 @@ async fn main() {
         gmb_routes: RwLock::new(catalog::bundled_routes()),
         gmb_directions: RwLock::new(HashMap::new()),
         city_routes: RwLock::new(HashMap::new()),
+        nlb_stop_routes: RwLock::new(None),
+        nlb_lock: tokio::sync::Mutex::new(()),
         redis,
         http,
         watch: std::sync::Mutex::new(HashMap::new()),
@@ -713,9 +722,50 @@ fn citybus_row_key(item: &Value) -> String {
     )
 }
 
-async fn nlb_arrivals(http: &reqwest::Client, stop: &Stop) -> Option<Snapshot> {
-    let stop_id: i64 = stop.id.strip_prefix("bus:nlb:")?.parse().ok()?;
-    let routes = http
+fn json_i64(value: &Value, key: &str) -> Option<i64> {
+    value.get(key).and_then(|v| v.as_i64()).or_else(|| {
+        value
+            .get(key)
+            .and_then(|v| v.as_str())
+            .and_then(|s| s.parse().ok())
+    })
+}
+
+async fn nlb_routes_for_stop(app: &App, stop_id: i64) -> Option<Vec<(i64, String)>> {
+    let ttl = Duration::from_secs(NLB_STOP_ROUTES_TTL_SECS);
+    {
+        let cached = app.nlb_stop_routes.read().await;
+        if let Some((saved_at, map)) = cached.as_ref() {
+            if saved_at.elapsed() < ttl {
+                return Some(map.get(&stop_id).cloned().unwrap_or_default());
+            }
+        }
+    }
+    let _guard = app.nlb_lock.lock().await;
+    {
+        let cached = app.nlb_stop_routes.read().await;
+        if let Some((saved_at, map)) = cached.as_ref() {
+            if saved_at.elapsed() < ttl {
+                return Some(map.get(&stop_id).cloned().unwrap_or_default());
+            }
+        }
+    }
+    let mut redis = app.redis.clone();
+    if let Ok(Some(body)) = redis::cmd("GET")
+        .arg(NLB_STOP_ROUTES_KEY)
+        .query_async::<Option<String>>(&mut redis)
+        .await
+    {
+        if let Ok(map) = serde_json::from_str::<HashMap<i64, Vec<(i64, String)>>>(&body) {
+            if !map.is_empty() {
+                let result = map.get(&stop_id).cloned().unwrap_or_default();
+                *app.nlb_stop_routes.write().await = Some((Instant::now(), map));
+                return Some(result);
+            }
+        }
+    }
+    let routes = app
+        .http
         .get("https://rt.data.gov.hk/v2/transport/nlb/route.php?action=list")
         .send()
         .await
@@ -724,53 +774,104 @@ async fn nlb_arrivals(http: &reqwest::Client, stop: &Stop) -> Option<Snapshot> {
         .await
         .ok()?;
     let route_list = routes.get("routes")?.as_array()?;
-    let tz = chrono::FixedOffset::east_opt(8 * 3600)?;
-    let mut rows = Vec::new();
-    for route in route_list {
-        let route_id = route.get("routeId").and_then(|v| v.as_i64()).or_else(|| {
-            route
-                .get("routeId")
+    let route_pairs: Vec<(i64, String)> = route_list
+        .iter()
+        .filter_map(|route| {
+            let route_id = json_i64(route, "routeId")?;
+            let route_no = route
+                .get("routeNo")
                 .and_then(|v| v.as_str())
-                .and_then(|s| s.parse().ok())
-        })?;
-        let route_no = route
-            .get("routeNo")
-            .and_then(|v| v.as_str())
-            .unwrap_or("")
-            .to_string();
-        // check if this stop is on the route
-        let stops_resp = http
-            .get(format!(
-                "https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=list&routeId={route_id}"
-            ))
-            .send()
-            .await
-            .ok()?;
-        let stops_json = stops_resp.json::<Value>().await.ok()?;
-        let stops = stops_json.get("stops")?.as_array()?;
-        if !stops.iter().any(|s| {
-            s.get("stopId").and_then(|v| v.as_i64()).or_else(|| {
-                s.get("stopId")
-                    .and_then(|v| v.as_str())
-                    .and_then(|x| x.parse().ok())
-            }) == Some(stop_id)
-        }) {
-            continue;
+                .unwrap_or("")
+                .to_string();
+            Some((route_id, route_no))
+        })
+        .collect();
+    let http = app.http.clone();
+    let fetched = stream::iter(route_pairs)
+        .map(|(route_id, route_no)| {
+            let http = http.clone();
+            async move {
+                let resp = http
+                    .get(format!(
+                        "https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=list&routeId={route_id}"
+                    ))
+                    .send()
+                    .await
+                    .ok()?;
+                let json = resp.json::<Value>().await.ok()?;
+                let stops = json.get("stops")?.as_array()?;
+                let stop_ids: Vec<i64> = stops
+                    .iter()
+                    .filter_map(|s| json_i64(s, "stopId"))
+                    .collect();
+                Some((route_id, route_no, stop_ids))
+            }
+        })
+        .buffer_unordered(8)
+        .collect::<Vec<_>>()
+        .await;
+    let mut map: HashMap<i64, Vec<(i64, String)>> = HashMap::new();
+    for entry in fetched.into_iter().flatten() {
+        let (route_id, route_no, stop_ids) = entry;
+        for sid in stop_ids {
+            let list = map.entry(sid).or_default();
+            if !list.iter().any(|(id, _)| *id == route_id) {
+                list.push((route_id, route_no.clone()));
+            }
         }
-        let eta_resp = http
-            .get(format!("https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=estimatedArrivals&routeId={route_id}&stopId={stop_id}&language=en"))
-            .send()
-            .await
-            .ok()?;
-        let eta_json = eta_resp.json::<Value>().await.ok()?;
-        let arrivals = eta_json.get("estimatedArrivals")?.as_array()?;
+    }
+    if map.is_empty() {
+        return None;
+    }
+    if let Ok(body) = serde_json::to_string(&map) {
+        let mut redis = app.redis.clone();
+        let _: Result<(), _> = redis::cmd("SET")
+            .arg(NLB_STOP_ROUTES_KEY)
+            .arg(&body)
+            .arg("EX")
+            .arg(NLB_STOP_ROUTES_TTL_SECS)
+            .query_async(&mut redis)
+            .await;
+    }
+    let result = map.get(&stop_id).cloned().unwrap_or_default();
+    *app.nlb_stop_routes.write().await = Some((Instant::now(), map));
+    Some(result)
+}
+
+async fn nlb_arrivals(app: &App, stop: &Stop) -> Option<Snapshot> {
+    let stop_id: i64 = stop.id.strip_prefix("bus:nlb:")?.parse().ok()?;
+    let routes = nlb_routes_for_stop(app, stop_id).await?;
+    let tz = chrono::FixedOffset::east_opt(8 * 3600)?;
+    let http = app.http.clone();
+    let fetched = join_all(routes.into_iter().map(|(route_id, route_no)| {
+        let http = http.clone();
+        async move {
+            let eta_resp = http
+                .get(format!("https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=estimatedArrivals&routeId={route_id}&stopId={stop_id}&language=en"))
+                .send()
+                .await
+                .ok()?;
+            let eta_json = eta_resp.json::<Value>().await.ok()?;
+            let arrivals = eta_json.get("estimatedArrivals")?.as_array()?.clone();
+            Some((route_no, arrivals))
+        }
+    }))
+    .await;
+    let mut rows = Vec::new();
+    for (route_no, arrivals) in fetched.into_iter().flatten() {
         for a in arrivals {
             let time_str = a
                 .get("estimatedArrivalTime")
                 .and_then(|v| v.as_str())
                 .unwrap_or("");
-            let when = chrono::NaiveDateTime::parse_from_str(time_str, "%Y-%m-%d %H:%M:%S").ok()?;
-            let when = when.and_local_timezone(tz).single()?;
+            let Some(when) =
+                chrono::NaiveDateTime::parse_from_str(time_str, "%Y-%m-%d %H:%M:%S").ok()
+            else {
+                continue;
+            };
+            let Some(when) = when.and_local_timezone(tz).single() else {
+                continue;
+            };
             let seconds = when
                 .with_timezone(&Utc)
                 .signed_duration_since(Utc::now())
@@ -799,7 +900,7 @@ async fn nlb_arrivals(http: &reqwest::Client, stop: &Stop) -> Option<Snapshot> {
 
 async fn bus_arrivals(app: &App, stop: &Stop) -> Option<Snapshot> {
     if stop.id.starts_with("bus:nlb:") {
-        return nlb_arrivals(&app.http, stop).await;
+        return nlb_arrivals(app, stop).await;
     }
     let raw = stop.id.split(':').nth(2)?;
     let citybus = stop.id.starts_with("bus:ctb:");
