@@ -38,6 +38,138 @@ export function localizeBilingualName(name: string, locale: Locale): string {
     .join(" / ");
 }
 
+const KEEP_UPPER = new Set([
+  "MTR",
+  "HK",
+  "HKU",
+  "HKUST",
+  "CUHK",
+  "TKO",
+  "NEO",
+  "D2",
+  "I",
+  "II",
+  "III",
+  "IIIA",
+  "IIIB",
+  "IV",
+  "V",
+  "VI",
+  "SKH",
+  "PLK",
+  "TWGHS",
+  "HKMLC",
+  "LVGEM",
+  "COMO",
+  "NOVO",
+  "LAND",
+  "WALK",
+  "KOLOUR",
+  "GMB",
+  "PTI",
+  "BBI",
+  "NO",
+  "ST",
+  "RD",
+]);
+
+const SMALL_WORDS = new Set(["of", "and", "the", "for"]);
+
+function toHalfwidth(value: string): string {
+  let out = "";
+  for (const ch of value) {
+    const code = ch.charCodeAt(0);
+    if (code === 0x3000) {
+      out += " ";
+    } else if (
+      (code >= 0xff10 && code <= 0xff19) ||
+      (code >= 0xff21 && code <= 0xff3a) ||
+      (code >= 0xff41 && code <= 0xff5a)
+    ) {
+      out += String.fromCharCode(code - 0xfee0);
+    } else if (ch === "（") {
+      out += "(";
+    } else if (ch === "）") {
+      out += ")";
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+function titleCaseWord(word: string, index: number): string {
+  if (word.includes("-")) {
+    return word
+      .split("-")
+      .map((part, partIndex) => titleCaseWord(part, index + partIndex))
+      .join("-");
+  }
+  const stripped = word.replace(/^[().,/]+|[().,/]+$/g, "");
+  if (KEEP_UPPER.has(stripped) || /^[0-9]+[A-Z]?$/.test(stripped)) {
+    return word;
+  }
+  const lower = word.toLowerCase();
+  if (index > 0 && SMALL_WORDS.has(lower)) {
+    return lower;
+  }
+  return word.replace(/[A-Za-z]+('[A-Za-z]+)?/, (match) => {
+    return match.charAt(0).toUpperCase() + match.slice(1).toLowerCase();
+  });
+}
+
+function titleCaseCapsSegment(segment: string): string {
+  const letters = segment.replace(/[^A-Za-z]/g, "");
+  if (letters.length < 4 || letters !== letters.toUpperCase()) {
+    return segment;
+  }
+  if (segment === "NOVO LAND" || segment === "NOVO WALK" || segment === "COMO COMO") {
+    return segment;
+  }
+  const words = segment.split(" ");
+  if (words.length < 2 && KEEP_UPPER.has(segment)) {
+    return segment;
+  }
+  return words.map((word, index) => titleCaseWord(word, index)).join(" ");
+}
+
+function cleanMinibusTc(raw: string): string {
+  let s = toHalfwidth(raw).trim();
+  s = s.replace(/\s*與其近(.+?)的交界/g, ", $1");
+  s = s.replace(/^近+\s*/, "");
+  s = s.replace(/[,，]\s*近+\s*/g, ", ");
+  s = s.replace(/近+\s*[,，]\s*/g, ", ");
+  s = s.replace(/\(\s*近+\s*([^)]+?)\s*\)/g, ", $1");
+  s = s.replace(/邨\s*近+\s*(第)/g, "邨$1");
+  s = s.replace(/([路道街段線行西東南北)])\s*近+\s*/g, "$1, ");
+  s = s.replace(/\s+近+\s*/g, ", ");
+  s = s.replace(/\s*[,，]\s*/g, ", ");
+  s = s.replace(/(?:,\s*){2,}/g, ", ");
+  s = s.replace(/\s{2,}/g, " ");
+  return s.replace(/^[ ,]+|[ ,]+$/g, "");
+}
+
+function cleanMinibusEn(raw: string): string {
+  let s = toHalfwidth(raw).trim();
+  s = s.replace(/^\s*(?:near|naer)\s+/i, "");
+  s = s.replace(/,\s*\b(?:near|naer)\b\s+/gi, ", ");
+  s = s.replace(/\s*\(\s*\b(?:near|naer)\b\s+([^)]+?)\s*\)/gi, ", $1");
+  s = s.replace(/\s+\b(?:near|naer)\b\s+/gi, ", ");
+  s = s.replace(/\s*,\s*/g, ", ");
+  s = s.replace(/(?:,\s*){2,}/g, ", ");
+  s = s
+    .split(",")
+    .map((part) => titleCaseCapsSegment(part.trim()))
+    .filter(Boolean)
+    .join(", ");
+  s = s.replace(/\s{2,}/g, " ");
+  return s.replace(/^[ ,]+|[ ,]+$/g, "");
+}
+
+export function cleanMinibusStopName(value: string, locale: Locale): string {
+  return locale === "en" ? cleanMinibusEn(value) : cleanMinibusTc(value);
+}
+
 export function localizeStopName(
   name: string,
   mode: Mode,
@@ -48,12 +180,13 @@ export function localizeStopName(
   // Feeds that publish the Chinese and English names separately (bus, and the
   // Light Rail stops) use them directly, so a name with Latin letters in its
   // Chinese half ("太古廣場 (A1)") still splits cleanly.
-  if (nameTc || nameEn) {
-    return localizedText(locale, nameTc, nameEn) || name;
-  }
   // MTR, ferry, green-minibus, taxi and older bus catalogues store Chinese and
   // English in one string, so they fall back to the same split.
-  return mode === "mtr" || mode === "ferry" || mode === "minibus" || mode === "bus" || mode === "taxi"
-    ? localizeBilingualName(name, locale)
-    : name;
+  const resolved =
+    nameTc || nameEn
+      ? localizedText(locale, nameTc, nameEn) || name
+      : mode === "mtr" || mode === "ferry" || mode === "minibus" || mode === "bus" || mode === "taxi"
+        ? localizeBilingualName(name, locale)
+        : name;
+  return mode === "minibus" ? cleanMinibusStopName(resolved, locale) : resolved;
 }

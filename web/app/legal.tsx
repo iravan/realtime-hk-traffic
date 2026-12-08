@@ -5,9 +5,14 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useI18n, type Locale } from "./i18n";
 import { brandEn, brandZh } from "./brand";
+import catalogueStats from "./generated/catalogue-stats.json";
+
+const fmt = (n: number) => n.toLocaleString("en-US");
 
 const updated = "2 December 2026";
 const updatedZh = "2026年12月2日";
+const attributionUpdated = "8 December 2026";
+const attributionUpdatedZh = "2026年12月8日";
 
 export function LegalPage({ kind }: { kind: "privacy" | "terms" | "attribution" }) {
   const { locale, toggleLocale, t } = useI18n();
@@ -447,44 +452,203 @@ const pages: Record<"privacy" | "terms" | "attribution", Record<Locale, Copy>> =
   attribution: {
     en: {
       title: "Data and licences",
-      updated: `Last updated ${updated}`,
+      updated: `Last updated ${attributionUpdated}`,
       sections: [
+        {
+          heading: "Dataset metrics",
+          body: (
+            <>
+              <p>
+                Stop and station counts are computed at build time from the bundled catalogues.
+              </p>
+              <table className="legal-table">
+                <thead>
+                  <tr>
+                    <th>Dataset</th>
+                    <th>Coverage</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>MTR</td>
+                    <td>
+                      {fmt(catalogueStats.mtr.stations)} stations ({fmt(catalogueStats.mtr.lines)} lines)
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Light Rail</td>
+                    <td>{fmt(catalogueStats.mtr.lightRailStops)} stops</td>
+                  </tr>
+                  <tr>
+                    <td>KMB &amp; Long Win Bus (LWB)</td>
+                    <td>{fmt(catalogueStats.bus.kmb)} stops</td>
+                  </tr>
+                  <tr>
+                    <td>Citybus</td>
+                    <td>{fmt(catalogueStats.bus.ctb)} stops</td>
+                  </tr>
+                  <tr>
+                    <td>New Lantao Bus (NLB)</td>
+                    <td>{fmt(catalogueStats.bus.nlb)} stops</td>
+                  </tr>
+                  <tr>
+                    <td>Green Minibus (GMB)</td>
+                    <td>
+                      {fmt(catalogueStats.minibus.stops)} stops ({fmt(catalogueStats.minibus.routes)} routes /{" "}
+                      {fmt(catalogueStats.minibus.routeVariants)} route variants)
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Ferries</td>
+                    <td>
+                      {fmt(catalogueStats.ferry.piers)} piers ({fmt(catalogueStats.ferry.withTimetable)} with
+                      timetables, {fmt(catalogueStats.ferry.withLiveEta)} with live ETA)
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Taxi stands</td>
+                    <td>{fmt(catalogueStats.taxi.stands)} stands</td>
+                  </tr>
+                  <tr>
+                    <td>Trams</td>
+                    <td>
+                      {fmt(catalogueStats.tram.stops)} stops ({fmt(catalogueStats.tram.routes)} routes)
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th>Total</th>
+                    <td>{fmt(catalogueStats.totalStops)} stops &amp; stations</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </>
+          ),
+        },
         {
           heading: "Map",
           body: (
             <p>
               The basemap is © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>{" "}
-              contributors, served by <a href="https://openfreemap.org/">OpenFreeMap</a>. MTR line
-              geometry is also derived from OpenStreetMap. OpenStreetMap data is available under the{" "}
+              contributors, served by <a href="https://openfreemap.org/">OpenFreeMap</a> (
+              <code>tiles.openfreemap.org/styles/liberty</code>). MTR line geometry and station
+              coordinates are also derived from OpenStreetMap via the Overpass API (
+              <code>overpass-api.de</code>). OpenStreetMap data is available under the{" "}
               <a href="https://opendatacommons.org/licenses/odbl/">Open Database Licence</a>. Tile
               rendering follows the OpenFreeMap and OpenMapTiles attribution shown on the map.
             </p>
           ),
         },
         {
-          heading: "Transport and weather",
+          heading: "Transport and public holiday open data APIs",
           body: (
             <>
               <p>
-                Arrival times and stop catalogues are fetched from public feeds and shown with the
-                publisher&apos;s own names. They remain the publishers&apos; data. Using them here does
-                not grant you a licence to republish those feeds beyond what each publisher allows.
+                Arrival times, timetables, and stop catalogues are fetched from official Hong Kong
+                open data APIs and shown with the publisher&apos;s own names. They remain the
+                publishers&apos; data. Using them here does not grant you a licence to republish
+                those feeds beyond what each publisher allows.
               </p>
               <ul>
-                <li>MTR next-train and station data: MTR Corporation / data.gov.hk</li>
-                <li>KMB and LWB: Kowloon Motor Bus, Long Win Bus, and the Transport Department / data.gov.hk</li>
-                <li>Citybus and New Lantao Bus: Citybus Limited, New Lantao Bus, and the Transport Department / data.gov.hk</li>
-                <li>Green minibus: Transport Department green-minibus ETA and route feeds on data.gov.hk</li>
-                <li>Ferries: Transport Department pier lists, Hong Kong and Kowloon Ferry, and Sun Ferry</li>
-                <li>Taxi stands: Transport Department / CSDI via data.gov.hk</li>
-                <li>Trams: Hong Kong Tramways and the Transport Department. Live tram ETAs are not shown; the sheet links to the operator.</li>
-                <li>Weather icon and temperature: Hong Kong Observatory open data</li>
+                <li>
+                  MTR &amp; Light Rail: MTR Next Train API (
+                  <code>rt.data.gov.hk/v1/transport/mtr/getSchedule.php</code>), Light Rail Next
+                  Train API (<code>rt.data.gov.hk/v1/transport/mtr/lrt/getSchedule</code>), and
+                  MTR lines, stations &amp; facilities datasets (
+                  <code>opendata.mtr.com.hk/data/mtr_lines_and_stations.csv</code>) — MTR
+                  Corporation via{" "}
+                  <a href="https://data.gov.hk/en/" target="_blank" rel="noopener noreferrer">
+                    DATA.GOV.HK
+                  </a>
+                  .
+                </li>
+                <li>
+                  KMB &amp; Long Win Bus (LWB): KMB / LWB Open Data API (
+                  <code>data.etabus.gov.hk/v1/transport/kmb/...</code> — <code>stop</code>,{" "}
+                  <code>route</code>, <code>route-stop</code>, <code>stop-eta</code>) — Kowloon
+                  Motor Bus &amp; Long Win Bus via Transport Department / DATA.GOV.HK.
+                </li>
+                <li>
+                  Citybus: Citybus Open Data API (<code>rt.data.gov.hk/v2/transport/citybus/...</code>
+                  ) and batch stop ETA API (
+                  <code>rt.data.gov.hk/v1/transport/batch/stop-eta/CTB/...</code>) — Citybus
+                  Limited via Transport Department / DATA.GOV.HK.
+                </li>
+                <li>
+                  New Lantao Bus (NLB): NLB Open Data API (
+                  <code>rt.data.gov.hk/v2/transport/nlb/route.php</code>, <code>stop.php</code>) —
+                  New Lantao Bus via Transport Department / DATA.GOV.HK.
+                </li>
+                <li>
+                  Green Minibus (GMB): GMB ETA &amp; Route API (<code>data.etagmb.gov.hk</code> —{" "}
+                  <code>/route</code>, <code>/route-stop</code>, <code>/stop</code>,{" "}
+                  <code>/eta/stop</code>) and route archives (
+                  <code>static.data.gov.hk/td/routes-fares-kml/KML_GMB.zip</code>,{" "}
+                  <code>ROUTE_GMB.xml</code>) — Transport Department via DATA.GOV.HK.
+                </li>
+                <li>
+                  Bus &amp; GMB route metadata / service hours: Transport Department Routes and
+                  Fares KML feeds (<code>static.data.gov.hk/td/routes-fares-kml/KML_BUS.zip</code>
+                  , <code>KML_GMB.zip</code>) via DATA.GOV.HK.
+                </li>
+                <li>
+                  Ferries: Transport Department ferry pier list (
+                  <code>static.data.gov.hk/td/routes-fares-xml/RSTOP_FERRY.xml</code>), pier
+                  coordinates from the Common Spatial Data Infrastructure (CSDI) Portal (
+                  <code>portal.csdi.gov.hk</code>), live ETA APIs from Hong Kong &amp; Kowloon
+                  Ferry (<code>hkkfeta.com/opendata/eta/...</code>) and Sun Ferry (
+                  <code>sunferry.com.hk/eta/...</code>), and operator / Transport Department
+                  timetable files.
+                </li>
+                <li>
+                  Taxi stands: CSDI Taxi Stands GeoJSON API (<code>portal.csdi.gov.hk</code>,
+                  dataset <code>td_rcd_1697081907714_17556</code>) — Transport Department /
+                  Spatial Data Office (CSDI) via DATA.GOV.HK.
+                </li>
+                <li>
+                  Trams: Transport Department tram route KML (
+                  <code>static.data.gov.hk/td/routes-fares-kml/KML_TRAM.zip</code>) and Hong Kong
+                  Tramways stop-code CSV (
+                  <code>
+                    static.data.gov.hk/tramways/datasets/tram_stops/summary_tram_stops_en.csv
+                  </code>
+                  ) via DATA.GOV.HK. Live tram ETAs are not shown; the sheet links to the operator.
+                </li>
+                <li>
+                  Hong Kong public holidays: 1823 Hong Kong Public Holidays JSON feed (
+                  <code>www.1823.gov.hk/common/ical/en.json</code>) — 1823, Digital Policy Office
+                  (HKSAR Government) via DATA.GOV.HK (used for public-holiday schedules).
+                </li>
               </ul>
               <p>
-                data.gov.hk datasets are used on the terms published with each dataset, commonly the
-                Conditions of Re-use of Data.gov.hk and the licence named on that dataset page.
+                DATA.GOV.HK datasets are used on the terms published with each dataset, commonly the
+                Conditions of Re-use of DATA.GOV.HK and the licence named on that dataset page.
               </p>
             </>
+          ),
+        },
+        {
+          heading: "Weather",
+          body: (
+            <p>
+              The weather icon, temperature, and rainfall overlay are powered by the{" "}
+              <strong>
+                Hong Kong Observatory (HKO), Government of the Hong Kong Special Administrative
+                Region
+              </strong>{" "}
+              via the Hong Kong Observatory Open Data API — Current Weather Report (
+              <code>dataType=rhrread</code>) at{" "}
+              <code>data.weather.gov.hk/weatherAPI/opendata/weather.php</code>. See the{" "}
+              <a
+                href="https://www.hko.gov.hk/en/weatherAPI/doc/files/HKO_Open_Data_API_Documentation.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Hong Kong Observatory Open Data API documentation
+              </a>
+              .
+            </p>
           ),
         },
         {
@@ -502,41 +666,189 @@ const pages: Record<"privacy" | "terms" | "attribution", Record<Locale, Copy>> =
     },
     "zh-Hant": {
       title: "資料與特許",
-      updated: `最後更新：${updatedZh}`,
+      updated: `最後更新：${attributionUpdatedZh}`,
       sections: [
+        {
+          heading: "數據規模",
+          body: (
+            <>
+              <p>以下站點及路綫數量於建置時按隨附目錄自動統計。</p>
+              <table className="legal-table">
+                <thead>
+                  <tr>
+                    <th>數據集</th>
+                    <th>收錄規模</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>港鐵</td>
+                    <td>
+                      {fmt(catalogueStats.mtr.stations)} 個車站（{fmt(catalogueStats.mtr.lines)} 條路綫）
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>輕鐵</td>
+                    <td>{fmt(catalogueStats.mtr.lightRailStops)} 個車站</td>
+                  </tr>
+                  <tr>
+                    <td>九巴及龍運（LWB）</td>
+                    <td>{fmt(catalogueStats.bus.kmb)} 個巴士站</td>
+                  </tr>
+                  <tr>
+                    <td>城巴</td>
+                    <td>{fmt(catalogueStats.bus.ctb)} 個巴士站</td>
+                  </tr>
+                  <tr>
+                    <td>新大嶼山巴士（NLB）</td>
+                    <td>{fmt(catalogueStats.bus.nlb)} 個巴士站</td>
+                  </tr>
+                  <tr>
+                    <td>綠色專線小巴</td>
+                    <td>
+                      {fmt(catalogueStats.minibus.stops)} 個小巴站（{fmt(catalogueStats.minibus.routes)} 條路綫／
+                      {fmt(catalogueStats.minibus.routeVariants)} 個路綫組合）
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>渡輪</td>
+                    <td>
+                      {fmt(catalogueStats.ferry.piers)} 個碼頭（{fmt(catalogueStats.ferry.withTimetable)} 個含時間表、
+                      {fmt(catalogueStats.ferry.withLiveEta)} 個支援實時到站）
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>的士站</td>
+                    <td>{fmt(catalogueStats.taxi.stands)} 個的士站</td>
+                  </tr>
+                  <tr>
+                    <td>電車</td>
+                    <td>
+                      {fmt(catalogueStats.tram.stops)} 個電車站（{fmt(catalogueStats.tram.routes)} 條路綫）
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th>合計</th>
+                    <td>共 {fmt(catalogueStats.totalStops)} 個站點</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </>
+          ),
+        },
         {
           heading: "地圖",
           body: (
             <p>
               底圖為 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>{" "}
-              貢獻者，由 <a href="https://openfreemap.org/">OpenFreeMap</a>{" "}
-              提供。港鐵路綫幾何亦源自 OpenStreetMap。OpenStreetMap 資料可在{" "}
+              貢獻者，由 <a href="https://openfreemap.org/">OpenFreeMap</a>（
+              <code>tiles.openfreemap.org/styles/liberty</code>）提供。港鐵路綫幾何及車站座標亦透過
+              Overpass API（<code>overpass-api.de</code>）源自 OpenStreetMap。OpenStreetMap
+              資料可在{" "}
               <a href="https://opendatacommons.org/licenses/odbl/">開放資料庫特許</a>
               下使用。圖磚繪製遵循地圖上顯示的 OpenFreeMap 及 OpenMapTiles 署名。
             </p>
           ),
         },
         {
-          heading: "交通與天氣",
+          heading: "交通及公眾假期開放數據 API",
           body: (
             <>
               <p>
-                到站時間和站點目錄取自公開資料源，並以發布者自身的名稱顯示。該等資料仍屬發布者所有。在此使用並不賦予你超出各發布者所允許範圍而再發布該等資料的特許。
+                到站時間、時間表及站點目錄取自香港官方開放數據 API，並以發布者自身的名稱顯示。該等資料仍屬發布者所有。在此使用並不賦予你超出各發布者所允許範圍而再發布該等資料的特許。
               </p>
               <ul>
-                <li>港鐵下班車及車站資料：港鐵公司 / data.gov.hk</li>
-                <li>九巴及龍運：九龍巴士、龍運巴士及運輸署 / data.gov.hk</li>
-                <li>城巴及新大嶼山巴士：城巴有限公司、新大嶼山巴士及運輸署 / data.gov.hk</li>
-                <li>綠色專線小巴：運輸署在 data.gov.hk 的小巴到站及路綫資料</li>
-                <li>渡輪：運輸署碼頭列表、港九小輪及新渡輪</li>
-                <li>的士站：運輸署 / 空間數據共享平台，經 data.gov.hk</li>
-                <li>電車：香港電車及運輸署。本網站不顯示電車實時到站，站頁連結至營辦商。</li>
-                <li>天氣圖示及氣溫：香港天文台開放資料</li>
+                <li>
+                  港鐵及輕鐵：港鐵下班車 API（
+                  <code>rt.data.gov.hk/v1/transport/mtr/getSchedule.php</code>）、輕鐵下班車 API（
+                  <code>rt.data.gov.hk/v1/transport/mtr/lrt/getSchedule</code>），以及港鐵路綫、車站及設施數據集（
+                  <code>opendata.mtr.com.hk/data/mtr_lines_and_stations.csv</code>）—— 港鐵公司，經「
+                  <a href="https://data.gov.hk/tc/" target="_blank" rel="noopener noreferrer">
+                    資料一線通
+                  </a>
+                  」（DATA.GOV.HK）。
+                </li>
+                <li>
+                  九巴及龍運：九巴／龍運開放數據 API（
+                  <code>data.etabus.gov.hk/v1/transport/kmb/...</code> —— <code>stop</code>、
+                  <code>route</code>、<code>route-stop</code>、<code>stop-eta</code>）——
+                  九龍巴士及龍運巴士，經運輸署／DATA.GOV.HK。
+                </li>
+                <li>
+                  城巴：城巴開放數據 API（<code>rt.data.gov.hk/v2/transport/citybus/...</code>
+                  ）及批量車站到站預報 API（
+                  <code>rt.data.gov.hk/v1/transport/batch/stop-eta/CTB/...</code>）——
+                  城巴有限公司，經運輸署／DATA.GOV.HK。
+                </li>
+                <li>
+                  新大嶼山巴士：新大嶼山巴士開放數據 API（
+                  <code>rt.data.gov.hk/v2/transport/nlb/route.php</code>、<code>stop.php</code>）——
+                  新大嶼山巴士，經運輸署／DATA.GOV.HK。
+                </li>
+                <li>
+                  綠色專線小巴：專線小巴到站及路綫 API（<code>data.etagmb.gov.hk</code> ——{" "}
+                  <code>/route</code>、<code>/route-stop</code>、<code>/stop</code>、
+                  <code>/eta/stop</code>）及路綫檔案（
+                  <code>static.data.gov.hk/td/routes-fares-kml/KML_GMB.zip</code>、
+                  <code>ROUTE_GMB.xml</code>）—— 運輸署，經 DATA.GOV.HK。
+                </li>
+                <li>
+                  巴士及小巴路綫資料／服務時間：運輸署路綫及車費 KML 數據（
+                  <code>static.data.gov.hk/td/routes-fares-kml/KML_BUS.zip</code>、
+                  <code>KML_GMB.zip</code>），經 DATA.GOV.HK。
+                </li>
+                <li>
+                  渡輪：運輸署渡輪碼頭列表（
+                  <code>static.data.gov.hk/td/routes-fares-xml/RSTOP_FERRY.xml</code>）、空間數據共享平台（CSDI）碼頭座標（
+                  <code>portal.csdi.gov.hk</code>）、港九小輪實時到站 API（
+                  <code>hkkfeta.com/opendata/eta/...</code>）、新渡輪實時到站 API（
+                  <code>sunferry.com.hk/eta/...</code>），以及營辦商／運輸署時間表檔案。
+                </li>
+                <li>
+                  的士站：CSDI 的士站 GeoJSON API（<code>portal.csdi.gov.hk</code>，數據集{" "}
+                  <code>td_rcd_1697081907714_17556</code>）—— 運輸署／空間數據辦事處（CSDI），經
+                  DATA.GOV.HK。
+                </li>
+                <li>
+                  電車：運輸署電車路綫 KML（
+                  <code>static.data.gov.hk/td/routes-fares-kml/KML_TRAM.zip</code>）及香港電車車站代號
+                  CSV（
+                  <code>
+                    static.data.gov.hk/tramways/datasets/tram_stops/summary_tram_stops_en.csv
+                  </code>
+                  ），經 DATA.GOV.HK。本網站不顯示電車實時到站，站頁連結至營辦商。
+                </li>
+                <li>
+                  香港公眾假期：1823 香港公眾假期 JSON 數據源（
+                  <code>www.1823.gov.hk/common/ical/en.json</code>）——
+                  香港特別行政區政府數字政策辦公室 1823，經 DATA.GOV.HK（用於識別公眾假期班次）。
+                </li>
               </ul>
               <p>
-                data.gov.hk 數據集按其頁面公布的條款使用，通常包括 data.gov.hk 資料再使用條款，以及該數據集頁面所列的特許。
+                DATA.GOV.HK 數據集按其頁面公布的條款使用，通常包括 DATA.GOV.HK
+                資料再使用條款，以及該數據集頁面所列的特許。
               </p>
             </>
+          ),
+        },
+        {
+          heading: "天氣",
+          body: (
+            <p>
+              天氣圖示、氣溫及降雨圖層由<strong>香港特別行政區政府香港天文台（Hong Kong Observatory）</strong>
+              提供，經香港天文台開放數據 API ——「本港地區天氣報告」（<code>dataType=rhrread</code>，
+              <code>data.weather.gov.hk/weatherAPI/opendata/weather.php</code>）取得。詳情請參閱
+              <a
+                href="https://www.hko.gov.hk/tc/weatherAPI/doc/files/HKO_Open_Data_API_Documentation.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                香港天文台開放數據 API 文件
+              </a>
+              。
+            </p>
           ),
         },
         {

@@ -1,56 +1,70 @@
 # Minibus Stop Name Overrides Review
 
-Full glanceable comparison of all **165** entries in [minibus-overrides.yaml](../web/data/minibus-overrides.yaml) against [stops-minibus.json](../server/data/stops-minibus.json).
+Full glanceable comparison of all **207** entries in [minibus-overrides.yaml](../web/data/minibus-overrides.yaml) against [stops-minibus.json](../server/data/stops-minibus.json).
 
-- **Updated:** 21
-- **Newly added:** 8
-- **Unchanged:** 136
+- **Updated:** 0
+- **Newly added:** 42
+- **Unchanged:** 165
 
 > **Note on English place names in `name_tc`:** Some places in Hong Kong have no official Chinese name at all (e.g., `D2 Place`, `Imperial Kennedy`, `MegaBox`, `Skypark`, `YOHO Midtown`, `NOVO LAND`, `TKO Gateway`, `One Bay East`, `Park Yoho`, `Savannah`, `Monterey Place`, `Miami Quay I`). Their `name_tc` entries intentionally keep the English landmark name alongside the Chinese street name (e.g., `長義街, D2 Place`, `卑路乍街, Imperial Kennedy`) instead of dropping the landmark or inventing a Chinese name.
 
-## 1. Updated Overrides (21)
+## 1. Updated Overrides (0)
 
 | Stop ID | Routes | Original (Feed) | Previous Override | New `name_tc` | New `name_en` |
 | --- | --- | --- | --- | --- | --- |
-| `minibus:20000089` | 23, 23M | 士美菲路12R No.12R Smithfield | 士美菲路12R / 12R Smithfield | 士美菲路, 慧華閣 | Smithfield, Wai Wah Court |
-| `minibus:20017331` | 505, 65M, 67A | 安明街, 近碩門邨健碩樓 On Ming Street, Near Kin Shek House, Shek Mun Estate | 石門港鐵站 / Shek Mun Station | 港鐵石門站 | Shek Mun Station |
-| `minibus:20013744` | 32 | 筲箕灣道,近興祥大樓 SHAU KEI WAN ROAD, near Hing Cheong Building | 筲箕灣道23號, 7-11便利店 / 23 Shau Kei Wan Road, 7-Eleven | 太祥街, 翠湖台 | Tai Cheung Street, Tsui Woo Terrace |
-| `minibus:20013745` | 32 | 筲箕灣道,近Island Residence SHAU KEI WAN ROAD, near Island Residence | 海晏街 / Hoi An Street | 筲箕灣道, 海晏街 | Shau Kei Wan Road, Hoi An Street |
-| `minibus:20022741` | 88 | 沐和街東行線停車灣(近電燈柱DF4948) Muk Wo Street westbound near Lamp Post DF4948 | 沐和街 / Muk Wo Street | 沐和街, 啟悅苑 | Muk Wo Street, Kai Yuet Court |
-| `minibus:20001572` | 803, 804, 812 | 車公廟路, 五育中學外 Che Kung Miu Road, outside Ng Yuk Secondary School | 新翠邨 / Sun Chui Estate | 車公廟路, 新翠邨 | Che Kung Miu Road, Sun Chui Estate |
-| `minibus:20000049` | 69X | 摩理臣山道32號 32 Morrison Hill Road | 摩理臣山道32號 / 32 Morrison Hill Road | 摩理臣山道, 南洋酒店 | Morrison Hill Road, South Pacific Hotel |
-| `minibus:20000121` | 21A, 21M, 25 | 大坑道9號 9 Tai Hang Road | 大坑道9號 / 9 Tai Hang Road | 大坑道, 光明臺 | Tai Hang Road, Illumination Terrace |
-| `minibus:20000240` | 29, 35M, 39M, 4A, 4B, 4C, 5, 52, 59B, 69, N4A, N4C, N4X | 黃竹坑道49號 49 Wong Chuk Hang Road | 黃竹坑道49號 / 49 Wong Chuk Hang Road | 黃竹坑道, 得力工業大廈 | Wong Chuk Hang Road, Derrick Industrial Building |
-| `minibus:20003354` | 21M | 大坑道27號 27 Tai Hang Road | 大坑道27號 / 27 Tai Hang Road | 大坑道, 昍逵閣 | Tai Hang Road, Morengo Court |
-| `minibus:20005085` | 69 | 英皇道943-947號 943-947 King's Road | 英皇道943-947號 / 943-947 King's Road | 港鐵鰂魚涌站 | Quarry Bay Station |
-| `minibus:20005089` | 69 | 英皇道1018-1024號 1018-1024 King's Road | 英皇道1018-1024號 / 1018-1024 King's Road | 英皇道, 海山樓 | King's Road, Montane Mansion |
-| `minibus:20007225` | 12B | 西洋菜南街152號 152 Sai Yeung Choi Street South | 西洋菜南街152號 / 152 Sai Yeung Choi Street South | 港鐵旺角站 | Mong Kok Station |
-| `minibus:20008856` | 806B, 806C, 806X | 廣福道71號 71 Kwong Fuk Road | 廣福道71號 / 71 Kwong Fuk Road | 廣福道, 寶鄉街 | Kwong Fuk Road, Po Heung Street |
-| `minibus:20009073` | 806C | 科技大道西11號 11 Science Park West Avenue | 科技大道西11號 / 11 Science Park West Avenue | 科技大道西, 生物科技中心二座 | Science Park West Avenue, Biotech Centre 2 |
-| `minibus:20014653` | 105 | 馬頭圍道232號 232 Ma Tau Wai Road | 馬頭圍道232號 / 232 Ma Tau Wai Road | 馬頭圍道, 江西街 | Ma Tau Wai Road, Kiang Hsi Street |
-| `minibus:20014654` | 105 | 馬頭圍道416號, 樂意居外 416 Ma Tau Wai Road | 馬頭圍道416號, 樂意居 / 416 Ma Tau Wai Road | 馬頭圍道, 樂意居 | Ma Tau Wai Road, Delight Court |
-| `minibus:20020958` | 8 | 堅道144號 144 Caine Road | 堅道144號 / 144 Caine Road | 堅道, 樓梯街 | Caine Road, Ladder Street |
-| `minibus:20020959` | 8 | 堅道119-125號 119-125 Caine Road | 堅道119-125號 / 119-125 Caine Road | 堅道, 城皇街 | Caine Road, Shing Wong Street |
-| `minibus:20015420` | 75 | 未命名通道, 近落馬洲站 UNNAMED ACCESS ROAD, near Lok Ma Chau Station | 落馬洲站 / Lok Ma Chau Station | 港鐵落馬洲站 | Lok Ma Chau Station |
-| `minibus:20012805` | 88, 88B | 葵芳站 KWAI FONG STATION | 葵芳站 / Kwai Fong Station | 港鐵葵芳站 | Kwai Fong Station |
 
-## 2. Newly Added Overrides (8)
+## 2. Newly Added Overrides (42)
 
 | Stop ID | Routes | Original (Feed) | New `name_tc` | New `name_en` |
 | --- | --- | --- | --- | --- |
-| `minibus:20000066` | 24A, 24M | 德立街, 近港鐵站入口 Drake Street, near MTR exit | 港鐵金鐘站 | Admiralty Station |
-| `minibus:20000749` | 30A | 運動場道近太子港鐵站D出口 Playing Field Road near Prince Edward MTR Station Exit D | 港鐵太子站 | Prince Edward Station |
-| `minibus:20000815` | 56, 62S, 90B | 牛頭角道, 牛頭角港鐵站外 Ngau Tau Kok Road, outside Ngau Tau Kok Station | 港鐵牛頭角站 | Ngau Tau Kok Station |
-| `minibus:20001174` | 107, 10M, 115, 15M, 17A, 17M | 貿業路, 寶琳港鐵站外 Po Lam Station | 港鐵寶琳站 | Po Lam Station |
-| `minibus:20004143` | 75, 75X | 東京街近長沙灣港鐵站A1出口 Tonkin Street near Cheung Sha Wan MTR Station Exit A1 | 港鐵長沙灣站 | Cheung Sha Wan Station |
-| `minibus:20008380` | 43M | 砵蘭街近油麻地港鐵站 Portland Street near Yau Ma Tei MTR Station | 港鐵油麻地站 | Yau Ma Tei Station |
-| `minibus:20012089` | 59, 59M | 福塘道, 港鐵站 Fuk Tong Road, MTR Station | 港鐵觀塘站 | Kwun Tong Station |
-| `minibus:20022772` | 88 | 黃大仙港鐵站 東頭邨道近龍慧樓 Wong Tai Sin MTR station, TUNG TAU TSUEN ROAD, nesr Lung Wai House | 港鐵黃大仙站 | Wong Tai Sin Station |
+| `minibus:20000016` | 22, 22S, 56, 56B, 8 | 般咸道, 近西營盤站 C 出口 Bonham Road, near Sai Ying Pun Station Exit C | 港鐵西營盤站 | Sai Ying Pun Station |
+| `minibus:20000024` | 1, 1A, 2, 3, 3A, 8, 9 | 畢打街, 近中環站 D1 出口 Pedder Street, near Central Station Exit D1 | 港鐵中環站 | Central Station |
+| `minibus:20000267` | 49M, 56, 69 | 英皇道,近炮台山站入口 King's Road, near Fortress Hill Station | 港鐵炮台山站 | Fortress Hill Station |
+| `minibus:20000315` | 56 | 英皇道, 近港鐵北角站 King's Road, near North Point MTR Station | 港鐵北角站 | North Point Station |
+| `minibus:20000673` | 29A, 29B | 根德道, 近九龍塘站 Kent Road, near Kowloon Tong Station | 港鐵九龍塘站 | Kowloon Tong Station |
+| `minibus:20001271` | 621 | 屏廈路近天水圍站巴士站 Ping Ha Road near Tin Shui Wai Station bus stop | 港鐵天水圍站 | Tin Shui Wai Station |
+| `minibus:20002226` | 803, 805S, 808, 808P, 811B, 811S | 恆德街南行線, 近大水坑站 Hang Tak Street Southbound, near Tai Shui Hang Station | 港鐵大水坑站 | Tai Shui Hang Station |
+| `minibus:20002436` | 608, 611, 611B, 611S, 71, 72, 79S | 朗日路(近元朗站) Long Yat Road (near MTR Yuen Long Station) | 港鐵元朗站 | Yuen Long Station |
+| `minibus:20003394` | 34A, 621 | 屏廈路, 近天水圍站 Ping Ha Road, near Tin Shui Wai Station | 港鐵天水圍站 | Tin Shui Wai Station |
+| `minibus:20004172` | 502, 506 | 百和路, 近粉嶺站 Pak Wo Road, near Fanling Station | 港鐵粉嶺站 | Fanling Station |
+| `minibus:20007312` | 73, 74 | 媽橫路, 近朗屏站 Ma Wang Road, near Long Ping Station | 港鐵朗屏站 | Long Ping Station |
+| `minibus:20010463` | 26, 26A, 26H, 26W, 26X, 8, 8S | 安運道, 近紅磡站 On Wan Road, near Hung Hom Station | 港鐵紅磡站 | Hung Hom Station |
+| `minibus:20012125` | 503 | 新運路, 近上水站 San Wan Road, near Sheung Shui Station | 港鐵上水站 | Sheung Shui Station |
+| `minibus:20012373` | 55 | 薄扶林道, 近香港大學站C1出口 Pok Fu Lam Road, near HKU Station Exit C1 | 港鐵香港大學站 | HKU Station |
+| `minibus:20012395` | 809K | 逸泰街, 近沙田圍站 Shui Chuen Au Street, outside Sha Tin Wai Playground | 港鐵沙田圍站 | Sha Tin Wai Station |
+| `minibus:20012879` | 52 | 黃竹坑道, 近海洋公園站 WONG CHUK HANG ROAD, near Ocean Park Station | 港鐵海洋公園站 | Ocean Park Station |
+| `minibus:20012945` | 36X, 37 | 鴨脷洲大街,近港鐵利東站A1出口 Main Street, Ap Lei Chau, near MTR Lei Tung Station Exit A1 | 港鐵利東站 | Lei Tung Station |
+| `minibus:20014224` | 63A, 63B, 63K, 64A, 64K | 村南道, 近大圍站 TSUEN NAM ROAD, near Tai Wai Station | 港鐵大圍站 | Tai Wai Station |
+| `minibus:20014327` | 28MS, 8, 8M, 8S | 忠孝街, 近何文田站 CHUNG HAU STREET, near Ho Man Tin Station | 港鐵何文田站 | Ho Man Tin Station |
+| `minibus:20014488` | 25M | 根德道, 近九龍塘站 KENT ROAD, near Kowloon Tong Station | 港鐵九龍塘站 | Kowloon Tong Station |
+| `minibus:20014797` | 87A, 87M | 貨櫃碼頭南路,　近　荔景站 CONTAINER PORT ROAD SOUTH, near Lai King Station | 港鐵荔景站 | Lai King Station |
+| `minibus:20014811` | 87A | 貨櫃碼頭南路, 近荔景站 CONTAINER PORT ROAD SOUTH, near Lai King Station | 港鐵荔景站 | Lai King Station |
+| `minibus:20014820` | 87M | 貨櫃碼頭南路, 近荔景站 CONTAINER PORT ROAD SOUTH, near Lai King Station | 港鐵荔景站 | Lai King Station |
+| `minibus:20014915` | 102, 102B, 102S | 觀塘道, 近牛頭角站 KWUN TONG ROAD, near Ngau Tau Kok Station | 港鐵牛頭角站 | Ngau Tau Kok Station |
+| `minibus:20015596` | 611B | 朗日路(近元朗站) Long Yat Road (near MTR Yuen Long Station) | 港鐵元朗站 | Yuen Long Station |
+| `minibus:20015741` | 68S | 車公廟路, 近顯徑站 Che Kung Miu Road, near Hin Keng Station | 港鐵顯徑站 | Hin Keng Station |
+| `minibus:20016136` | 503K | 新運路, 近上水站 San Wan Road, near Sheung Shui Station | 港鐵上水站 | Sheung Shui Station |
+| `minibus:20016300` | 8, 8S | 忠孝街, 近何文田站 CHUNG HAU STREET, near Ho Man Tin Station | 港鐵何文田站 | Ho Man Tin Station |
+| `minibus:20016438` | 23B, 23C, 23M, 23P, 23S | 茜發道, 近藍田站 Sin Fat Road, Near Lam Tin Station | 港鐵藍田站 | Lam Tin Station |
+| `minibus:20016498` | 23C | 茶果嶺道, 近油塘站 Cha Kwo Ling Road, Near Yau Tong Station | 港鐵油塘站 | Yau Tong Station |
+| `minibus:20016826` | 88G | 葵仁路, 近葵芳站 Kwai Yan Road, Near Kwai Fong Station | 港鐵葵芳站 | Kwai Fong Station |
+| `minibus:20016827` | 88C | 葵仁路, 近葵芳站 Kwai Yan Road, Near Kwai Fong Station | 港鐵葵芳站 | Kwai Fong Station |
+| `minibus:20016925` | 606S | 屯門公路, 近兆康站 Tuen Mun Road, Near Siu Hong Station | 港鐵兆康站 | Siu Hong Station |
+| `minibus:20018348` | 75X | 東京街近港鐵長沙灣站A3出口 Tonkin Street near Cheung Sha Wan Station Exit A3 | 港鐵長沙灣站 | Cheung Sha Wan Station |
+| `minibus:20020067` | 5M | 彌敦道, 近旺角站E2出口 Nathan Road near Mong Kok MTR Station Exit E2 | 港鐵旺角站 | Mong Kok Station |
+| `minibus:20022208` | 65X | 插桅杆街, 近第一城站 Chap Wai Kon Street, Near City One Station | 港鐵第一城站 | City One Station |
+| `minibus:20022672` | 74 | 弼街, 近旺角東站天橋 Bute Street, near Mong Kok East Station footbridge | 港鐵旺角東站 | Mong Kok East Station |
+| `minibus:20023333` | 59B | 新運路（西行）（近上水站D2出口） San Wan Road (westbound) (near Sheung Shui Station Exit D2) | 港鐵上水站 | Sheung Shui Station |
+| `minibus:20013769` | 32 | 筲箕灣道,近富裕中心 SHAU KEI WAN ROAD, near Wealthy Plaza | 港鐵西灣河站 | Sai Wan Ho Station |
+| `minibus:20011624` | 32, 61 | 康山道,近康山花園第９座 KORNHILL ROAD, near Kornhill Gardens Block 9 | 港鐵太古站 | Tai Koo Station |
+| `minibus:20013712` | 33 | 英皇道,近多寶樓 KING'S ROAD, near Tor Po Mansion | 港鐵鰂魚涌站 | Quarry Bay Station |
+| `minibus:20013750` | 32 | 望隆街,近峻峰花園Ｄ座 MONG LUNG STREET, near Perfect Mount Gardens Block D | 港鐵筲箕灣站 | Shau Kei Wan Station |
 
-## 3. Unchanged Overrides (136)
+## 3. Unchanged Overrides (165)
 
 | Stop ID | Routes | Original (Feed) | `name_tc` | `name_en` |
 | --- | --- | --- | --- | --- |
+| `minibus:20000089` | 23, 23M | 士美菲路12R No.12R Smithfield | 士美菲路, 慧華閣 | Smithfield, Wai Wah Court |
 | `minibus:20000289` | 12, 13, 54 | 卑路乍街, 近Imperial Kennedy Belcher's Street, near Imperial Kennedy | 卑路乍街, Imperial Kennedy | Belcher's Street, Imperial Kennedy |
 | `minibus:20000716` | 27M, 27MS | 洗衣街, Skypark外 Sai Yee Street, outside Skypark | 洗衣街, Skypark | Sai Yee Street, Skypark |
 | `minibus:20001287` | 36, 36A, 37, 38, 608, 71, 72, 75, 76, 79S | 青山公路－元朗段, 近YOHO Midtown Castle Peak Road - Yuen Long, near YOHO Midtown | 青山公路－元朗段, YOHO Midtown | Castle Peak Road (Yuen Long), YOHO Midtown |
@@ -69,7 +83,10 @@ Full glanceable comparison of all **165** entries in [minibus-overrides.yaml](..
 | `minibus:20012964` | 3, 3A, 45A, 45S | 干德道, 近The Icon Conduit Road, near The Icon | 干德道, The Icon | Conduit Road, The Icon |
 | `minibus:20013038` | 63S, 812 | 顯徑街, 近顯田羅氏宗祠 HIN KENG STREET, near 羅氏宗祠, HIN TIN | 顯徑街, 顯田村 | Hin Keng Street, Hin Tin Village |
 | `minibus:20013703` | 32, 32A, 33 | 基利路,近南豐新邨第５座 GREIG ROAD, near Nam Fung Sun Chuen Block 5 | 基利路40號, 南豐新邨第5座 | 40 Greig Road, Nam Fung Sun Chuen Block 5 |
+| `minibus:20017331` | 505, 65M, 67A | 安明街, 近碩門邨健碩樓 On Ming Street, Near Kin Shek House, Shek Mun Estate | 港鐵石門站 | Shek Mun Station |
 | `minibus:20007465` | 65A, 65M, 806B, 806M | 安明街, 石門站外 On Ming Street, outside Shek Mun Station | 港鐵石門站 | Shek Mun Station |
+| `minibus:20013744` | 32 | 筲箕灣道,近興祥大樓 SHAU KEI WAN ROAD, near Hing Cheong Building | 太祥街, 翠湖台 | Tai Cheung Street, Tsui Woo Terrace |
+| `minibus:20013745` | 32 | 筲箕灣道,近Island Residence SHAU KEI WAN ROAD, near Island Residence | 筲箕灣道, 海晏街 | Shau Kei Wan Road, Hoi An Street |
 | `minibus:20013839` | 22A, 90A | 海濱道, One Bay East對面 Hoi Bun Road, Opposite One Bay East | 海濱道, One Bay East對面 | Hoi Bun Road, Opposite One Bay East |
 | `minibus:20013842` | 22A, 90A, 90B | 海濱道, 近One Bay East Hoi Bun Road, Near One Bay East | 海濱道, One Bay East | Hoi Bun Road, One Bay East |
 | `minibus:20013843` | 22A | 海濱道123號, 香港綠景NEO 123 Hoi Bun Road, outside Hong Kong LVGEM NEO | 海濱道123號, 綠景NEO | 123 Hoi Bun Road, LVGEM NEO |
@@ -119,6 +136,7 @@ Full glanceable comparison of all **165** entries in [minibus-overrides.yaml](..
 | `minibus:20021384` | 88, 88A | 彩虹道東行線盛景工業大廈對面(近燈柱AA6798) Choi Hung Road eastbound opposite to Shing King Industrial Building (near L/P AA6798) | 彩虹道, 盛景工業大廈對面 | Choi Hung Road, Opposite Shing King Industrial Building |
 | `minibus:20021713` | 86 | 承豐道, 近Miami Quay I Shing Fung Road, near Miami Quay I | 承豐道, Miami Quay I | Shing Fung Road, Miami Quay I |
 | `minibus:20022108` | 52B | 沙頭角公路–龍躍頭段近燈柱CD1667號(逸峯對面) Sha Tau Kok Road – Lung Yeuk Tau near L/P CD1667 (opposite Green Code) | 沙頭角公路－龍躍頭段, 逸峯對面 | Sha Tau Kok Road (Lung Yeuk Tau), Opposite Green Code |
+| `minibus:20022741` | 88 | 沐和街東行線停車灣(近電燈柱DF4948) Muk Wo Street westbound near Lamp Post DF4948 | 沐和街, 啟悅苑 | Muk Wo Street, Kai Yuet Court |
 | `minibus:20022900` | 40, 40A | 興貴街NOVO WALK外 Hing Kwai Street outside NOVO WALK | 興貴街, NOVO WALK | Hing Kwai Street, NOVO WALK |
 | `minibus:20023131` | 24S | 東源街, 近親海駅II Tung Yuen Street, Near The Coast Line II | 東源街, 親海駅II | Tung Yuen Street, The Coast Line II |
 | `minibus:20023135` | 24S | 東源街, 近親海駅I Tung Yuen Street, Near The Coast Line I | 東源街, 親海駅I | Tung Yuen Street, The Coast Line I |
@@ -127,6 +145,7 @@ Full glanceable comparison of all **165** entries in [minibus-overrides.yaml](..
 | `minibus:20023431` | 40A | 欣寶路, NOVO LAND對面 Yan Po Road, opposite to NOVO LAND | 欣寶路, NOVO LAND對面 | Yan Po Road, Opposite NOVO LAND |
 | `minibus:20018742` | 32, 32A | 基利路,近南豐新邨第 3 座 GREIG ROAD, near Nam Fung Sun Chuen Block 3 | 基利路36號, 南豐新邨第3座 | 36 Greig Road, Nam Fung Sun Chuen Block 3 |
 | `minibus:20018743` | 32, 32A | 英皇道,近仁孚工業大廈 KING'S ROAD, near Zung Fu Industrial Building | 英皇道, 康山 | King's Road, Kornhill |
+| `minibus:20001572` | 803, 804, 812 | 車公廟路, 五育中學外 Che Kung Miu Road, outside Ng Yuk Secondary School | 車公廟路, 新翠邨 | Che Kung Miu Road, Sun Chui Estate |
 | `minibus:20007863` | 89A, 89B | 安茵街南行近的士站 On Yan Street, near taxi stand (near Lamp Post No. GF2596) | 安茵街, 的士站 | On Yan Street, Taxi Stand |
 | `minibus:20015087` | 76B | 曉光街曉麗苑對面近燈柱 AB3148 Hiu Kwong Street opposite Hiu Lai Court near L/P AB3148 | 曉光街, 曉麗苑對面 | Hiu Kwong Street, Opposite Hiu Lai Court |
 | `minibus:20020169` | 87 | 碧雲道南行近燈柱編號 AA 0454 Pik Wan Road southbound near Lamp Post No. AA 0454 | 碧雲道, 高俊苑 | Pik Wan Road, Ko Chun Court |
@@ -151,16 +170,30 @@ Full glanceable comparison of all **165** entries in [minibus-overrides.yaml](..
 | `minibus:20016866` | 601 | 未命名通道, 近水頭泝流園 Unnamed Access Road, Near 泝流園, Shui Tau | 水頭, 泝流園 | Shui Tau, So Lau Yuen |
 | `minibus:20016902` | 603 | 逢吉鄉路, 近妙覺園 Fung Kat Heung Road, Near 妙覺園 | 逢吉鄉路, 妙覺園 | Fung Kat Heung Road, Miu Kok Yuen |
 | `minibus:20017226` | 3A | 南山新村路, 近南山村公所 Nam Shan San Tsuen Road, Near 南山村公所 | 南山新村路, 南山村公所 | Nam Shan San Tsuen Road, Nam Shan Village Office |
+| `minibus:20000049` | 69X | 摩理臣山道32號 32 Morrison Hill Road | 摩理臣山道, 南洋酒店 | Morrison Hill Road, South Pacific Hotel |
+| `minibus:20000121` | 21A, 21M, 25 | 大坑道9號 9 Tai Hang Road | 大坑道, 光明臺 | Tai Hang Road, Illumination Terrace |
+| `minibus:20000240` | 29, 35M, 39M, 4A, 4B, 4C, 5, 52, 59B, 69, N4A, N4C, N4X | 黃竹坑道49號 49 Wong Chuk Hang Road | 黃竹坑道, 得力工業大廈 | Wong Chuk Hang Road, Derrick Industrial Building |
 | `minibus:20003132` | 28M, 79K | 新填地街437號 437 Reclamation Street | 新填地街437號 | 437 Reclamation Street |
+| `minibus:20003354` | 21M | 大坑道27號 27 Tai Hang Road | 大坑道, 昍逵閣 | Tai Hang Road, Morengo Court |
+| `minibus:20005085` | 69 | 英皇道943-947號 943-947 King's Road | 港鐵鰂魚涌站 | Quarry Bay Station |
+| `minibus:20005089` | 69 | 英皇道1018-1024號 1018-1024 King's Road | 英皇道, 海山樓 | King's Road, Montane Mansion |
+| `minibus:20007225` | 12B | 西洋菜南街152號 152 Sai Yeung Choi Street South | 港鐵旺角站 | Mong Kok Station |
+| `minibus:20008856` | 806B, 806C, 806X | 廣福道71號 71 Kwong Fuk Road | 廣福道, 寶鄉街 | Kwong Fuk Road, Po Heung Street |
+| `minibus:20009073` | 806C | 科技大道西11號 11 Science Park West Avenue | 科技大道西, 生物科技中心二座 | Science Park West Avenue, Biotech Centre 2 |
+| `minibus:20014653` | 105 | 馬頭圍道232號 232 Ma Tau Wai Road | 馬頭圍道, 江西街 | Ma Tau Wai Road, Kiang Hsi Street |
+| `minibus:20014654` | 105 | 馬頭圍道416號, 樂意居外 416 Ma Tau Wai Road | 馬頭圍道, 樂意居 | Ma Tau Wai Road, Delight Court |
 | `minibus:20016716` | 90A | 海濱道163號 163 Hoi Bun Road | 海濱道163號 | 163 Hoi Bun Road |
 | `minibus:20018485` | 31 | 唐人新村路134號 / 廣記商店 134 Tong Yan San Tsuen Road / Kwong Kee Shop | 唐人新村路134號, 廣記商店 | 134 Tong Yan San Tsuen Road, Kwong Kee Shop |
 | `minibus:20018514` | 31, 31A | 唐人新村路127號 / 廣記商店 Tong Yan San Tsuen Road / Kwong Kee Shop | 唐人新村路127號, 廣記商店 | 127 Tong Yan San Tsuen Road, Kwong Kee Shop |
 | `minibus:20020359` | 35M | 皇后大道東271號, 近循道衛理聯合教會 271 Queen's Road East, near Methodist Church | 皇后大道東271號, 循道衛理聯合教會 | 271 Queen's Road East, Methodist Church |
+| `minibus:20020958` | 8 | 堅道144號 144 Caine Road | 堅道, 樓梯街 | Caine Road, Ladder Street |
+| `minibus:20020959` | 8 | 堅道119-125號 119-125 Caine Road | 堅道, 城皇街 | Caine Road, Shing Wong Street |
 | `minibus:20021583` | 508 | 新豐路97-103號近石湖墟郵政局 97-103 San Fung Avenue near Shek Wu Hui Post Office | 新豐路97-103號, 石湖墟郵政局 | 97-103 San Fung Avenue, Shek Wu Hui Post Office |
 | `minibus:20003238` | 33 | 稔灣路, 近未命名通道 Nim Wan Road, near UNNAMED ACCESS ROAD | 稔灣路 | Nim Wan Road |
 | `minibus:20007262` | 34A | 未命名通道,近金莎花園 Unnamed Access Road, near Windsor Villa | 金莎花園 | Windsor Villa |
 | `minibus:20013060` | 67K, 813A | 未命名通道, 近沙田醫院賽馬會耆智園 Unnamed Access Road, Near Jockey Club Centre For Positive Ageing, Shatin Hospital | 沙田醫院賽馬會耆智園 | Jockey Club Centre for Positive Ageing, Shatin Hospital |
 | `minibus:20014798` | 87A, 87M | 未命名通道,　近　二號貨櫃碼頭 UNNAMED ACCESS ROAD, near CONTAINER TERMINAL 2 | 二號貨櫃碼頭 | Container Terminal 2 |
+| `minibus:20015420` | 75 | 未命名通道, 近落馬洲站 UNNAMED ACCESS ROAD, near Lok Ma Chau Station | 港鐵落馬洲站 | Lok Ma Chau Station |
 | `minibus:20015674` | 810A | 未命名通道, 近利安邨利榮樓 Unnamed Access Road, Near Lee Wing House, Lee On Estate | 利安邨利榮樓 | Lee Wing House, Lee On Estate |
 | `minibus:20016666` | 73, 73A | 未命名通道, 近塘頭埔村 Unnamed Access Road, Near Tong Tau Po Tsuen | 塘頭埔村 | Tong Tau Po Tsuen |
 | `minibus:20016667` | 73, 73A | 未命名通道, 近建造業機械技術訓練中心 Unnamed Access Road, Near Construction Machinery Technical Training Center | 建造業機械技術訓練中心 | Construction Machinery Technical Training Centre |
@@ -180,6 +213,7 @@ Full glanceable comparison of all **165** entries in [minibus-overrides.yaml](..
 | `minibus:20016913` | 605 | 未命名通道, 近新田軍營 Unnamed Access Road, Near San Tin Barracks | 新田軍營 | San Tin Barracks |
 | `minibus:20016914` | 605 | 未命名通道, 近麒麟村遊樂場 Unnamed Access Road, Near Ki Lun Tsuen Playground | 麒麟村遊樂場 | Ki Lun Tsuen Playground |
 | `minibus:20002190` | 501S | 牛頭角道,近牛頭角上邨商場 NGAU TAU KOK ROAD, UPPER NGAU TAU KOK ESTATE | 牛頭角道, 牛頭角上邨商場 | Ngau Tau Kok Road, Upper Ngau Tau Kok Shopping Centre |
+| `minibus:20012805` | 88, 88B | 葵芳站 KWAI FONG STATION | 港鐵葵芳站 | Kwai Fong Station |
 | `minibus:20013797` | 46, 46X | 富泰邨服務設施大樓 FU TAI ESTATE | 富泰邨服務設施大樓 | Fu Tai Estate Ancillary Facilities Block |
 | `minibus:20013807` | 46, 46X | 富泰邨服務設施大樓 FU TAI ESTATE | 富泰邨服務設施大樓 | Fu Tai Estate Ancillary Facilities Block |
 | `minibus:20014617` | 52K | 軍地(北) KWAN TEI (NORTH) | 軍地(北) | Kwan Tei (North) |
@@ -187,3 +221,11 @@ Full glanceable comparison of all **165** entries in [minibus-overrides.yaml](..
 | `minibus:20015842` | 27A, 27B | 科研路, 近朗濤 Fo Yin Road, near Ontolo | 科研路, 朗濤 | Fo Yin Road, Ontolo |
 | `minibus:20007049` | 27A, 27B, 29, 806A, 806B, 806M | 創新路, 近科學園第三期 Chong San Road, near Science Park Phase 3 | 創新路, 科學園第三期 | Chong San Road, Science Park Phase 3 |
 | `minibus:20002415` | 27, 27A, 29, 806A, 806B, 806M | 科學園路, 水上活動中心外 Science Park Road, outside Water Sports Centre | 科學園路, 水上活動中心 | Science Park Road, Water Sports Centre |
+| `minibus:20000066` | 24A, 24M | 德立街, 近港鐵站入口 Drake Street, near MTR exit | 港鐵金鐘站 | Admiralty Station |
+| `minibus:20000749` | 30A | 運動場道近太子港鐵站D出口 Playing Field Road near Prince Edward MTR Station Exit D | 港鐵太子站 | Prince Edward Station |
+| `minibus:20000815` | 56, 62S, 90B | 牛頭角道, 牛頭角港鐵站外 Ngau Tau Kok Road, outside Ngau Tau Kok Station | 港鐵牛頭角站 | Ngau Tau Kok Station |
+| `minibus:20001174` | 107, 10M, 115, 15M, 17A, 17M | 貿業路, 寶琳港鐵站外 Po Lam Station | 港鐵寶琳站 | Po Lam Station |
+| `minibus:20004143` | 75, 75X | 東京街近長沙灣港鐵站A1出口 Tonkin Street near Cheung Sha Wan MTR Station Exit A1 | 港鐵長沙灣站 | Cheung Sha Wan Station |
+| `minibus:20008380` | 43M | 砵蘭街近油麻地港鐵站 Portland Street near Yau Ma Tei MTR Station | 港鐵油麻地站 | Yau Ma Tei Station |
+| `minibus:20012089` | 59, 59M | 福塘道, 港鐵站 Fuk Tong Road, MTR Station | 港鐵觀塘站 | Kwun Tong Station |
+| `minibus:20022772` | 88 | 黃大仙港鐵站 東頭邨道近龍慧樓 Wong Tai Sin MTR station, TUNG TAU TSUEN ROAD, nesr Lung Wai House | 港鐵黃大仙站 | Wong Tai Sin Station |

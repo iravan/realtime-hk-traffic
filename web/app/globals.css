@@ -687,6 +687,37 @@ button { cursor: pointer; }
 .legal h2 { margin: 1.6rem 0 0.4rem; font-size: 1.05rem; }
 .legal p, .legal li { font-size: 0.98rem; line-height: 1.55; }
 .legal a { color: var(--mtr); }
+.legal code {
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+  background: rgba(28, 25, 21, 0.06);
+  padding: 0.05em 0.3em;
+  border-radius: 0.25rem;
+}
+.legal-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.94rem;
+}
+.legal-table th,
+.legal-table td {
+  padding: 0.45rem 0.4rem;
+  border-bottom: 1px solid rgba(28, 25, 21, 0.12);
+  text-align: left;
+  vertical-align: top;
+}
+.legal-table th:last-child,
+.legal-table td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.legal-table tfoot th,
+.legal-table tfoot td {
+  border-bottom: none;
+  border-top: 2px solid rgba(28, 25, 21, 0.22);
+  font-weight: 650;
+}
 .legal-updated { margin: 0.4rem 0 0; color: #6f675e; font-size: 0.85rem; }
 .legal-links { border-top: 1px solid rgba(28, 25, 21, 0.12); }
 .legal-links a { color: #5d564e; }
