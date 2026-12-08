@@ -847,6 +847,17 @@ omitted field keeps the feed value.
 }
 ```
 
+Note that many malls, estates, and buildings in Hong Kong have no official
+Chinese name at all (for example, `D2 Place`, `Imperial Kennedy`, `MegaBox`,
+`Skypark`, `YOHO Midtown`, `NOVO LAND`, `TKO Gateway`, `One Bay East`,
+`Savannah`, and `Miami Quay I`). For those stops, `name_tc` intentionally keeps
+the English place name alongside the Chinese street name (such as
+`長義街, D2 Place` or `卑路乍街, Imperial Kennedy`) rather than stripping the
+landmark or inventing a Chinese translation. That is also why `minibus` stops
+whose bilingual string contains an English landmark need explicit `name_tc` /
+`name_en` entries instead of relying on automatic splitting or bare-street
+reverse geocoding.
+
 Live departures are still read from `GET /stops/{id}/arrivals`, as above. The
 service window in `web/public/service-hours.json` still applies, and a ferry
 pier stays coloured and clickable outside it.
