@@ -781,6 +781,13 @@ export default function Page() {
   };
 
   useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register(`${basePath}/sw.js`, { scope: `${basePath}/` }).catch(() => {});
+    }
+    navigator.storage?.persist?.().catch(() => {});
+  }, []);
+
+  useEffect(() => {
     const node = container.current;
     if (!node || mapRef.current) return;
     setWorkerUrl(`${basePath}/maplibre-gl-worker.mjs`);
@@ -805,6 +812,7 @@ export default function Page() {
       dragRotate: false,
       pitchWithRotate: false,
       touchPitch: false,
+      maxTileCacheSize: 256,
       style: "https://tiles.openfreemap.org/styles/liberty",
     });
     map.addControl(new AttributionControl({ compact: false }), "bottom-left");

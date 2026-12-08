@@ -1145,6 +1145,16 @@ fails it keeps the stored one. Vercel also sends
 stop files and on service hours, taxi stands, and the MTR lines, so a cache
 miss can still be served from the CDN.
 
+For the OpenFreeMap basemap (`https://tiles.openfreemap.org`), `web/public/sw.js`
+registers a browser Service Worker that keeps a persistent Cache Storage bucket
+(`hk-map-tiles-v1`, up to 1,600 entries, paired with `navigator.storage.persist()`)
+so return visits do not re-download map tiles: `.pbf` vector tiles, fonts,
+sprites, and shaded-relief rasters are served cache-first, while
+`/styles/liberty` and `/planet` are served from cache for 7 days and refreshed
+stale-while-revalidate thereafter (pruning obsolete `/planet/<snapshot>/` tiles
+when OpenFreeMap publishes a new snapshot, and clearing the cached `/planet`
+manifest automatically if a snapshot tile returns `404`/`410`).
+
 One database, `hk-traffic`, and one object store, `catalogues`. Each key
 expires on its own clock:
 

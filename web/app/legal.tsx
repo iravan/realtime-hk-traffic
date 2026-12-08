@@ -99,7 +99,7 @@ const pages: Record<"privacy" | "terms" | "attribution", Record<Locale, Copy>> =
                 <li>your language choice;</li>
                 <li>the stop last opened on each tab, so the map can reopen it;</li>
                 <li>stops you bookmark;</li>
-                <li>a short-lived copy of stop catalogues, route details, and the weather reading, so a return visit does not download them again;</li>
+                <li>a local copy of map tiles, stop catalogues, route details, and the weather reading, so a return visit does not download them again;</li>
                 <li>your choice, if you make one, about optional audience measurement.</li>
               </ul>
               <p>
@@ -225,7 +225,7 @@ const pages: Record<"privacy" | "terms" | "attribution", Record<Locale, Copy>> =
                 <li>語言選擇；</li>
                 <li>每個分頁最後開啟的站點，以便地圖再次打開；</li>
                 <li>你收藏的站點；</li>
-                <li>站點目錄、路線詳情和天氣讀數的短暫複本，避免回訪時再下載一次；</li>
+                <li>地圖圖磚、站點目錄、路線詳情和天氣讀數的本地複本，避免回訪時再下載一次；</li>
                 <li>你對可選用量統計所做的選擇（如有）。</li>
               </ul>
               <p>你可在瀏覽器的網站資料設定中刪除。無痕模式可能拒絕寫入；該次瀏覽仍然可用。</p>
