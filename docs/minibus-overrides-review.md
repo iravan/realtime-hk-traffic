@@ -3,8 +3,8 @@
 Full glanceable comparison of all **320** entries in [minibus-overrides.yaml](../web/data/minibus-overrides.yaml) against [stops-minibus.json](../server/data/stops-minibus.json).
 
 - **Updated:** 1
-- **Newly added:** 5
-- **Unchanged:** 314
+- **Newly added:** 0
+- **Unchanged:** 319
 
 > **Note on English place names in `name_tc`:** Some places in Hong Kong have no official Chinese name at all (e.g., `D2 Place`, `Imperial Kennedy`, `MegaBox`, `Skypark`, `YOHO Midtown`, `NOVO LAND`, `TKO Gateway`, `One Bay East`, `Park Yoho`, `Savannah`, `Monterey Place`, `Miami Quay I`). Their `name_tc` entries intentionally keep the English landmark name alongside the Chinese street name (e.g., `長義街, D2 Place`, `卑路乍街, Imperial Kennedy`) instead of dropping the landmark or inventing a Chinese name.
 
@@ -12,19 +12,14 @@ Full glanceable comparison of all **320** entries in [minibus-overrides.yaml](..
 
 | Stop ID | Routes | Original (Feed) | Previous Override | New `name_tc` | New `name_en` |
 | --- | --- | --- | --- | --- | --- |
-| `minibus:20001572` | 803, 804, 812 | 車公廟路, 五育中學外 Che Kung Miu Road, outside Ng Yuk Secondary School | 車公廟路, 新翠邨 / Che Kung Miu Road, Sun Chui Estate | 新翠邨 | Sun Chui Estate |
+| `minibus:20002253` | 803, 804, 812 | 車公廟路, 李屋村外 Che Kung Miu Road, outside Lei Uk Tsuen | 曾大屋 / Tsang Tai Uk | 李屋村 | Lei Uk Tsuen |
 
-## 2. Newly Added Overrides (5)
+## 2. Newly Added Overrides (0)
 
 | Stop ID | Routes | Original (Feed) | New `name_tc` | New `name_en` |
 | --- | --- | --- | --- | --- |
-| `minibus:20002253` | 803, 804, 812 | 車公廟路, 李屋村外 Che Kung Miu Road, outside Lei Uk Tsuen | 曾大屋 | Tsang Tai Uk |
-| `minibus:20001571` | 803, 804, 812 | 車公廟路, 秦石邨外巴士站 Che Kung Miu Road, Bus Bay Outside Chun Shek Estate | 秦石邨 | Chun Shek Estate |
-| `minibus:20002251` | 803, 804 | 大涌橋路, 乙明村外 Tai Chung Kiu Road, Jat Min Chuen | 乙明邨 | Jat Min Chuen |
-| `minibus:20009272` | 804 | 大涌橋路, 近河畔花園 Tai Chung Kiu Road, near Garden Rivera | 河畔花園 | Garden Rivera |
-| `minibus:20001553` | 65A, 65S, 67A, 67K, 803, 804 | 大涌橋路, 富豪花園外 Tai Chung Kiu Road, outside Belair Gardens | 富豪花園 | Belair Gardens |
 
-## 3. Unchanged Overrides (314)
+## 3. Unchanged Overrides (319)
 
 | Stop ID | Routes | Original (Feed) | `name_tc` | `name_en` |
 | --- | --- | --- | --- | --- |
@@ -109,6 +104,7 @@ Full glanceable comparison of all **320** entries in [minibus-overrides.yaml](..
 | `minibus:20023431` | 40A | 欣寶路, NOVO LAND對面 Yan Po Road, opposite to NOVO LAND | 欣寶路, NOVO LAND | Yan Po Road, NOVO LAND |
 | `minibus:20018742` | 32, 32A | 基利路,近南豐新邨第 3 座 GREIG ROAD, near Nam Fung Sun Chuen Block 3 | 基利路36號, 南豐新邨第3座 | 36 Greig Road, Nam Fung Sun Chuen Block 3 |
 | `minibus:20018743` | 32, 32A | 英皇道,近仁孚工業大廈 KING'S ROAD, near Zung Fu Industrial Building | 英皇道, 康山 | King's Road, Kornhill |
+| `minibus:20001572` | 803, 804, 812 | 車公廟路, 五育中學外 Che Kung Miu Road, outside Ng Yuk Secondary School | 新翠邨 | Sun Chui Estate |
 | `minibus:20007863` | 89A, 89B | 安茵街南行近的士站 On Yan Street, near taxi stand (near Lamp Post No. GF2596) | 安茵街, 的士站 | On Yan Street, Taxi Stand |
 | `minibus:20015087` | 76B | 曉光街曉麗苑對面近燈柱 AB3148 Hiu Kwong Street opposite Hiu Lai Court near L/P AB3148 | 曉光街, 曉麗苑 | Hiu Kwong Street, Hiu Lai Court |
 | `minibus:20020169` | 87 | 碧雲道南行近燈柱編號 AA 0454 Pik Wan Road southbound near Lamp Post No. AA 0454 | 碧雲道, 高俊苑 | Pik Wan Road, Ko Chun Court |
@@ -342,3 +338,7 @@ Full glanceable comparison of all **320** entries in [minibus-overrides.yaml](..
 | `minibus:20022739` | 88 | 世運道西行線近簡約公屋停車灣 Olympic Avenue westbound, near Light Public Housing | 世運道, 啟德簡約公屋 | Olympic Avenue, Kai Tak Light Public Housing |
 | `minibus:20022867` | 602, 608 | 東匯路(東行)近沙田坑巴士停車灣 The bus lay-by near Sha Tin Hang on Tung Wui Road eastbound | 東匯路, 沙田坑 | Tung Wui Road, Sha Tin Hang |
 | `minibus:20023395` | 503, 503K | 聯安街西行近聯和道的停車灣 The layby on Luen On Street westbound near Luen Wo Road | 聯安街, 聯和道 | Luen On Street, Luen Wo Road |
+| `minibus:20001571` | 803, 804, 812 | 車公廟路, 秦石邨外巴士站 Che Kung Miu Road, Bus Bay Outside Chun Shek Estate | 秦石邨 | Chun Shek Estate |
+| `minibus:20002251` | 803, 804 | 大涌橋路, 乙明村外 Tai Chung Kiu Road, Jat Min Chuen | 乙明邨 | Jat Min Chuen |
+| `minibus:20009272` | 804 | 大涌橋路, 近河畔花園 Tai Chung Kiu Road, near Garden Rivera | 河畔花園 | Garden Rivera |
+| `minibus:20001553` | 65A, 65S, 67A, 67K, 803, 804 | 大涌橋路, 富豪花園外 Tai Chung Kiu Road, outside Belair Gardens | 富豪花園 | Belair Gardens |
