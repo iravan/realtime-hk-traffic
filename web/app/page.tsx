@@ -72,7 +72,7 @@ import lineTerminalsJson from "./mtr-line-terminals.json";
 import minibusOverridesJson from "../public/minibus-overrides.json";
 import busOverridesJson from "../public/bus-overrides.json";
 
-type NamePatch = { name?: string; name_tc?: string; name_en?: string };
+type NamePatch = { name_tc?: string; name_en?: string };
 
 function readNameOverrides(source: object): Record<string, NamePatch> {
   const patches: Record<string, NamePatch> = {};
@@ -395,17 +395,16 @@ export default function Page() {
                 const override = nameOverrides.minibus[id];
                 const nameTc = override?.name_tc ?? row.name_tc;
                 const nameEn = override?.name_en ?? row.name_en;
-                const name = localizedText(locale, nameTc, nameEn);
                 if (fromCatalogue) {
                   const mergedTc = nameTc || fromCatalogue.name_tc;
                   const mergedEn = nameEn || fromCatalogue.name_en;
                   // Fall back to the catalogue's combined bilingual name when the
                   // route-stop feed omits one language, so localiseStopName can
                   // still split it.
-                  const mergedName = override?.name
-                    || ((mergedTc && mergedEn)
+                  const mergedName =
+                    mergedTc && mergedEn
                       ? localizedText(locale, mergedTc, mergedEn)
-                      : fromCatalogue.name);
+                      : fromCatalogue.name;
                   return {
                     ...fromCatalogue,
                     name: mergedName,
@@ -416,7 +415,7 @@ export default function Page() {
                 return {
                   id,
                   mode: "minibus" as Mode,
-                  name: override?.name || localizedText(locale, nameTc, nameEn),
+                  name: localizedText(locale, nameTc, nameEn),
                   name_tc: nameTc,
                   name_en: nameEn,
                   latitude: 0,
@@ -2558,11 +2557,16 @@ function applyStopNameOverride(
 ): Stop {
   const patch = patches[stop.mode as "minibus" | "bus"]?.[stop.id];
   if (!patch) return stop;
+  const name_tc =
+    patch.name_tc ?? stop.name_tc ?? (patch.name_en ? localizeBilingualName(stop.name, "zh-Hant") : undefined);
+  const name_en =
+    patch.name_en ?? stop.name_en ?? (patch.name_tc ? localizeBilingualName(stop.name, "en") : undefined);
+  const derived = [name_tc, name_en].filter(Boolean).join(" ");
   return {
     ...stop,
-    name: patch.name || stop.name,
-    name_tc: patch.name_tc ?? stop.name_tc,
-    name_en: patch.name_en ?? stop.name_en,
+    name: derived || stop.name,
+    name_tc,
+    name_en,
   };
 }
 

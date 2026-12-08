@@ -1,408 +1,331 @@
 {
-  "_about": "Hand-maintained green-minibus stop name patches. Keys are minibus:{stop_id} from the GMB feed. Keys starting with _ are comments. Fields: name (Chinese then English, as stored on the map), name_tc, name_en. Applied at runtime by the page, so an edit here survives a catalogue refresh. See DATA.md, Manual overrides.",
+  "_about": "Hand-maintained green-minibus stop name patches. Keys are minibus:{stop_id} from the GMB feed. Keys starting with _ are comments. Fields: name_tc, name_en. Applied at runtime by the page, so an edit here survives a catalogue refresh. See DATA.md, Manual overrides.",
   "minibus:20000089": {
-    "name": "蒲飛路 Pokfield Road",
     "name_tc": "蒲飛路",
     "name_en": "Pokfield Road"
   },
   "minibus:20000289": {
-    "name": "卑路乍街 Belcher's Street",
     "name_tc": "卑路乍街",
     "name_en": "Belcher's Street"
   },
   "minibus:20000716": {
-    "name": "洗衣街 Sai Yee Street",
     "name_tc": "洗衣街",
     "name_en": "Sai Yee Street"
   },
   "minibus:20001287": {
-    "name": "青山公路－元朗段 Castle Peak Road – Yuen Long",
     "name_tc": "青山公路－元朗段",
     "name_en": "Castle Peak Road – Yuen Long"
   },
   "minibus:20002115": {
-    "name": "海壩街 Chung On Street",
     "name_tc": "海壩街",
     "name_en": "Chung On Street"
   },
   "minibus:20002563": {
-    "name": "重華路 Chung Wa Road",
     "name_tc": "重華路",
     "name_en": "Chung Wa Road"
   },
   "minibus:20004529": {
-    "name": "聯發街 Luen Fat Street",
     "name_tc": "聯發街",
     "name_en": "Luen Fat Street"
   },
   "minibus:20007310": {
-    "name": "科進路 Fo Chun Road",
     "name_tc": "科進路",
     "name_en": "Fo Chun Road"
   },
   "minibus:20007692": {
-    "name": "洪水橋大街 Hung Shui Kiu Main Street",
     "name_tc": "洪水橋大街",
     "name_en": "Hung Shui Kiu Main Street"
   },
   "minibus:20011242": {
-    "name": "深水灣道 Deep Water Bay Road",
     "name_tc": "深水灣道",
     "name_en": "Deep Water Bay Road"
   },
   "minibus:20011261": {
-    "name": "深水灣道 Deep Water Bay Road",
     "name_tc": "深水灣道",
     "name_en": "Deep Water Bay Road"
   },
   "minibus:20012318": {
-    "name": "荔枝角道 Cheung Yee Street",
     "name_tc": "荔枝角道",
     "name_en": "Cheung Yee Street"
   },
   "minibus:20012814": {
-    "name": "至善街 Chi Shin Street",
     "name_tc": "至善街",
     "name_en": "Chi Shin Street"
   },
   "minibus:20012817": {
-    "name": "唐俊街 Tong Chun Street",
     "name_tc": "唐俊街",
     "name_en": "Tong Chun Street"
   },
   "minibus:20012838": {
-    "name": "唐賢街 Tong Yin Street",
     "name_tc": "唐賢街",
     "name_en": "Tong Yin Street"
   },
   "minibus:20012841": {
-    "name": "唐賢街 Tong Yin Street",
     "name_tc": "唐賢街",
     "name_en": "Tong Yin Street"
   },
   "minibus:20012964": {
-    "name": "干德道 Conduit Road",
     "name_tc": "干德道",
     "name_en": "Conduit Road"
   },
   "minibus:20013038": {
-    "name": "顯徑街 Hin Keng Street",
     "name_tc": "顯徑街",
     "name_en": "Hin Keng Street"
   },
   "minibus:20013703": {
-    "name": "基利路40號, 南豐新邨第5座 Greig Road 40, Nam Fung Sun Chuen Block 5",
     "name_tc": "基利路40號, 南豐新邨第5座",
     "name_en": "40 Greig Road, Nam Fung Sun Chuen Block 5"
   },
   "minibus:20017331": {
-    "name": "石門港鐵站 Shek Mun Station",
     "name_tc": "石門港鐵站",
     "name_en": "Shek Mun Station"
   },
   "minibus:20007465": {
-    "name": "港鐵石門站 Shek Mun Station",
     "name_tc": "港鐵石門站",
     "name_en": "Shek Mun Station"
   },
   "minibus:20013744": {
-    "name": "筲箕灣道23號, 7-11便利店 23 Shau Kei Wan Road, 7-Eleven",
     "name_tc": "筲箕灣道23號, 7-11便利店",
     "name_en": "23 Shau Kei Wan Road, 7-Eleven"
   },
   "minibus:20013745": {
-    "name": "海晏街 Hoi An Street",
     "name_tc": "海晏街",
     "name_en": "Hoi An Street"
   },
   "minibus:20013839": {
-    "name": "觀塘繞道 Kwun Tong Bypass",
     "name_tc": "觀塘繞道",
     "name_en": "Kwun Tong Bypass"
   },
   "minibus:20013842": {
-    "name": "海濱道 Hoi Bun Road",
     "name_tc": "海濱道",
     "name_en": "Hoi Bun Road"
   },
   "minibus:20013843": {
-    "name": "海濱道 Hoi Bun Road",
     "name_tc": "海濱道",
     "name_en": "Hoi Bun Road"
   },
   "minibus:20013967": {
-    "name": "歌和老街 Cornwall Street",
     "name_tc": "歌和老街",
     "name_en": "Cornwall Street"
   },
   "minibus:20014251": {
-    "name": "顯徑街 Hin Keng Street",
     "name_tc": "顯徑街",
     "name_en": "Hin Keng Street"
   },
   "minibus:20014518": {
-    "name": "梅道 May Road",
     "name_tc": "梅道",
     "name_en": "May Road"
   },
   "minibus:20014520": {
-    "name": "梅道 May Road",
     "name_tc": "梅道",
     "name_en": "May Road"
   },
   "minibus:20014543": {
-    "name": "干德道 Conduit Road",
     "name_tc": "干德道",
     "name_en": "Conduit Road"
   },
   "minibus:20014860": {
-    "name": "駱克道 Lockhart Road",
     "name_tc": "駱克道",
     "name_en": "Lockhart Road"
   },
   "minibus:20014866": {
-    "name": "軒尼詩道 Hennessy Road",
     "name_tc": "軒尼詩道",
     "name_en": "Hennessy Road"
   },
   "minibus:20014872": {
-    "name": "碧荔道 Bisney Road",
     "name_tc": "碧荔道",
     "name_en": "Bisney Road"
   },
   "minibus:20014882": {
-    "name": "軒尼詩道 Hennessy Road",
     "name_tc": "軒尼詩道",
     "name_en": "Hennessy Road"
   },
   "minibus:20014889": {
-    "name": "軍器廠街 Arsenal Street",
     "name_tc": "軍器廠街",
     "name_en": "Arsenal Street"
   },
   "minibus:20015622": {
-    "name": "唐明街 Tong Ming Street",
     "name_tc": "唐明街",
     "name_en": "Tong Ming Street"
   },
   "minibus:20015871": {
-    "name": "科進路 Fo Chun Road",
     "name_tc": "科進路",
     "name_en": "Fo Chun Road"
   },
   "minibus:20015872": {
-    "name": "科進路 Fo Chun Road",
     "name_tc": "科進路",
     "name_en": "Fo Chun Road"
   },
   "minibus:20015873": {
-    "name": "創新路 Chong San Road",
     "name_tc": "創新路",
     "name_en": "Chong San Road"
   },
   "minibus:20015874": {
-    "name": "創新路 Chong San Road",
     "name_tc": "創新路",
     "name_en": "Chong San Road"
   },
   "minibus:20015875": {
-    "name": "科研路 Fo Yin Road",
     "name_tc": "科研路",
     "name_en": "Fo Yin Road"
   },
   "minibus:20015876": {
-    "name": "科研路 Fo Yin Road",
     "name_tc": "科研路",
     "name_en": "Fo Yin Road"
   },
   "minibus:20015878": {
-    "name": "科學園路 Science Park Road",
     "name_tc": "科學園路",
     "name_en": "Science Park Road"
   },
   "minibus:20015881": {
-    "name": "創新路 Yau King Lane",
     "name_tc": "創新路",
     "name_en": "Yau King Lane"
   },
   "minibus:20015883": {
-    "name": "創新路 Chong San Road",
     "name_tc": "創新路",
     "name_en": "Chong San Road"
   },
   "minibus:20015885": {
-    "name": "科進路 Fo Chun Road",
     "name_tc": "科進路",
     "name_en": "Fo Chun Road"
   },
   "minibus:20015886": {
-    "name": "科進路 Fo Chun Road",
     "name_tc": "科進路",
     "name_en": "Fo Chun Road"
   },
   "minibus:20015887": {
-    "name": "創新路 Chong San Road",
     "name_tc": "創新路",
     "name_en": "Chong San Road"
   },
   "minibus:20015889": {
-    "name": "創新路 Chong San Road",
     "name_tc": "創新路",
     "name_en": "Chong San Road"
   },
   "minibus:20015890": {
-    "name": "創新路 Chong San Road",
     "name_tc": "創新路",
     "name_en": "Chong San Road"
   },
   "minibus:20015907": {
-    "name": "臨豐街 Lam Fung Street",
     "name_tc": "臨豐街",
     "name_en": "Lam Fung Street"
   },
   "minibus:20015938": {
-    "name": "楊屋道 Yeung Uk Road",
     "name_tc": "楊屋道",
     "name_en": "Yeung Uk Road"
   },
   "minibus:20016675": {
-    "name": "福順街 Fuk Shun Street",
     "name_tc": "福順街",
     "name_en": "Fuk Shun Street"
   },
   "minibus:20016756": {
-    "name": "鈞樂里 Kwan Lok Lane",
     "name_tc": "鈞樂里",
     "name_en": "Kwan Lok Lane"
   },
   "minibus:20016763": {
-    "name": "寶業街 Po Yip Street",
     "name_tc": "寶業街",
     "name_en": "Po Yip Street"
   },
   "minibus:20016820": {
-    "name": "青山公路－潭尾段 Castle Peak Road – Tam Mi",
     "name_tc": "青山公路－潭尾段",
     "name_en": "Castle Peak Road – Tam Mi"
   },
   "minibus:20016824": {
-    "name": "青山公路－潭尾段 Castle Peak Road – Tam Mi",
     "name_tc": "青山公路－潭尾段",
     "name_en": "Castle Peak Road – Tam Mi"
   },
   "minibus:20016829": {
-    "name": "青山公路－潭尾段 Castle Peak Road – Tam Mi",
     "name_tc": "青山公路－潭尾段",
     "name_en": "Castle Peak Road – Tam Mi"
   },
   "minibus:20016832": {
-    "name": "青山公路－潭尾段 Castle Peak Road – Tam Mi",
     "name_tc": "青山公路－潭尾段",
     "name_en": "Castle Peak Road – Tam Mi"
   },
   "minibus:20016848": {
-    "name": "新潭路 San Tam Road",
     "name_tc": "新潭路",
     "name_en": "San Tam Road"
   },
   "minibus:20016895": {
-    "name": "錦田繞道 Kam Tin Bypass",
     "name_tc": "錦田繞道",
     "name_en": "Kam Tin Bypass"
   },
   "minibus:20016897": {
-    "name": "錦田繞道 Kam Tin Bypass",
     "name_tc": "錦田繞道",
     "name_en": "Kam Tin Bypass"
   },
   "minibus:20017027": {
-    "name": "湖翠路 Wu Chui Road",
     "name_tc": "湖翠路",
     "name_en": "Wu Chui Road"
   },
   "minibus:20017230": {
-    "name": "康健路 Hong Kin Road",
     "name_tc": "康健路",
     "name_en": "Hong Kin Road"
   },
   "minibus:20017952": {
-    "name": "馬窩路 Ma Wo Road",
     "name_tc": "馬窩路",
     "name_en": "Ma Wo Road"
   },
   "minibus:20019766": {
-    "name": "清水灣道 Clear Water Bay Road",
     "name_tc": "清水灣道",
     "name_en": "Clear Water Bay Road"
   },
   "minibus:20020333": {
-    "name": "常怡道 Sheung Yee Road",
     "name_tc": "常怡道",
     "name_en": "Sheung Yee Road"
   },
   "minibus:20020527": {
-    "name": "東匯路 Tung Wui Road",
     "name_tc": "東匯路",
     "name_en": "Tung Wui Road"
   },
   "minibus:20021384": {
-    "name": "新蒲崗交匯處 San Po Kong Interchange",
     "name_tc": "新蒲崗交匯處",
     "name_en": "San Po Kong Interchange"
   },
   "minibus:20021713": {
-    "name": "承豐道 Shing Fung Road",
     "name_tc": "承豐道",
     "name_en": "Shing Fung Road"
   },
   "minibus:20022108": {
-    "name": "沙頭角公路－龍躍頭段 Sha Tau Kok Road – Lung Yeuk Tau",
     "name_tc": "沙頭角公路－龍躍頭段",
     "name_en": "Sha Tau Kok Road – Lung Yeuk Tau"
   },
   "minibus:20022741": {
-    "name": "沐和街 Muk Wo Street",
     "name_tc": "沐和街",
     "name_en": "Muk Wo Street"
   },
   "minibus:20022900": {
-    "name": "興貴街 Hing Kwai Street",
     "name_tc": "興貴街",
     "name_en": "Hing Kwai Street"
   },
   "minibus:20023131": {
-    "name": "東源街 Tung Yuen Street",
     "name_tc": "東源街",
     "name_en": "Tung Yuen Street"
   },
   "minibus:20023135": {
-    "name": "東源街 Tung Yuen Street",
     "name_tc": "東源街",
     "name_en": "Tung Yuen Street"
   },
   "minibus:20023136": {
-    "name": "東源街 Tung Yuen Street",
     "name_tc": "東源街",
     "name_en": "Tung Yuen Street"
   },
   "minibus:20023430": {
-    "name": "欣寶路 Yan Po Road",
     "name_tc": "欣寶路",
     "name_en": "Yan Po Road"
   },
   "minibus:20023431": {
-    "name": "欣寶路 Yan Po Road",
     "name_tc": "欣寶路",
     "name_en": "Yan Po Road"
   },
   "minibus:20018742": {
-    "name": "基利路36號, 南豐新邨第3座 Greig Road 36, Nam Fung Sun Chuen Block 3",
     "name_tc": "基利路36號, 南豐新邨第3座",
     "name_en": "36 Greig Road, Nam Fung Sun Chuen Block 3"
   },
   "minibus:20018743": {
-    "name": "英皇道, 康山 King's Road, Kornhill",
     "name_tc": "英皇道, 康山",
     "name_en": "King's Road, Kornhill"
+  },
+  "minibus:20001572": {
+    "name_tc": "新翠邨",
+    "name_en": "Sun Chui Estate"
   }
 }

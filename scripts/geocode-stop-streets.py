@@ -124,7 +124,7 @@ def main():
             en = street.get("en") or ""
             if not tc or not en:
                 continue
-            out[stop["id"]] = {"name": f"{tc} {en}", "name_tc": tc, "name_en": en}
+            out[stop["id"]] = {"name_tc": tc, "name_en": en}
         path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
         print(f"{path.name}: {len(out) - 1} patches")
 

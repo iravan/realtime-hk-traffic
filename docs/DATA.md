@@ -835,14 +835,12 @@ looks up the street at each stop's coordinates and writes those two files.
 applies them over the catalogue, the stop sheet, and a route-details list, so a
 patch does not wait for the route-stop request. Changing a name requires a
 rebuild. Keys are `{mode}:{stop_id}`. Keys starting with `_` are comments.
-Set `name` (the bilingual `Chinese English` string the map stores), `name_tc`,
-`name_en`, or any combination. A supplied field replaces the feed; an omitted
-field keeps the feed value.
+Set `name_tc`, `name_en`, or both. A supplied field replaces the feed; an
+omitted field keeps the feed value.
 
 ```json
 {
   "minibus:20013745": {
-    "name": "筲箕灣道 Shau Kei Wan Road",
     "name_tc": "筲箕灣道",
     "name_en": "Shau Kei Wan Road"
   }
