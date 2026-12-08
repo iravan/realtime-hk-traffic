@@ -1069,7 +1069,7 @@ The stop filter matches on different fields for each mode:
 | Mode | Field searched | Source |
 | --- | --- | --- |
 | Bus | `routes` on each stop | KMB/LWB route-stop list and Citybus route-stop per route and direction, written by `scripts/fetch-bus-stop-routes.py` |
-| Minibus | `routes` on each stop | Green-minibus route data, from `scripts/fetch-minibus-routes.py` |
+| Minibus | `routes` (plus `regions` / `route_regions`) on each stop | Green-minibus route data (`HKI`, `KLN`, `NT`), from `scripts/fetch-minibus-routes.py` |
 | Ferry | `destinations` on each pier | Pier destination list, from `scripts/fetch-ferry-stops.py` |
 | MTR, taxi | `name`, `name_tc`, `name_en` | Stop catalogue |
 

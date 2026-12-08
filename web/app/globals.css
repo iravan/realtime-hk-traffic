@@ -719,6 +719,25 @@ button { cursor: pointer; }
   align-items: center;
   gap: 0.35rem;
 }
+.route-dir-region {
+  flex: none;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.1;
+  padding: 0.1rem 0.32rem;
+  border-radius: 0.25rem;
+  background: rgba(28, 25, 21, 0.1);
+  color: inherit;
+}
+.route-dir-tab[aria-pressed="true"] .route-dir-region {
+  background: rgba(255, 255, 255, 0.22);
+}
+.route-dir-tab.is-other-region {
+  opacity: 0.55;
+}
+.route-dir-tab.is-other-region[aria-pressed="true"] {
+  opacity: 0.9;
+}
 /* Paper chip keeps the red KMB bus and yellow Citybus readable on the
    selected tab, which is itself KMB red. */
 .route-dir-bus {

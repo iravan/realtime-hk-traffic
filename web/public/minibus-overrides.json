@@ -615,5 +615,17 @@
   "minibus:20014819": {
     "name_tc": "四號貨櫃碼頭",
     "name_en": "Container Terminal 4"
+  },
+  "minibus:20015842": {
+    "name_tc": "科研路, 朗濤",
+    "name_en": "Fo Yin Road, Ontolo"
+  },
+  "minibus:20007049": {
+    "name_tc": "創新路, 科學園第三期",
+    "name_en": "Chong San Road, Science Park Phase 3"
+  },
+  "minibus:20002415": {
+    "name_tc": "科學園路, 水上活動中心",
+    "name_en": "Science Park Road, Water Sports Centre"
   }
 }

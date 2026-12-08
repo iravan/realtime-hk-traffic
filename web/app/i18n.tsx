@@ -70,6 +70,7 @@ export type Messages = {
     loading: string;
     noStops: string;
     operators: { ctb: string; kmb: string; nlb: string };
+    regions: { HKI: string; KLN: string; NT: string };
   };
   bookmarks: {
     only: string;
@@ -280,6 +281,7 @@ const en: Messages = {
     loading: "Loading…",
     noStops: "No stop sequence available.",
     operators: { ctb: "Citybus", kmb: "KMB", nlb: "NLB" },
+    regions: { HKI: "HKI", KLN: "KLN", NT: "NT" },
   },
   bookmarks: {
     only: "Show bookmarked stops only",
@@ -459,6 +461,7 @@ const zhHant: Messages = {
     loading: "載入中…",
     noStops: "未有站序資料。",
     operators: { ctb: "城巴", kmb: "九巴", nlb: "嶼巴" },
+    regions: { HKI: "港島", KLN: "九龍", NT: "新界" },
   },
   bookmarks: {
     only: "只顯示收藏站點",

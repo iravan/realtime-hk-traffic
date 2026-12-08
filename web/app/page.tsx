@@ -237,6 +237,7 @@ const selectedDotSize: ExpressionSpecification = [
 ];
 
 type BusOperator = "kmb" | "ctb";
+type MinibusRegion = "HKI" | "KLN" | "NT";
 
 type RouteDirection = {
   label: string;
@@ -244,6 +245,8 @@ type RouteDirection = {
   serviceHours?: string | null;
   // Bus directions only. A route number can exist on both KMB and Citybus.
   operator?: BusOperator;
+  // Minibus directions only. A route number can exist in HKI, KLN, and/or NT.
+  region?: MinibusRegion;
 };
 
 type Stop = {
@@ -255,6 +258,8 @@ type Stop = {
   latitude: number;
   longitude: number;
   routes?: string[];
+  regions?: MinibusRegion[];
+  route_regions?: Record<string, MinibusRegion>;
   destinations?: string[];
   timetable?: TimetableDestination[];
   night?: boolean;
@@ -262,6 +267,60 @@ type Stop = {
   taxiType?: TaxiLabel;
   taxiHours?: TaxiLabel | null;
 };
+
+function viewingMinibusRegions(
+  map: MlMap | null,
+  stops: Stop[],
+  selectedStop: Stop | null,
+  routeCode: string,
+): Set<MinibusRegion> {
+  if (
+    selectedStop &&
+    selectedStop.mode === "minibus" &&
+    (selectedStop.routes ?? []).some((route) => route.trim().toUpperCase() === routeCode)
+  ) {
+    const exact = selectedStop.route_regions?.[routeCode];
+    if (exact) return new Set([exact]);
+    if (selectedStop.regions?.length === 1) return new Set(selectedStop.regions);
+  }
+  if (!map || !stops.length) return new Set();
+  const bounds = map.getBounds();
+  const inBounds = stops.filter(
+    (stop) => stop.mode === "minibus" && bounds.contains([stop.longitude, stop.latitude]),
+  );
+  const routeRegions = new Set<MinibusRegion>();
+  for (const stop of inBounds) {
+    if (!(stop.routes ?? []).some((route) => route.trim().toUpperCase() === routeCode)) continue;
+    const exact = stop.route_regions?.[routeCode];
+    if (exact) {
+      routeRegions.add(exact);
+    } else {
+      for (const region of stop.regions ?? []) routeRegions.add(region);
+    }
+  }
+  if (routeRegions.size) return routeRegions;
+  const singleRegionInBounds = new Set<MinibusRegion>();
+  const anyRegionInBounds = new Set<MinibusRegion>();
+  for (const stop of inBounds) {
+    if (stop.regions?.length === 1) singleRegionInBounds.add(stop.regions[0]);
+    for (const region of stop.regions ?? []) anyRegionInBounds.add(region);
+  }
+  if (singleRegionInBounds.size) return singleRegionInBounds;
+  if (anyRegionInBounds.size) return anyRegionInBounds;
+  const center = map.getCenter();
+  const scale = Math.cos((center.lat * Math.PI) / 180);
+  let nearest: Stop | null = null;
+  let best = Number.POSITIVE_INFINITY;
+  for (const stop of stops) {
+    if (stop.mode !== "minibus" || !stop.regions?.length) continue;
+    const d = Math.hypot((stop.longitude - center.lng) * scale, stop.latitude - center.lat);
+    if (d < best) {
+      best = d;
+      nearest = stop;
+    }
+  }
+  return new Set(nearest?.regions ?? []);
+}
 
 type Fix = { latitude: number; longitude: number };
 
@@ -321,6 +380,7 @@ export default function Page() {
   const [stopNameOverrides] = useState(nameOverrides);
   const [routeInfoRoute, setRouteInfoRoute] = useState("");
   const [routeInfoDirections, setRouteInfoDirections] = useState<RouteDirection[] | null>(null);
+  const [routeInfoViewingRegions, setRouteInfoViewingRegions] = useState<Set<MinibusRegion>>(() => new Set());
   const [routeInfoTab, setRouteInfoTab] = useState(0);
   const [routeInfoLoading, setRouteInfoLoading] = useState(false);
   const kmbRouteStopCacheRef = useRef<any>(null);
@@ -344,7 +404,35 @@ export default function Page() {
       setRouteInfoLoading(true);
       return;
     }
-    const cacheKey = `route-details:v16:${active}:${locale}:${route}`;
+    const cacheKey = `route-details:v18:${active}:${locale}:${route}`;
+    const viewingRegions =
+      active === "minibus"
+        ? viewingMinibusRegions(
+            mapRef.current,
+            cataloguesRef.current.minibus ?? [],
+            selectedRef.current,
+            routeCode,
+          )
+        : new Set<MinibusRegion>();
+    setRouteInfoViewingRegions(viewingRegions);
+    const orderDirections = (directions: RouteDirection[]) => {
+      if (active !== "minibus" || !viewingRegions.size) return directions;
+      const inView = directions.filter((dir) => !dir.region || viewingRegions.has(dir.region));
+      const outOfView = directions.filter((dir) => dir.region && !viewingRegions.has(dir.region));
+      return [...inView, ...outOfView];
+    };
+    const pickRouteTab = (directions: RouteDirection[]) => {
+      const selectedId = selectedRef.current?.id;
+      if (selectedId) {
+        const hit = directions.findIndex((dir) => dir.stops.some((stop) => stop.id === selectedId));
+        if (hit !== -1) return hit;
+      }
+      if (active === "minibus" && viewingRegions.size) {
+        const hit = directions.findIndex((dir) => dir.region && viewingRegions.has(dir.region));
+        if (hit !== -1) return hit;
+      }
+      return 0;
+    };
     const busHours = (operators: readonly string[]) => {
       const schedule = busRouteSchedule(hours, routeCode, operators);
       return schedule ? serviceSpanLabel(schedule, t.clock, t.nextDayHours) : null;
@@ -354,8 +442,9 @@ export default function Page() {
       if (cachedRaw) {
         const cached = JSON.parse(cachedRaw);
         if (cached.directions && cached.directions.length && Date.now() - cached.savedAt < 24 * 60 * 60 * 1000) {
-          setRouteInfoDirections(cached.directions);
-          setRouteInfoTab((prev) => Math.min(prev, Math.max(0, cached.directions.length - 1)));
+          const ordered = orderDirections(cached.directions);
+          setRouteInfoDirections(ordered);
+          setRouteInfoTab(pickRouteTab(ordered));
           setRouteInfoLoading(false);
           return;
         }
@@ -367,22 +456,45 @@ export default function Page() {
       const byId = new Map(catalogue.map((stop) => [stop.id, stop]));
       const dirs: RouteDirection[] = [];
       if (active === "minibus") {
-        const regions = ["HKI", "KLN", "NT"];
-        for (const region of regions) {
-          let routeBody: any = null;
-          try {
-            routeBody = await fetch(`https://data.etagmb.gov.hk/route/${region}/${encodeURIComponent(routeCode)}`).then((r) => r.json());
-          } catch {}
-          const routeRow = (routeBody?.data ?? [])[0];
-          if (!routeRow) continue;
-          for (const dir of routeRow.directions ?? []) {
+        // Fetch all regions and route variants — the same route code (e.g. 27A)
+        // can exist in multiple regions (HKI and NT) and have special departures.
+        const regions: readonly MinibusRegion[] = ["HKI", "KLN", "NT"];
+        const regionBodies = await Promise.all(
+          regions.map(async (region) => {
+            try {
+              const body = await fetch(`https://data.etagmb.gov.hk/route/${region}/${encodeURIComponent(routeCode)}`).then((r) => r.json());
+              return { region, rows: Array.isArray(body?.data) ? body.data : [] };
+            } catch {
+              return { region, rows: [] as any[] };
+            }
+          }),
+        );
+        const routeEntries = regionBodies.flatMap(({ region, rows }) =>
+          rows.flatMap((routeRow: any) =>
+            (routeRow.directions ?? []).map((dir: any) => ({ region, routeRow, dir })),
+          ),
+        );
+        const baseLabels = routeEntries.map(({ dir }) =>
+          localizedText(
+            locale,
+            dir.orig_tc && dir.dest_tc ? `${dir.orig_tc} → ${dir.dest_tc}` : null,
+            dir.orig_en && dir.dest_en ? `${dir.orig_en} → ${dir.dest_en}` : null,
+          ) || routeCode,
+        );
+        const labelCounts = new Map<string, number>();
+        for (const base of baseLabels) {
+          labelCounts.set(base, (labelCounts.get(base) ?? 0) + 1);
+        }
+        const resolved = await Promise.all(
+          routeEntries.map(async ({ region, routeRow, dir }, entryIndex) => {
             const routeId = routeRow.route_id;
             const routeSeq = dir.route_seq;
-            const label = localizedText(
-              locale,
-              dir.orig_tc && dir.dest_tc ? `${dir.orig_tc} → ${dir.dest_tc}` : null,
-              dir.orig_en && dir.dest_en ? `${dir.orig_en} → ${dir.dest_en}` : null,
-            ) || routeCode;
+            const baseLabel = baseLabels[entryIndex];
+            const desc = localizedText(locale, routeRow.description_tc, routeRow.description_en).trim();
+            const label =
+              (labelCounts.get(baseLabel) ?? 0) > 1 && desc
+                ? `${baseLabel} · ${desc}`
+                : baseLabel;
             let stops: Stop[] = [];
             try {
               const body = await fetch(`https://data.etagmb.gov.hk/route-stop/${routeId}/${routeSeq}`).then((r) => r.json());
@@ -449,9 +561,11 @@ export default function Page() {
                 serviceHours = adjustedEnd >= 1440 ? t.nextDayHours(from, to) : `${from}–${to}`;
               }
             }
-            if (stops.length) dirs.push({ label, stops, serviceHours });
-          }
-          if (dirs.length) break;
+            return stops.length ? { label, stops, serviceHours, region } : null;
+          }),
+        );
+        for (const item of resolved) {
+          if (item) dirs.push(item);
         }
       } else if (active === "bus") {
         try {
@@ -549,15 +663,16 @@ export default function Page() {
       const uniqueDirs: typeof dirs = [];
       const seen = new Set<string>();
       for (const dir of dirs) {
-        const key = `${dir.operator ?? ""}\0${dir.label}`;
+        const key = `${dir.operator ?? ""}\0${dir.region ?? ""}\0${dir.label}`;
         if (seen.has(key)) continue;
         seen.add(key);
         uniqueDirs.push(dir);
       }
       if (cancelled) return;
       const next = uniqueDirs.length ? uniqueDirs : null;
-      setRouteInfoDirections(next);
-      setRouteInfoTab((prev) => Math.min(prev, Math.max(0, (next?.length ?? 1) - 1)));
+      const ordered = next ? orderDirections(next) : null;
+      setRouteInfoDirections(ordered);
+      setRouteInfoTab(ordered ? pickRouteTab(ordered) : 0);
       setRouteInfoLoading(false);
       if (next && next.length) {
         try {
@@ -568,7 +683,7 @@ export default function Page() {
       }
     })();
     return () => { cancelled = true; };
-  }, [routeInfoOpen, appliedQuery, active, locale, hours, t]);
+  }, [routeInfoOpen, routeInfoRoute, appliedQuery, active, locale, hours, t]);
 
   useEffect(() => {
     setBookmarks(readBookmarks());
@@ -1601,7 +1716,7 @@ export default function Page() {
     // instead of the older one saved for 24 hours.
     const catalogueKey =
       mode === "minibus"
-        ? "stops-minibus-streets"
+        ? "stops-minibus-regions"
         : mode === "bus"
           ? "stops-bus-streets"
           : mode === "ferry"
@@ -2364,37 +2479,68 @@ export default function Page() {
           ) : routeInfoDirections && routeInfoDirections.length ? (
             <div style={{ display: "grid", gap: "0.75rem" }}>
               <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
-                {routeInfoDirections.map((dir, index) => {
-                  const operator = dir.operator ?? (active === "bus" ? busOperatorOf(dir.stops) : undefined);
-                  return (
-                    <button
-                      key={`${operator ?? ""}-${dir.label}-${index}`}
-                      type="button"
-                      className="route-dir-tab"
-                      onClick={() => setRouteInfoTab(index)}
-                      aria-pressed={routeInfoTab === index}
-                      style={{
-                        border: "1px solid rgba(28, 25, 21, 0.2)",
-                        borderRadius: "0.45rem",
-                        padding: "0.35rem 0.6rem",
-                        cursor: "pointer",
-                        background: routeInfoTab === index ? (active === "bus" ? "var(--bus)" : "var(--minibus)") : "transparent",
-                        color: routeInfoTab === index ? "var(--paper)" : "inherit",
-                        font: "inherit",
-                        textAlign: "left",
-                      }}
-                    >
-                      {operator ? (
-                        <img
-                          className="route-dir-bus"
-                          src={busOperatorIcon(operator)}
-                          alt={busOperatorLabel(operator, t)}
-                        />
-                      ) : null}
-                      {dir.label}
-                    </button>
-                  );
-                })}
+                {(() => {
+                  const hasMultipleRegions =
+                    active === "minibus" &&
+                    new Set(routeInfoDirections.map((dir) => dir.region).filter(Boolean)).size > 1;
+                  return routeInfoDirections.map((dir, index) => {
+                    const operator = dir.operator ?? (active === "bus" ? busOperatorOf(dir.stops) : undefined);
+                    const isSelected = routeInfoTab === index;
+                    const isOtherRegion =
+                      active === "minibus" &&
+                      Boolean(dir.region) &&
+                      routeInfoViewingRegions.size > 0 &&
+                      !routeInfoViewingRegions.has(dir.region!);
+                    const background = isSelected
+                      ? isOtherRegion
+                        ? "#767168"
+                        : active === "bus"
+                          ? "var(--bus)"
+                          : "var(--minibus)"
+                      : isOtherRegion
+                        ? "rgba(28, 25, 21, 0.06)"
+                        : "transparent";
+                    const color = isSelected
+                      ? "var(--paper)"
+                      : isOtherRegion
+                        ? "rgba(28, 25, 21, 0.55)"
+                        : "inherit";
+                    const border = isOtherRegion
+                      ? "1px solid rgba(28, 25, 21, 0.14)"
+                      : "1px solid rgba(28, 25, 21, 0.2)";
+                    return (
+                      <button
+                        key={`${operator ?? ""}-${dir.region ?? ""}-${dir.label}-${index}`}
+                        type="button"
+                        className={`route-dir-tab${isOtherRegion ? " is-other-region" : ""}`}
+                        onClick={() => setRouteInfoTab(index)}
+                        aria-pressed={isSelected}
+                        style={{
+                          border,
+                          borderRadius: "0.45rem",
+                          padding: "0.35rem 0.6rem",
+                          cursor: "pointer",
+                          background,
+                          color,
+                          font: "inherit",
+                          textAlign: "left",
+                        }}
+                      >
+                        {operator ? (
+                          <img
+                            className="route-dir-bus"
+                            src={busOperatorIcon(operator)}
+                            alt={busOperatorLabel(operator, t)}
+                          />
+                        ) : null}
+                        {hasMultipleRegions && dir.region ? (
+                          <span className="route-dir-region">{t.routeInfo.regions[dir.region]}</span>
+                        ) : null}
+                        {dir.label}
+                      </button>
+                    );
+                  });
+                })()}
               </div>
               {routeInfoDirections[routeInfoTab]?.serviceHours ? (
                 <p style={{ margin: 0, color: "var(--ink-soft, inherit)", fontSize: "0.9rem" }}>

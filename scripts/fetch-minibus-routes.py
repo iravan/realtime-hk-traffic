@@ -11,8 +11,9 @@ Usage:
 --budget caps the number of network requests this run makes, so a large refresh
 can be spread over several runs; cached responses are reused. Only a run that
 has every route sequence cached rewrites the stop list, so the data is never
-half-filled. The canonical stop list in server/data/stops.json gains a `routes`
-array; the web copy is generated from it during the web build.
+half-filled. The canonical stop list in server/data/stops.json gains `routes`,
+`regions` (`HKI`, `KLN`, `NT`), and `route_regions` (on stops served by more
+than one region); the web copy is generated from it during the web build.
 
 --routes-only stops after rewriting server/data/gmb-routes.json, the route-id
 to route-number map the server uses to label minibus arrivals. The map is built
@@ -117,7 +118,7 @@ def pairs_from_routes() -> tuple[list[list], int, int]:
                     for direction in variant.get("directions") or []:
                         seq = direction.get("route_seq")
                         if route_id is not None and seq is not None:
-                            pairs.append([route_id, seq, code])
+                            pairs.append([route_id, seq, code, region])
     return pairs, resolved, total
 
 
@@ -180,14 +181,16 @@ def main() -> None:
 
     pairs, resolved, total = pairs_from_routes()
     if resolved == total:
-        api_routes = {int(route_id): code for route_id, _seq, code in pairs}
+        api_routes = {int(route_id): code for route_id, _seq, code, _region in pairs}
         write_route_map({**kml_routes, **api_routes})
     else:
         print(f"route map kept from KML; {resolved}/{total} API route details cached")
     by_stop: dict[str, set[str]] = {}
+    regions_by_stop: dict[str, set[str]] = {}
+    route_regions_by_stop: dict[str, dict[str, str]] = {}
     done = 0
     exhausted = False
-    for route_id, seq, code in pairs:
+    for route_id, seq, code, region in pairs:
         body = fetch(f"stop-{route_id}-{seq}.json", f"{BASE}/route-stop/{route_id}/{seq}", args.budget)
         if body is None:
             exhausted = exhausted or (
@@ -198,7 +201,10 @@ def main() -> None:
         for stop in body.get("data", {}).get("route_stops") or []:
             stop_id = stop.get("stop_id")
             if stop_id is not None:
-                by_stop.setdefault(str(stop_id), set()).add(code)
+                key = str(stop_id)
+                by_stop.setdefault(key, set()).add(code)
+                regions_by_stop.setdefault(key, set()).add(region)
+                route_regions_by_stop.setdefault(key, {})[code] = region
     print(f"route sequences cached: {done}/{len(pairs)} | requests this run: {state['requests']}")
 
     if exhausted and done < len(pairs):
@@ -208,6 +214,7 @@ def main() -> None:
     path = ROOT / "server" / "data" / "stops.json"
     data = json.loads(path.read_text())
     hits = 0
+    region_hits = 0
     for stop in data["stops"]:
         if stop["mode"] != "minibus":
             continue
@@ -216,8 +223,16 @@ def main() -> None:
         if codes:
             stop["routes"] = codes
             hits += 1
+        regions = sorted(regions_by_stop.get(stop_id, []))
+        if regions:
+            stop["regions"] = regions
+            region_hits += 1
+            if len(regions) > 1:
+                stop["route_regions"] = dict(sorted(route_regions_by_stop[stop_id].items()))
+            else:
+                stop.pop("route_regions", None)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
-    print(f"{path.name}: {hits} minibus stops carry route numbers")
+    print(f"{path.name}: {hits} minibus stops carry route numbers, {region_hits} carry regions")
 
 
 if __name__ == "__main__":
