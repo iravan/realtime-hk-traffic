@@ -3,9 +3,12 @@ node_modules
 out
 public/maplibre-gl-worker.mjs
 
-# Generated from server/data/stops.json by scripts/split-stops.mjs.
+# Generated from server/data/stops-*.json by scripts/split-stops.mjs.
 public/stops.json
 public/stops-*.json
+
+# Generated from web/data/*-overrides.yaml by scripts/build-overrides.mjs.
+app/generated/
 next-env.d.ts
 tsconfig.tsbuildinfo
 .env*

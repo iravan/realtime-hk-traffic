@@ -85,7 +85,7 @@ are script-generated, web-only, or documented for future work.
 | `service-hours.json` | No | No | Yes | Web-only stop styling |
 | `mtr-lines.geojson` | No | Generated | Yes | Web-only MTR line layer |
 
-The checked-in stop catalogue is canonical in `server/data/stops.json`; the page
+The checked-in stop catalogue is canonical across `server/data/stops-{mtr,bus,minibus,ferry,taxi,tram}.json`; the page
 reads generated per-mode files under `web/public`, written from it by
 `web/scripts/split-stops.mjs` before `dev` and `build` and ignored by Git. The
 server loads the bundled stops first and only refreshes the live catalogues when
@@ -96,7 +96,7 @@ server loads the bundled stops first and only refreshes the live catalogues when
 The route details modal uses live route-stop endpoints to build ordered stop
 lists: KMB/KMB route-stop, Citybus route-stop, and GMB route/route-stop.
 Results are cached in the browser for 24 hours per mode and route.
-Stop display names come from the bundled `server/data/stops.json` catalogue; live
+Stop display names come from the bundled `server/data/stops-*.json` catalogues; live
 route-stop IDs are matched against those catalogue IDs.
 
 ## Static and dynamic data
@@ -112,7 +112,7 @@ map stop is opened, not on a timer.
 | --- | --- | --- |
 | MTR lines and stations CSV | Publisher reference | The rail network changes |
 | `server/data/mtr.json` | Checked in | Station names, coordinates or lines change |
-| `server/data/stops.json` | Checked in, canonical | The stop catalogue is regenerated |
+| `server/data/stops-*.json` | Checked in, canonical | The per-mode stop catalogue is regenerated |
 | `server/data/gmb-routes.json` | Checked in | GMB route ids or numbers change |
 | `server/data/ferry-departures.json` | Checked in | An HKKF or Sun Ferry route changes pier |
 | `web/public/service-hours.json` | Checked in | Service schedules change |
@@ -228,7 +228,7 @@ does not list, and adds the latitude, longitude and line membership needed to
 draw station pins and query the next-train feed. `catalog::mtr_stops()` reads it
 to build `mtr:` stops, and `catalog::mtr_label()` uses the names to label train
 destinations. `scripts/build-mtr-catalogue.py` syncs the `mtr:` rows in
-`stops.json` and writes `web/app/mtr-line-terminals.json` from this file and the
+`stops-mtr.json` and writes `web/app/mtr-line-terminals.json` from this file and the
 CSV. Station coordinates are maintained in this file; refresh them from
 OpenStreetMap with `scripts/fetch-mtr-geolocation.py`, which runs:
 
@@ -602,7 +602,7 @@ destination. When it is `未開出`, the row is marked `not_departed` and the sh
 shows 始站 beside that remark.
 
 The catalogue crawl is expensive and is throttled by the publisher. The
-bundled stop list in `server/data/stops.json` is the baseline; the live crawl
+bundled stop list in `server/data/stops-minibus.json` is the baseline; the live crawl
 can refresh the stop catalogue and extend the route-number map at runtime.
 
 Route numbers are not the internal `route_id`. The complete static reference is
@@ -687,7 +687,7 @@ Hong Kong time), so two sailings on one route can be told apart on the sheet.
 
 ## Ferry timetables
 
-Every ferry pier row in `server/data/stops.json` (and so in
+Every ferry pier row in `server/data/stops-ferry.json` (and so in
 `web/public/stops-ferry.json`) carries its whole timetable. The page reads it
 from the stop catalogue; no server endpoint serves timetables and nothing
 fetches the operators at run time. `scripts/fetch-ferry-stops.py`
@@ -778,7 +778,7 @@ Pier and day rules:
 
 ## Manual overrides
 
-`server/data/ferry-overrides.json` is optional; the repository does not ship one
+`server/data/ferry-overrides.yaml` is optional; the repository does not ship one
 because the generated data needs no patches today. When the file exists,
 `fetch-ferry-stops.py` reads it after the generated data on every run, so manual
 entries survive a refresh. Create it when a pier the feeds cannot supply, or a
@@ -786,8 +786,8 @@ value a feed gets wrong, needs a hand correction. A run fails if the file names
 a pier that is not in `RSTOP_FERRY.xml` or if any value is malformed, so a typo
 cannot slip into the catalogue.
 
-Keys are `ferry:{STOP_ID}`. Keys starting with `_` are comments. Each pier
-entry may set:
+Keys are `ferry:{STOP_ID}` (use YAML `#` comments for notes; `_`-prefixed keys
+are also ignored). Each pier entry may set:
 
 | Field | Effect |
 | --- | --- |
@@ -798,54 +798,57 @@ entry may set:
 
 A `timetable` is a list of `{destination, days}`, with `days` as
 `{day, sessions, bands}`. `day` must be one of the five group labels in the
-table above. A session is `{time, remark, operator}` and `time` must be `HH:MM`
-with two digits, such as `06:30`. A band is `{from, to, frequency, operator}`.
+table above. A session is `{time, remark, operator}` and `time` must be a quoted
+`HH:MM` string with two digits, such as `"06:30"`. A band is `{from, to, frequency, operator}`.
 `remark` and `operator` are optional; `operator` defaults to `manual`, which
 the sheet shows as the raw name. If a pier sets `timetable` but not
 `destinations`, its board is the timetable's destinations.
 
-```json
-{
-  "ferry:101127": {
-    "destinations": ["Central", "Peng Chau"],
-    "timetable": [
-      {
-        "destination": "Central",
-        "days": [
-          {
-            "day": "Mondays to Fridays except public holidays",
-            "sessions": [{ "time": "07:00" }, { "time": "07:30" }],
-            "bands": []
-          }
-        ]
-      }
-    ]
-  }
-}
+```yaml
+ferry:101127:
+  destinations:
+    - Central
+    - Peng Chau
+  timetable:
+    - destination: Central
+      days:
+        - day: Mondays to Fridays except public holidays
+          sessions:
+            - time: "07:00"
+            - time: "07:30"
+          bands: []
 ```
 
 Run `python3 scripts/fetch-ferry-stops.py` after editing, then
 `python3 -m unittest discover scripts` to check the parser and the
 override rules.
 
-`web/public/minibus-overrides.json` and `web/public/bus-overrides.json` patch
+`web/data/minibus-overrides.yaml` and `web/data/bus-overrides.yaml` patch
 stop names the feeds split or translate badly. `scripts/geocode-stop-streets.py`
 looks up the street at each stop's coordinates and writes those two files.
-`minibus:20013745` is kept as a hand correction. The page bundles the files and
-applies them over the catalogue, the stop sheet, and a route-details list, so a
-patch does not wait for the route-stop request. Changing a name requires a
-rebuild. Keys are `{mode}:{stop_id}`. Keys starting with `_` are comments.
-Set `name_tc`, `name_en`, or both. A supplied field replaces the feed; an
-omitted field keeps the feed value.
+`minibus:20013745` is kept as a hand correction. `web/scripts/build-overrides.mjs`
+compiles them into gitignored `web/app/generated/{minibus,bus}-overrides.json`
+before `dev` and `build`, and the page bundles them over the catalogue, the stop
+sheet, and a route-details list, so a patch does not wait for the route-stop
+request. Changing a name requires a rebuild. Keys are `{mode}:{stop_id}` (use
+YAML `#` comments for notes). Set `name_tc`, `name_en`, or both. A supplied field
+replaces the feed; an omitted field keeps the feed value.
 
-```json
-{
-  "minibus:20013745": {
-    "name_tc": "筲箕灣道",
-    "name_en": "Shau Kei Wan Road"
-  }
-}
+```yaml
+minibus:20013745:
+  name_tc: 筲箕灣道
+  name_en: Shau Kei Wan Road
 ```
+
+When writing manual stop-name overrides, follow this naming priority:
+
+1. **Near an MTR station:** Use the MTR station name as the stop name. In
+   Chinese, format it as `港鐵{station name}站` (for example, `港鐵石門站` /
+   `Shek Mun Station`).
+2. **Street name (with nearby iconic building/landmark):** Otherwise use the
+   street name. When an iconic building, estate, or landmark sits close to that
+   street, include it alongside the street name (for example, `太祥街, 翠湖台` /
+   `Tai Cheung Street, Tsui Woo Terrace`).
 
 Note that many malls, estates, and buildings in Hong Kong have no official
 Chinese name at all (for example, `D2 Place`, `Imperial Kennedy`, `MegaBox`,
@@ -987,7 +990,7 @@ holds `route_list` rows with `route_no`, `dest_en`, `dest_ch`, `time_en`,
 Hong Kong Tramways (ding ding) runs on Hong Kong Island. It appears on the
 Tram tab as 107 stops. Coordinates and names come from `KML_TRAM.zip`
 (`static.data.gov.hk/td/routes-fares-kml/`), which has one placemark per stop
-per route direction. The stops are written into `server/data/stops.json` as
+per route direction. The stops are written into `server/data/stops-tram.json` as
 `tram:{stop code}` (for example `tram:01E`) by running
 `python3 scripts/fetch-tram-stops.py`; the web copies are regenerated from that
 file by `web/scripts/split-stops.mjs`.
@@ -1084,8 +1087,7 @@ Citybus feed is 818 requests, one per route and direction.
 | File | Contents |
 | --- | --- |
 | `server/data/mtr.json` | MTR station codes, names, coordinates, line membership |
-| `server/data/stops.json` | Canonical bundled stop catalogue used by the Rust service |
-| `web/public/stops.json` | Generated from the canonical catalogue before dev/build; ignored by Git |
+| `server/data/stops-*.json` | Canonical per-mode bundled stop catalogues used by the Rust service |
 | `web/public/stops-*.json` | Generated from the canonical catalogue, one file per mode; ignored by Git |
 | `server/data/gmb-routes.json` | Green-minibus route id to route number map |
 | `server/data/ferry-departures.json` | Pier id to HKKF and Sun Ferry departures |

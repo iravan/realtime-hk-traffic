@@ -8,11 +8,12 @@
   },
   "packageManager": "bun@1.4.4",
   "scripts": {
-    "predev": "node scripts/copy-maplibre-worker.mjs && node scripts/split-stops.mjs",
+    "predev": "node scripts/copy-maplibre-worker.mjs && node scripts/split-stops.mjs && bun scripts/build-overrides.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/copy-maplibre-worker.mjs && node scripts/split-stops.mjs",
+    "prebuild": "node scripts/copy-maplibre-worker.mjs && node scripts/split-stops.mjs && bun scripts/build-overrides.mjs",
     "build": "next build",
     "split-stops": "node scripts/split-stops.mjs",
+    "build-overrides": "bun scripts/build-overrides.mjs",
     "build-ferry-links": "node scripts/build-ferry-links.mjs",
     "start": "next start"
   },

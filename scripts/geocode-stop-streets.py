@@ -14,8 +14,10 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
-STOPS = ROOT / "server" / "data" / "stops.json"
+DATA_DIR = ROOT / "server" / "data"
 CACHE = ROOT / ".cache" / "street-geocode.json"
 UA = "realtime-hk-traffic/0.1 (stop name correction; local)"
 KEEP = {"minibus:20013745"}
@@ -72,13 +74,11 @@ def main():
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     # A previous run stored certificate failures. Those are not streets.
     cache = {key: value for key, value in cache.items() if not value.get("error")}
-    document = json.loads(STOPS.read_text(encoding="utf-8"))
-    stops = document["stops"] if isinstance(document, dict) else document
-    targets = [
-        stop
-        for stop in stops
-        if stop.get("mode") in ("minibus", "bus") and needs_street(stop)
-    ]
+    stops = []
+    for mode in ("minibus", "bus"):
+        document = json.loads((DATA_DIR / f"stops-{mode}.json").read_text(encoding="utf-8"))
+        stops.extend(document["stops"] if isinstance(document, dict) else document)
+    targets = [stop for stop in stops if needs_street(stop)]
 
     print(f"looking up {len(targets)} stops")
     missing = []
@@ -104,13 +104,9 @@ def main():
 
     print(f"no street: {len(missing)}")
     for mode in ("minibus", "bus"):
-        path = ROOT / "web/public" / f"{mode}-overrides.json"
-        current = json.loads(path.read_text()) if path.exists() else {}
-        about = current.get("_about") or (
-            f"Street names taken from each stop's coordinates. Keys are {mode}:{{id}}. "
-            "Keys starting with _ are comments."
-        )
-        out = {"_about": about}
+        path = ROOT / "web/data" / f"{mode}-overrides.yaml"
+        current = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.exists() else {}
+        out = {}
         for stop in stops:
             if stop.get("mode") != mode:
                 continue
@@ -125,8 +121,14 @@ def main():
             if not tc or not en:
                 continue
             out[stop["id"]] = {"name_tc": tc, "name_en": en}
-        path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n")
-        print(f"{path.name}: {len(out) - 1} patches")
+        header = (
+            f"# Street names taken from each stop's coordinates.\n"
+            f"# Keys are {mode}:{{id}}. Fields: name_tc, name_en.\n"
+            f"# Compiled into web/app/generated/{mode}-overrides.json by web/scripts/build-overrides.mjs.\n\n"
+        )
+        body = yaml.safe_dump(out, allow_unicode=True, sort_keys=False, width=1000)
+        path.write_text(header + body, encoding="utf-8")
+        print(f"{path.name}: {len(out)} patches")
 
 
 if __name__ == "__main__":

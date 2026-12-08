@@ -35,7 +35,7 @@ import {
 import { loadCachedJson } from "./catalogue-cache";
 import { stopPath } from "./stop-link";
 import { localizeBilingualName, localizeStopName } from "./stop-name";
-import bundledFerryLinks from "./ferry-links.json";
+import bundledFerryLinks from "../public/ferry-links.json";
 import type { TaxiLabel } from "./taxi-stand";
 // public holidays loaded in FerryTimetable via fetch
 let ferryLinks: Record<string, string> = bundledFerryLinks as unknown as Record<

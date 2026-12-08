@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch New Lantao Bus stops and merge them into server/data/stops.json.
+"""Fetch New Lantao Bus stops and merge them into server/data/stops-bus.json.
 
 Usage:
   python3 scripts/fetch-nlb-stops.py
@@ -18,7 +18,7 @@ def context():
     return ssl.create_default_context()
 
 ROOT = Path(__file__).resolve().parents[1]
-STOPS = ROOT / "server" / "data" / "stops.json"
+STOPS = ROOT / "server" / "data" / "stops-bus.json"
 BASE = "https://rt.data.gov.hk/v2/transport/nlb"
 
 

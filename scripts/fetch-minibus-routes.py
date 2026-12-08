@@ -11,7 +11,7 @@ Usage:
 --budget caps the number of network requests this run makes, so a large refresh
 can be spread over several runs; cached responses are reused. Only a run that
 has every route sequence cached rewrites the stop list, so the data is never
-half-filled. The canonical stop list in server/data/stops.json gains `routes`,
+half-filled. The canonical stop list in server/data/stops-minibus.json gains `routes`,
 `regions` (`HKI`, `KLN`, `NT`), and `route_regions` (on stops served by more
 than one region); the web copy is generated from it during the web build.
 
@@ -211,7 +211,7 @@ def main() -> None:
         print("budget reached; run again to continue")
         return
 
-    path = ROOT / "server" / "data" / "stops.json"
+    path = ROOT / "server" / "data" / "stops-minibus.json"
     data = json.loads(path.read_text())
     hits = 0
     region_hits = 0

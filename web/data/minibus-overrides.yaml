@@ -1,0 +1,500 @@
+# Hand-maintained green-minibus stop name patches.
+# Keys are minibus:{stop_id} from the GMB feed. Fields: name_tc, name_en.
+# Compiled into web/app/generated/minibus-overrides.json by web/scripts/build-overrides.mjs.
+# See docs/DATA.md, Manual overrides.
+
+minibus:20000089:
+  name_tc: 士美菲路, 慧華閣
+  name_en: Smithfield, Wai Wah Court
+minibus:20000289:
+  name_tc: 卑路乍街, Imperial Kennedy
+  name_en: Belcher's Street, Imperial Kennedy
+minibus:20000716:
+  name_tc: 洗衣街, Skypark
+  name_en: Sai Yee Street, Skypark
+minibus:20001287:
+  name_tc: 青山公路－元朗段, YOHO Midtown
+  name_en: Castle Peak Road (Yuen Long), YOHO Midtown
+minibus:20002115:
+  name_tc: 眾安街, 荃灣千色匯I
+  name_en: Chung On Street, KOLOUR Tsuen Wan I
+minibus:20002563:
+  name_tc: 重華路, 厚德邨 TKO Gateway
+  name_en: Chung Wa Road, TKO Gateway, Hau Tak Estate
+minibus:20004529:
+  name_tc: 聯發街, 聯和墟
+  name_en: Luen Fat Street, Luen Wo Hui
+minibus:20007310:
+  name_tc: 科進路, 逸瓏灣
+  name_en: Fo Chun Road, Mayfair by the Sea
+minibus:20007692:
+  name_tc: 洪水橋大街
+  name_en: Hung Shui Kiu Main Street
+minibus:20011242:
+  name_tc: 深水灣道, Rockybank
+  name_en: Deep Water Bay Road, Rockybank
+minibus:20011261:
+  name_tc: 深水灣道, Lynx Hill
+  name_en: Deep Water Bay Road, Lynx Hill
+minibus:20012318:
+  name_tc: 長義街, D2 Place
+  name_en: Cheung Yee Street, D2 Place
+minibus:20012814:
+  name_tc: 至善街, Savannah / 雍明苑
+  name_en: Chi Shin Street, Savannah / Yung Ming Court
+minibus:20012817:
+  name_tc: 唐俊街, Monterey Place
+  name_en: Tong Chun Street, Monterey Place
+minibus:20012838:
+  name_tc: 唐賢街, 天晉IIIA
+  name_en: Tong Yin Street, The Wings IIIA
+minibus:20012841:
+  name_tc: 唐賢街, Capri 第8座
+  name_en: Tong Yin Street, Capri Tower 8
+minibus:20012964:
+  name_tc: 干德道, The Icon
+  name_en: Conduit Road, The Icon
+minibus:20013038:
+  name_tc: 顯徑街, 顯田村
+  name_en: Hin Keng Street, Hin Tin Village
+minibus:20013703:
+  name_tc: 基利路40號, 南豐新邨第5座
+  name_en: 40 Greig Road, Nam Fung Sun Chuen Block 5
+minibus:20017331:
+  name_tc: 港鐵石門站
+  name_en: Shek Mun Station
+minibus:20007465:
+  name_tc: 港鐵石門站
+  name_en: Shek Mun Station
+minibus:20013744:
+  name_tc: 太祥街, 翠湖台
+  name_en: Tai Cheung Street, Tsui Woo Terrace
+minibus:20013745:
+  name_tc: 筲箕灣道, 海晏街
+  name_en: Shau Kei Wan Road, Hoi An Street
+minibus:20013839:
+  name_tc: 海濱道, One Bay East對面
+  name_en: Hoi Bun Road, Opposite One Bay East
+minibus:20013842:
+  name_tc: 海濱道, One Bay East
+  name_en: Hoi Bun Road, One Bay East
+minibus:20013843:
+  name_tc: 海濱道123號, 綠景NEO
+  name_en: 123 Hoi Bun Road, LVGEM NEO
+minibus:20013967:
+  name_tc: 歌和老街, 畢架山峰第1座
+  name_en: Cornwall Street, Mount Beacon Tower 1
+minibus:20014251:
+  name_tc: 顯徑街, 下徑口村
+  name_en: Hin Keng Street, Ha Keng Hau Village
+minibus:20014518:
+  name_tc: 梅道, Gladdon
+  name_en: May Road, Gladdon
+minibus:20014520:
+  name_tc: 梅道, Gladdon
+  name_en: May Road, Gladdon
+minibus:20014543:
+  name_tc: 干德道, Conduit 18
+  name_en: Conduit Road, Conduit 18
+minibus:20014860:
+  name_tc: 駱克道, COMO COMO
+  name_en: Lockhart Road, COMO COMO
+minibus:20014866:
+  name_tc: 軒尼詩道, The Hennessy
+  name_en: Hennessy Road, The Hennessy
+minibus:20014872:
+  name_tc: 碧荔道, Bisney Cove
+  name_en: Bisney Road, Bisney Cove
+minibus:20014882:
+  name_tc: 軒尼詩道, One Hennessy
+  name_en: Hennessy Road, One Hennessy
+minibus:20014889:
+  name_tc: 軒尼詩道, One Hennessy
+  name_en: Hennessy Road, One Hennessy
+minibus:20015622:
+  name_tc: 唐明街, TKO Spot
+  name_en: Tong Ming Street, TKO Spot
+minibus:20015871:
+  name_tc: 科進路, 海日灣一期
+  name_en: Fo Chun Road, The Horizon Phase 1
+minibus:20015872:
+  name_tc: 科進路, 雲滙
+  name_en: Fo Chun Road, St. Martin
+minibus:20015873:
+  name_tc: 創新路, 雲滙
+  name_en: Chong San Road, St. Martin
+minibus:20015874:
+  name_tc: 創新路, 海日灣II
+  name_en: Chong San Road, Centra Horizon
+minibus:20015875:
+  name_tc: 科研路, 逸瓏灣8
+  name_en: Fo Yin Road, Mayfair by the Sea 8
+minibus:20015876:
+  name_tc: 科研路, 朗濤
+  name_en: Fo Yin Road, Ontolo
+minibus:20015878:
+  name_tc: 科學園路, 香港生物科技研究院
+  name_en: Science Park Road, HK Institute of Biotechnology
+minibus:20015881:
+  name_tc: 科學園路, 香港生物科技研究院
+  name_en: Science Park Road, HK Institute of Biotechnology
+minibus:20015883:
+  name_tc: 創新路, 雲滙
+  name_en: Chong San Road, St. Martin
+minibus:20015885:
+  name_tc: 科進路, 逸瓏灣
+  name_en: Fo Chun Road, Mayfair by the Sea
+minibus:20015886:
+  name_tc: 科進路, 海日灣一期
+  name_en: Fo Chun Road, The Horizon Phase 1
+minibus:20015887:
+  name_tc: 創新路, 科學園第一期
+  name_en: Chong San Road, Science Park Phase 1
+minibus:20015889:
+  name_tc: 創新路, 科學園第一期
+  name_en: Chong San Road, Science Park Phase 1
+minibus:20015890:
+  name_tc: 創新路, 科學園第三期
+  name_en: Chong San Road, Science Park Phase 3
+minibus:20015907:
+  name_tc: 企業廣場五期, MegaBox
+  name_en: Enterprise Square Five, MegaBox
+minibus:20015938:
+  name_tc: 楊屋道, Jumbo iAdvantage
+  name_en: Yeung Uk Road, Jumbo iAdvantage
+minibus:20016675:
+  name_tc: 福順街, 盛屋村廣陵堂
+  name_en: Fuk Shun Street, Kwong Ling Tong, Shing Uk Tsuen
+minibus:20016756:
+  name_tc: 鈞樂里, 尚豪庭
+  name_en: Kwan Lok Lane, One Regent Place
+minibus:20016763:
+  name_tc: 寶業街, 鈞樂新邨
+  name_en: Po Yip Street, Kwan Lok Sun Chuen
+minibus:20016820:
+  name_tc: 青山公路－潭尾段, 悅富豪苑
+  name_en: Castle Peak Road (Tam Mi), Merry Garden
+minibus:20016824:
+  name_tc: 青山公路－潭尾段, Park Yoho
+  name_en: Castle Peak Road (Tam Mi), Park Yoho
+minibus:20016829:
+  name_tc: 青山公路－潭尾段, Park Yoho
+  name_en: Castle Peak Road (Tam Mi), Park Yoho
+minibus:20016832:
+  name_tc: 青山公路－潭尾段, 悅富豪苑
+  name_en: Castle Peak Road (Tam Mi), Merry Garden
+minibus:20016848:
+  name_tc: 新潭路, Park Yoho Venezia
+  name_en: San Tam Road, Park Yoho Venezia
+minibus:20016895:
+  name_tc: 江大路, 大江埔
+  name_en: Kong Tai Road, Tai Kong Po
+minibus:20016897:
+  name_tc: 江大路, 大江埔
+  name_en: Kong Tai Road, Tai Kong Po
+minibus:20017027:
+  name_tc: 湖翠路, 蝴蝶灣社區中心
+  name_en: Wu Chui Road, Butterfly Bay Community Centre
+minibus:20017230:
+  name_tc: 康健路, 萬宜漁村明發樓
+  name_en: Hong Kin Road, Ming Fat House, Man Yee Fishermen Estate
+minibus:20017952:
+  name_tc: 馬窩路, 新峰花園二期對面
+  name_en: Ma Wo Road, Opposite Classical Garden Phase 2
+minibus:20019766:
+  name_tc: 坪石公共運輸交匯處 (一樓)
+  name_en: Ping Shek Public Transport Interchange (1/F)
+minibus:20020333:
+  name_tc: MegaBox
+  name_en: MegaBox
+minibus:20020527:
+  name_tc: 東匯路, 沙田坑
+  name_en: Tung Wui Road, Sha Tin Hang
+minibus:20021384:
+  name_tc: 彩虹道, 盛景工業大廈對面
+  name_en: Choi Hung Road, Opposite Shing King Industrial Building
+minibus:20021713:
+  name_tc: 承豐道, Miami Quay I
+  name_en: Shing Fung Road, Miami Quay I
+minibus:20022108:
+  name_tc: 沙頭角公路－龍躍頭段, 逸峯對面
+  name_en: Sha Tau Kok Road (Lung Yeuk Tau), Opposite Green Code
+minibus:20022741:
+  name_tc: 沐和街, 啟悅苑
+  name_en: Muk Wo Street, Kai Yuet Court
+minibus:20022900:
+  name_tc: 興貴街, NOVO WALK
+  name_en: Hing Kwai Street, NOVO WALK
+minibus:20023131:
+  name_tc: 東源街, 親海駅II
+  name_en: Tung Yuen Street, The Coast Line II
+minibus:20023135:
+  name_tc: 東源街, 親海駅I
+  name_en: Tung Yuen Street, The Coast Line I
+minibus:20023136:
+  name_tc: 東源街, 親海駅II
+  name_en: Tung Yuen Street, The Coast Line II
+minibus:20023430:
+  name_tc: 欣寶路, NOVO LAND
+  name_en: Yan Po Road, NOVO LAND
+minibus:20023431:
+  name_tc: 欣寶路, NOVO LAND對面
+  name_en: Yan Po Road, Opposite NOVO LAND
+minibus:20018742:
+  name_tc: 基利路36號, 南豐新邨第3座
+  name_en: 36 Greig Road, Nam Fung Sun Chuen Block 3
+minibus:20018743:
+  name_tc: 英皇道, 康山
+  name_en: King's Road, Kornhill
+minibus:20001572:
+  name_tc: 車公廟路, 新翠邨
+  name_en: Che Kung Miu Road, Sun Chui Estate
+minibus:20007863:
+  name_tc: 安茵街, 的士站
+  name_en: On Yan Street, Taxi Stand
+minibus:20015087:
+  name_tc: 曉光街, 曉麗苑對面
+  name_en: Hiu Kwong Street, Opposite Hiu Lai Court
+minibus:20020169:
+  name_tc: 碧雲道, 高俊苑
+  name_en: Pik Wan Road, Ko Chun Court
+minibus:20020171:
+  name_tc: 連德道, 興田邨
+  name_en: Lin Tak Road, Hing Tin Estate
+minibus:20020174:
+  name_tc: 秀雅道, 秀雅道遊樂場
+  name_en: Sau Nga Road, Sau Nga Road Playground
+minibus:20020175:
+  name_tc: 連德道, 康華苑對面
+  name_en: Lin Tak Road, Opposite Hong Wah Court
+minibus:20020179:
+  name_tc: 啟田道, 基孝中學
+  name_en: Kai Tin Road, SKH Kei Hau Secondary School
+minibus:20013725:
+  name_tc: 達之路, 禮賢會堂
+  name_en: Tat Chee Avenue, Rhenish Church
+minibus:20013838:
+  name_tc: 海濱道, 綠景NEO對面
+  name_en: Hoi Bun Road, Opposite LVGEM NEO
+minibus:20015411:
+  name_tc: 青山公路－潭尾段, 元朗蔬菜批發市場
+  name_en: Castle Peak Road (Tam Mi), Yuen Long Wholesale Vegetable Market
+minibus:20015412:
+  name_tc: 青山公路－潭尾段, 金翠軒
+  name_en: Castle Peak Road (Tam Mi), Kam Chui Hin
+minibus:20015423:
+  name_tc: 青山公路－新田段, 文天祥公園
+  name_en: Castle Peak Road (San Tin), Man Tin Cheung Park
+minibus:20015425:
+  name_tc: 新潭路, 宏園
+  name_en: San Tam Road, Wang Yuen
+minibus:20015452:
+  name_tc: 屏廈路, 榮江園
+  name_en: Ping Ha Road, Wing Kong Yuen
+minibus:20016442:
+  name_tc: 茶果嶺道, 海珠樓
+  name_en: Cha Kwo Ling Road, Hoi Chu Building
+minibus:20016466:
+  name_tc: 茶果嶺道, 茶果嶺鄉公所
+  name_en: Cha Kwo Ling Road, Cha Kwo Ling Rural Committee
+minibus:20016804:
+  name_tc: 新潭路, 金翠軒
+  name_en: San Tam Road, Kam Chui Hin
+minibus:20016822:
+  name_tc: 青山公路－潭尾段, 金翠軒
+  name_en: Castle Peak Road (Tam Mi), Kam Chui Hin
+minibus:20016846:
+  name_tc: 新潭路, 金翠軒
+  name_en: San Tam Road, Kam Chui Hin
+minibus:20016861:
+  name_tc: 竹攸路, 康泰護老院
+  name_en: Chuk Yau Road, Hong Tai Elderly Home
+minibus:20016862:
+  name_tc: 竹攸路, 牛潭尾堆肥廠
+  name_en: Chuk Yau Road, Ngau Tam Mei Composting Plant
+minibus:20016866:
+  name_tc: 水頭, 泝流園
+  name_en: Shui Tau, So Lau Yuen
+minibus:20016902:
+  name_tc: 逢吉鄉路, 妙覺園
+  name_en: Fung Kat Heung Road, Miu Kok Yuen
+minibus:20017226:
+  name_tc: 南山新村路, 南山村公所
+  name_en: Nam Shan San Tsuen Road, Nam Shan Village Office
+minibus:20000049:
+  name_tc: 摩理臣山道, 南洋酒店
+  name_en: Morrison Hill Road, South Pacific Hotel
+minibus:20000121:
+  name_tc: 大坑道, 光明臺
+  name_en: Tai Hang Road, Illumination Terrace
+minibus:20000240:
+  name_tc: 黃竹坑道, 得力工業大廈
+  name_en: Wong Chuk Hang Road, Derrick Industrial Building
+minibus:20003132:
+  name_tc: 新填地街437號
+  name_en: 437 Reclamation Street
+minibus:20003354:
+  name_tc: 大坑道, 昍逵閣
+  name_en: Tai Hang Road, Morengo Court
+minibus:20005085:
+  name_tc: 港鐵鰂魚涌站
+  name_en: Quarry Bay Station
+minibus:20005089:
+  name_tc: 英皇道, 海山樓
+  name_en: King's Road, Montane Mansion
+minibus:20007225:
+  name_tc: 港鐵旺角站
+  name_en: Mong Kok Station
+minibus:20008856:
+  name_tc: 廣福道, 寶鄉街
+  name_en: Kwong Fuk Road, Po Heung Street
+minibus:20009073:
+  name_tc: 科技大道西, 生物科技中心二座
+  name_en: Science Park West Avenue, Biotech Centre 2
+minibus:20014653:
+  name_tc: 馬頭圍道, 江西街
+  name_en: Ma Tau Wai Road, Kiang Hsi Street
+minibus:20014654:
+  name_tc: 馬頭圍道, 樂意居
+  name_en: Ma Tau Wai Road, Delight Court
+minibus:20016716:
+  name_tc: 海濱道163號
+  name_en: 163 Hoi Bun Road
+minibus:20018485:
+  name_tc: 唐人新村路134號, 廣記商店
+  name_en: 134 Tong Yan San Tsuen Road, Kwong Kee Shop
+minibus:20018514:
+  name_tc: 唐人新村路127號, 廣記商店
+  name_en: 127 Tong Yan San Tsuen Road, Kwong Kee Shop
+minibus:20020359:
+  name_tc: 皇后大道東271號, 循道衛理聯合教會
+  name_en: 271 Queen's Road East, Methodist Church
+minibus:20020958:
+  name_tc: 堅道, 樓梯街
+  name_en: Caine Road, Ladder Street
+minibus:20020959:
+  name_tc: 堅道, 城皇街
+  name_en: Caine Road, Shing Wong Street
+minibus:20021583:
+  name_tc: 新豐路97-103號, 石湖墟郵政局
+  name_en: 97-103 San Fung Avenue, Shek Wu Hui Post Office
+minibus:20003238:
+  name_tc: 稔灣路
+  name_en: Nim Wan Road
+minibus:20007262:
+  name_tc: 金莎花園
+  name_en: Windsor Villa
+minibus:20013060:
+  name_tc: 沙田醫院賽馬會耆智園
+  name_en: Jockey Club Centre for Positive Ageing, Shatin Hospital
+minibus:20014798:
+  name_tc: 二號貨櫃碼頭
+  name_en: Container Terminal 2
+minibus:20015420:
+  name_tc: 港鐵落馬洲站
+  name_en: Lok Ma Chau Station
+minibus:20015674:
+  name_tc: 利安邨利榮樓
+  name_en: Lee Wing House, Lee On Estate
+minibus:20016666:
+  name_tc: 塘頭埔村
+  name_en: Tong Tau Po Tsuen
+minibus:20016667:
+  name_tc: 建造業機械技術訓練中心
+  name_en: Construction Machinery Technical Training Centre
+minibus:20016669:
+  name_tc: 建造業機械技術訓練中心
+  name_en: Construction Machinery Technical Training Centre
+minibus:20016670:
+  name_tc: 塘頭埔村
+  name_en: Tong Tau Po Tsuen
+minibus:20016811:
+  name_tc: 文苑村
+  name_en: Man Yuen Chuen
+minibus:20016812:
+  name_tc: 神樂院牛奶廠
+  name_en: Trappist Dairy
+minibus:20016814:
+  name_tc: 錦綉花園
+  name_en: Fairview Park
+minibus:20016815:
+  name_tc: 黃陳淑英紀念學校
+  name_en: HKMLC Wong Chan Sook Ying Memorial School
+minibus:20016863:
+  name_tc: 爾巒
+  name_en: Riva
+minibus:20016865:
+  name_tc: 錦慶圍
+  name_en: Kam Hing Wai
+minibus:20016867:
+  name_tc: 水頭村
+  name_en: Shui Tau Tsuen
+minibus:20016869:
+  name_tc: 錦田市兒童遊樂場
+  name_en: Kam Tin Shi Children's Playground
+minibus:20016877:
+  name_tc: 錦慶圍
+  name_en: Kam Hing Wai
+minibus:20016909:
+  name_tc: 麒麟村遊樂場
+  name_en: Ki Lun Tsuen Playground
+minibus:20016910:
+  name_tc: 新田軍營
+  name_en: San Tin Barracks
+minibus:20016913:
+  name_tc: 新田軍營
+  name_en: San Tin Barracks
+minibus:20016914:
+  name_tc: 麒麟村遊樂場
+  name_en: Ki Lun Tsuen Playground
+minibus:20002190:
+  name_tc: 牛頭角道, 牛頭角上邨商場
+  name_en: Ngau Tau Kok Road, Upper Ngau Tau Kok Shopping Centre
+minibus:20012805:
+  name_tc: 港鐵葵芳站
+  name_en: Kwai Fong Station
+minibus:20013797:
+  name_tc: 富泰邨服務設施大樓
+  name_en: Fu Tai Estate Ancillary Facilities Block
+minibus:20013807:
+  name_tc: 富泰邨服務設施大樓
+  name_en: Fu Tai Estate Ancillary Facilities Block
+minibus:20014617:
+  name_tc: 軍地(北)
+  name_en: Kwan Tei (North)
+minibus:20014819:
+  name_tc: 四號貨櫃碼頭
+  name_en: Container Terminal 4
+minibus:20015842:
+  name_tc: 科研路, 朗濤
+  name_en: Fo Yin Road, Ontolo
+minibus:20007049:
+  name_tc: 創新路, 科學園第三期
+  name_en: Chong San Road, Science Park Phase 3
+minibus:20002415:
+  name_tc: 科學園路, 水上活動中心
+  name_en: Science Park Road, Water Sports Centre
+minibus:20000066:
+  name_tc: 港鐵金鐘站
+  name_en: Admiralty Station
+minibus:20000749:
+  name_tc: 港鐵太子站
+  name_en: Prince Edward Station
+minibus:20000815:
+  name_tc: 港鐵牛頭角站
+  name_en: Ngau Tau Kok Station
+minibus:20001174:
+  name_tc: 港鐵寶琳站
+  name_en: Po Lam Station
+minibus:20004143:
+  name_tc: 港鐵長沙灣站
+  name_en: Cheung Sha Wan Station
+minibus:20008380:
+  name_tc: 港鐵油麻地站
+  name_en: Yau Ma Tei Station
+minibus:20012089:
+  name_tc: 港鐵觀塘站
+  name_en: Kwun Tong Station
+minibus:20022772:
+  name_tc: 港鐵黃大仙站
+  name_en: Wong Tai Sin Station

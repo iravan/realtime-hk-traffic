@@ -15,6 +15,8 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+import yaml
+
 WEEKDAYS = "Mondays to Fridays except public holidays"
 SATURDAY = "Saturdays except public holidays"
 SUNDAY = "Sundays and public holidays"
@@ -543,10 +545,10 @@ OVERRIDE_FIELDS = {"name", "latitude", "longitude", "destinations", "timetable"}
 
 
 def load_overrides(path):
-    """Read the hand-maintained patch file. A missing file means no patches.
+    """Read the hand-maintained YAML patch file. A missing file means no patches.
 
-    Keys starting with `_` are comments. Every other key is a pier id such as
-    `ferry:101337`. Each pier entry may set:
+    YAML `#` comments (and any `_`-prefixed keys) are ignored. Every other key
+    is a pier id such as `ferry:101337`. Each pier entry may set:
 
     - `name`, `latitude`, `longitude`: replace the TD or CSDI values, or supply
       coordinates for a pier the CSDI layer does not have.
@@ -560,9 +562,11 @@ def load_overrides(path):
     path = Path(path)
     if not path.exists():
         return {}
-    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if raw is None:
+        return {}
     if not isinstance(raw, dict):
-        raise SystemExit(f"{path}: top level must be an object")
+        raise SystemExit(f"{path}: top level must be a mapping")
     out = {}
     for key, entry in raw.items():
         if key.startswith("_"):
@@ -617,7 +621,7 @@ def validate_timetable(value, where):
             sessions = []
             for item in day.get("sessions", []):
                 time = item.get("time", "")
-                if clock(time) != time:
+                if not isinstance(time, str) or clock(time) != time:
                     raise SystemExit(f"{where}: session time {time!r} must be HH:MM")
                 sessions.append({
                     "time": time,
@@ -627,7 +631,12 @@ def validate_timetable(value, where):
             bands = []
             for item in day.get("bands", []):
                 start, end = item.get("from", ""), item.get("to", "")
-                if clock(start) != start or clock(end) != end:
+                if (
+                    not isinstance(start, str)
+                    or not isinstance(end, str)
+                    or clock(start) != start
+                    or clock(end) != end
+                ):
                     raise SystemExit(f"{where}: band {start!r}-{end!r} must be HH:MM")
                 bands.append({
                     "from": start,

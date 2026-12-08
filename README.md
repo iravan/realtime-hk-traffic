@@ -154,10 +154,10 @@ to the web app. A static host serves the same page from `404.html`.
 
 The server can pick up the latest official stop lists at startup with
 `LIVE_CATALOGUES=1`, but that only changes the in-memory catalogue. The canonical
-bundled catalogue is `server/data/stops.json`. The web copies
-(`web/public/stops.json` and `web/public/stops-{mtr,bus,minibus,ferry,taxi,tram}.json`)
-are generated from it by `web/scripts/split-stops.mjs`, which runs automatically
-before `dev` and `build`, and are ignored by Git.
+bundled catalogues are `server/data/stops-{mtr,bus,minibus,ferry,taxi,tram}.json`.
+The web copies (`web/public/stops-{mtr,bus,minibus,ferry,taxi,tram}.json`)
+are generated from them by `web/scripts/split-stops.mjs`, which runs
+automatically before `dev` and `build`, and are ignored by Git.
 
 ### 1. Refresh the base stop list
 
@@ -169,7 +169,7 @@ LIVE_CATALOGUES=1 cargo run
 ```
 
 In another terminal, from the repository root, export the merged catalogue and
-merge it into `server/data/stops.json`. The merge keeps existing ids, including ids that share
+merge it into `server/data/stops-{mode}.json`. The merge keeps existing ids, including ids that share
 a location, and preserves `routes` and `night` fields.
 
 ```bash
@@ -177,36 +177,38 @@ curl -s 'http://127.0.0.1:8787/stops?south=-90&west=-180&north=90&east=180' -o /
 
 python3 - <<'PY'
 import json
+from collections import defaultdict
 from pathlib import Path
 
-live = {
-    stop["id"]: stop
-    for stop in json.load(open("/tmp/stops-live.json", encoding="utf-8"))["stops"]
-}
-if not live:
+live_by_mode = defaultdict(dict)
+for stop in json.load(open("/tmp/stops-live.json", encoding="utf-8"))["stops"]:
+    live_by_mode[stop["mode"]][stop["id"]] = stop
+if not live_by_mode:
     raise SystemExit("no live stops; wait for catalogue ready and retry")
 
-path = Path("server/data/stops.json")
-document = json.loads(path.read_text(encoding="utf-8"))
-known = {stop["id"] for stop in document["stops"]}
+for mode in ("mtr", "bus", "minibus", "ferry", "taxi", "tram"):
+    path = Path(f"server/data/stops-{mode}.json")
+    document = json.loads(path.read_text(encoding="utf-8"))
+    live = live_by_mode.get(mode, {})
+    known = {stop["id"] for stop in document["stops"]}
 
-for stop in document["stops"]:
-    fresh = live.get(stop["id"])
-    if fresh:
-        for key in ("mode", "name", "name_tc", "name_en", "latitude", "longitude"):
-            if key in fresh:
-                stop[key] = fresh[key]
+    for stop in document["stops"]:
+        fresh = live.get(stop["id"])
+        if fresh:
+            for key in ("mode", "name", "name_tc", "name_en", "latitude", "longitude"):
+                if key in fresh:
+                    stop[key] = fresh[key]
 
-document["stops"].extend(
-    sorted(
-        (stop for stop in live.values() if stop["id"] not in known),
-        key=lambda stop: stop["id"],
+    document["stops"].extend(
+        sorted(
+            (stop for stop in live.values() if stop["id"] not in known),
+            key=lambda stop: stop["id"],
+        )
     )
-)
-path.write_text(
-    json.dumps(document, ensure_ascii=False, separators=(",", ":")) + "\n",
-    encoding="utf-8",
-)
+    path.write_text(
+        json.dumps(document, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 PY
 ```
 
@@ -214,7 +216,7 @@ New stops are appended without `routes` or `night`; the scripts below fill those
 in. Stops removed upstream are not deleted automatically. Remove them by hand if
 the catalogue has shrunk.
 
-After changing `server/data/stops.json`, regenerate the web copies (the dev and
+After changing any `server/data/stops-*.json`, regenerate the web copies (the dev and
 build scripts do this automatically):
 
 ```bash
@@ -223,7 +225,6 @@ cd web && bun run split-stops
 
 Expected generated files:
 
-- `web/public/stops.json`
 - `web/public/stops-mtr.json`
 - `web/public/stops-bus.json`
 - `web/public/stops-minibus.json`
@@ -231,9 +232,9 @@ Expected generated files:
 - `web/public/stops-taxi.json`
 - `web/public/stops-tram.json`
 
-They are generated, not committed. `web/scripts/split-stops.mjs` copies
-`server/data/stops.json` to `web/public/stops.json` and writes the per-mode
-files. The page loads one mode at a time.
+They are generated, not committed. `web/scripts/split-stops.mjs` copies each
+`server/data/stops-*.json` to `web/public/stops-*.json`. The page loads one
+mode at a time.
 
 ### 2. Minibus route numbers and stop routes
 
@@ -243,7 +244,7 @@ python3 scripts/fetch-minibus-routes.py --routes-only
 
 Builds `server/data/gmb-routes.json` from the cached `KML_GMB.zip` and exits
 without calling the GMB API. A full run without `--routes-only` also refreshes
-the `routes` arrays in `server/data/stops.json` and merges API route details over
+the `routes` arrays in `server/data/stops-minibus.json` and merges API route details over
 the KML map for new routes. Responses are cached under `.cache/gmb`; the
 publisher throttles bursts, so a large refresh may need several runs with
 `--budget N`. Use `--refresh-kml` to download the KML archive again.
@@ -254,7 +255,7 @@ publisher throttles bursts, so a large refresh may need several runs with
 python3 scripts/fetch-night-stops.py
 ```
 
-Rewrites `night` on `server/data/stops.json`. It uses the cached minibus data, so
+Rewrites `night` on `server/data/stops-bus.json` and `server/data/stops-minibus.json`. It uses the cached minibus data, so
 run the minibus script first when minibus routes changed. This script also
 accepts `--budget N` and caches responses under `.cache/night`.
 
@@ -271,7 +272,7 @@ Then sync the bundled stop list and line-terminal labels:
 python3 scripts/build-mtr-catalogue.py
 ```
 
-This updates the `mtr:` rows in `server/data/stops.json` and writes
+This updates the `mtr:` rows in `server/data/stops-mtr.json` and writes
 `web/app/mtr-line-terminals.json`. The CSV is cached under `.cache/mtr`; use
 `--refresh` to download it again.
 
@@ -310,7 +311,7 @@ timetable, both stored on the pier row in `stops-ferry.json` by
 python3 scripts/fetch-ferry-stops.py
 ```
 
-Rewrites the `ferry:` rows in `server/data/stops.json` from the Transport
+Rewrites `server/data/stops-ferry.json` from the Transport
 Department stop sequence and the CSDI pier coordinates, and rewrites
 `server/data/ferry-departures.json`. That file maps a pier to the Hong Kong &
 Kowloon Ferry and Sun Ferry routes that leave it. Rebuild the server after
@@ -322,7 +323,7 @@ Regenerate the web copies and compare them with the canonical catalogue:
 
 ```bash
 cd web && bun run split-stops
-cmp public/stops.json ../server/data/stops.json
+for m in mtr bus minibus ferry taxi tram; do cmp public/stops-$m.json ../server/data/stops-$m.json; done
 ```
 
 Then run the normal checks:
@@ -332,9 +333,9 @@ cd server && cargo fmt --check && cargo check && cargo test
 cd ../web && bunx tsc --noEmit && bun run build
 ```
 
-`server/data/stops.json` is the canonical catalogue and is compiled into the
-server binary, so rebuild and redeploy the server after changing it. The web
-build needs a new static export when `server/data/stops.json`,
+`server/data/stops-*.json` are the canonical catalogues and are compiled into the
+server binary, so rebuild and redeploy the server after changing them. The web
+build needs a new static export when any `server/data/stops-*.json`,
 `web/app/mtr-line-terminals.json`, `service-hours.json` or `mtr-lines.geojson`
 changes. The `web/public/stops*.json` files are generated by the predev and
 prebuild steps and are not tracked. Leave `LIVE_CATALOGUES` unset in production unless you want the slower

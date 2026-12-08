@@ -69,8 +69,8 @@ import { loadCachedJson } from "./catalogue-cache";
 import { linkedStopId, readLastStop, writeLastStop, writeStopLink } from "./stop-link";
 import { localizeBilingualName, localizeStopName } from "./stop-name";
 import lineTerminalsJson from "./mtr-line-terminals.json";
-import minibusOverridesJson from "../public/minibus-overrides.json";
-import busOverridesJson from "../public/bus-overrides.json";
+import minibusOverridesJson from "./generated/minibus-overrides.json";
+import busOverridesJson from "./generated/bus-overrides.json";
 
 type NamePatch = { name_tc?: string; name_en?: string };
 

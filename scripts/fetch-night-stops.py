@@ -244,9 +244,10 @@ def main() -> None:
         print(f"{state['missing']} feeds missing; stop list left unchanged", file=sys.stderr)
         return
 
-    path = ROOT / "server" / "data" / "stops.json"
-    kept, previous = rewrite(path, night)
-    print(f"{path.name}: {kept} night stops ({previous} before)")
+    for filename in ("stops-bus.json", "stops-minibus.json"):
+        path = ROOT / "server" / "data" / filename
+        kept, previous = rewrite(path, night)
+        print(f"{path.name}: {kept} night stops ({previous} before)")
 
 
 if __name__ == "__main__":

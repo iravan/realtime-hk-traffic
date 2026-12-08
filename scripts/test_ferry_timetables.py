@@ -265,17 +265,25 @@ class Grouping(unittest.TestCase):
 
 class Overrides(unittest.TestCase):
     def write(self, data):
-        import json
+        import tempfile
+        import yaml
+
+        return self.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False))
+
+    def write_text(self, text):
         import tempfile
 
-        handle = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8")
-        json.dump(data, handle, ensure_ascii=False, indent=2)
+        handle = tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False, encoding="utf-8")
+        handle.write(text)
         handle.close()
         self.addCleanup(lambda: __import__("os").unlink(handle.name))
         return handle.name
 
     def test_missing_file_means_no_patches(self):
-        self.assertEqual(ft.load_overrides("/nonexistent/ferry-overrides.json"), {})
+        self.assertEqual(ft.load_overrides("/nonexistent/ferry-overrides.yaml"), {})
+
+    def test_empty_or_comment_only_yaml_means_no_patches(self):
+        self.assertEqual(ft.load_overrides(self.write_text("# comment only\n")), {})
 
     def test_comments_are_skipped_and_fields_normalised(self):
         path = self.write({
@@ -312,6 +320,7 @@ class Overrides(unittest.TestCase):
             "bad latitude": {"ferry:101104": {"latitude": 1.0, "longitude": 114.1}},
             "bad day": {"ferry:101104": {"timetable": [{"destination": "Central", "days": [{"day": "Weekends", "sessions": []}]}]}},
             "bad time": {"ferry:101104": {"timetable": [{"destination": "Central", "days": [{"day": ft.DAILY, "sessions": [{"time": "6:30"}]}]}]}},
+            "non-string time": {"ferry:101104": {"timetable": [{"destination": "Central", "days": [{"day": ft.DAILY, "sessions": [{"time": 420}]}]}]}},
             "empty name": {"ferry:101104": {"name": "  "}},
         }
         for label, data in cases.items():

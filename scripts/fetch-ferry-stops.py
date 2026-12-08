@@ -7,7 +7,7 @@ carries every place it reaches (`destinations`) and its full timetable
 (`timetable`), built by ferry_timetables.py from the operator and Transport
 Department files, so the page never asks a server for them.
 
-An optional server/data/ferry-overrides.json is applied last, so a pier the
+An optional server/data/ferry-overrides.yaml is applied last, so a pier the
 feeds cannot supply can be filled in by hand and survives every re-run. The
 repository ships no such file while the feeds need no patches. See DATA.md,
 "Manual overrides".
@@ -29,9 +29,9 @@ from pathlib import Path
 import ferry_timetables
 
 ROOT = Path(__file__).resolve().parents[1]
-STOPS = ROOT / "server" / "data" / "stops.json"
+STOPS = ROOT / "server" / "data" / "stops-ferry.json"
 DEPARTURES = ROOT / "server" / "data" / "ferry-departures.json"
-OVERRIDES = ROOT / "server" / "data" / "ferry-overrides.json"
+OVERRIDES = ROOT / "server" / "data" / "ferry-overrides.yaml"
 RSTOP_URL = "https://static.data.gov.hk/td/routes-fares-xml/RSTOP_FERRY.xml"
 PIER_QUERY = (
     "https://portal.csdi.gov.hk/server/rest/services/common/"
@@ -204,11 +204,8 @@ def main() -> None:
     if len(stops) < 40:
         raise SystemExit(f"only {len(stops)} ferry piers joined; refusing to rewrite the catalogue")
 
-    document = json.loads(STOPS.read_text(encoding="utf-8"))
-    kept = [stop for stop in document["stops"] if stop.get("mode") != "ferry"]
-    document["stops"] = kept + stops
     STOPS.write_text(
-        json.dumps(document, ensure_ascii=False, indent=2) + "\n",
+        json.dumps({"stops": stops}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
 

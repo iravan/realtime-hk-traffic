@@ -54,7 +54,7 @@ the stop name and mode.
 
 ## Stop catalogue
 
-`server/data/stops.json` is compiled into the binary and seeded at boot, so
+`server/data/stops-*.json` are compiled into the binary and seeded at boot, so
 every stop is addressable immediately. Live KMB, Citybus and taxi lists are
 still fetched and override the seed by id; a stop seen twice is refreshed, not
 listed twice.
@@ -79,7 +79,7 @@ python3 scripts/fetch-minibus-routes.py --routes-only
 A full run of that script, without `--routes-only`, also refreshes the stop
 lists' `routes` arrays.
 
-Regenerate the canonical seed (`server/data/stops.json`) from a running server
+Regenerate the canonical seeds (`server/data/stops-*.json`) from a running server
 when the catalogue changes. The web copy is generated during the web build; the
 runbook is in [README.md](README.md#updating-catalogues).
 

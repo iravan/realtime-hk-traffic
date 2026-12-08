@@ -651,21 +651,29 @@ struct BundledStops {
     stops: Vec<BundledStop>,
 }
 
+const BUNDLED_STOP_FILES: &[(&str, &str)] = &[
+    ("mtr", include_str!("../data/stops-mtr.json")),
+    ("bus", include_str!("../data/stops-bus.json")),
+    ("minibus", include_str!("../data/stops-minibus.json")),
+    ("ferry", include_str!("../data/stops-ferry.json")),
+    ("taxi", include_str!("../data/stops-taxi.json")),
+    ("tram", include_str!("../data/stops-tram.json")),
+];
+
 /// The whole catalogue, embedded at build time. Fetching it live costs
 /// thousands of requests to data.etagmb.gov.hk, which never finishes inside a
 /// function that is frozen between requests.
 pub fn bundled_stops() -> Vec<Stop> {
-    let parsed: BundledStops = match serde_json::from_str(include_str!("../data/stops.json")) {
-        Ok(parsed) => parsed,
-        Err(error) => {
-            eprintln!("bundled stops unreadable: {error}");
-            return Vec::new();
-        }
-    };
-    parsed
-        .stops
-        .into_iter()
-        .map(|stop| {
+    let mut out = Vec::new();
+    for (mode, raw) in BUNDLED_STOP_FILES {
+        let parsed: BundledStops = match serde_json::from_str(raw) {
+            Ok(parsed) => parsed,
+            Err(error) => {
+                eprintln!("bundled {mode} stops unreadable: {error}");
+                continue;
+            }
+        };
+        out.extend(parsed.stops.into_iter().map(|stop| {
             Stop::new(
                 stop.id,
                 &stop.mode,
@@ -674,10 +682,10 @@ pub fn bundled_stops() -> Vec<Stop> {
                 stop.longitude,
             )
             .with_names(stop.name_tc, stop.name_en)
-        })
-        .collect()
+        }));
+    }
+    out
 }
-
 
 #[derive(Deserialize)]
 struct LrtStop {
@@ -811,5 +819,16 @@ mod tests {
                 "Central (Macao Ferry)".to_string()
             ))
         );
+    }
+
+    #[test]
+    fn bundled_stops_loads_all_modes() {
+        let stops = super::bundled_stops();
+        for mode in ["mtr", "bus", "minibus", "ferry", "taxi", "tram"] {
+            assert!(
+                stops.iter().any(|stop| stop.mode == mode),
+                "missing bundled stops for mode {mode}"
+            );
+        }
     }
 }
