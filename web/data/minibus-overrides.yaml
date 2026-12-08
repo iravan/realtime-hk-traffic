@@ -247,8 +247,8 @@ minibus:20018743:
   name_tc: 英皇道, 康山
   name_en: King's Road, Kornhill
 minibus:20001572:
-  name_tc: 車公廟路, 新翠邨
-  name_en: Che Kung Miu Road, Sun Chui Estate
+  name_tc: 新翠邨
+  name_en: Sun Chui Estate
 minibus:20007863:
   name_tc: 安茵街, 的士站
   name_en: On Yan Street, Taxi Stand
@@ -948,3 +948,18 @@ minibus:20022867:
 minibus:20023395:
   name_tc: 聯安街, 聯和道
   name_en: Luen On Street, Luen Wo Road
+minibus:20002253:
+  name_tc: 曾大屋
+  name_en: Tsang Tai Uk
+minibus:20001571:
+  name_tc: 秦石邨
+  name_en: Chun Shek Estate
+minibus:20002251:
+  name_tc: 乙明邨
+  name_en: Jat Min Chuen
+minibus:20009272:
+  name_tc: 河畔花園
+  name_en: Garden Rivera
+minibus:20001553:
+  name_tc: 富豪花園
+  name_en: Belair Gardens

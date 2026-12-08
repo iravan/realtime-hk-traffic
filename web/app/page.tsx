@@ -404,7 +404,7 @@ export default function Page() {
       setRouteInfoLoading(true);
       return;
     }
-    const cacheKey = `route-details:v22:${active}:${locale}:${route}`;
+    const cacheKey = `route-details:v27:${active}:${locale}:${route}`;
     const viewingRegions =
       active === "minibus"
         ? viewingMinibusRegions(
