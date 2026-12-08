@@ -144,10 +144,10 @@ function cleanMinibusTc(raw: string): string {
   s = s.replace(/([路道街段線行西東南北)])\s*近+\s*/g, "$1, ");
   s = s.replace(/\s+近+\s*/g, ", ");
   s = s.replace(
-    /外(?:的)?(?=\s*(?:現有)?(?:九巴\w+)?(?:迴旋處)?(?:巴士|巴\u2F20)?(?:停車灣|停車處|站|灣))/g,
+    /(?:對面|外)(?:的)?(?=\s*(?:現有)?(?:九巴\w+)?(?:迴旋處)?(?:巴士|巴\u2F20)?(?:停車灣|停車處|站|灣))/g,
     "",
   );
-  s = s.replace(/外(?=\s*[)(,，\s]|$)/g, "");
+  s = s.replace(/(?:對面|外)(?=\s*[)(,，\s]|$)/g, "");
   s = s.replace(/\s*[,，]\s*/g, ", ");
   s = s.replace(/(?:,\s*){2,}/g, ", ");
   s = s.replace(/\s{2,}/g, " ");
@@ -156,10 +156,14 @@ function cleanMinibusTc(raw: string): string {
 
 function cleanMinibusEn(raw: string): string {
   let s = toHalfwidth(raw).trim();
-  s = s.replace(/^\s*(?:near|naer|outside|oustide)\s+/i, "");
-  s = s.replace(/,\s*\b(?:near|naer|outside|oustide)\b\s+/gi, ", ");
-  s = s.replace(/\s*\(\s*\b(?:near|naer|outside|oustide)\b\s+([^)]+?)\s*\)/gi, ", $1");
-  s = s.replace(/(?:\s+|-)\b(?:near|naer|outside|oustide)\b\s+/gi, ", ");
+  // Handles stacked prepositions like "Near opposite of Sing Woo Building"
+  s = s.replace(/^(?:\s*(?:near|naer|outside|oustide|opposite?(?:\s+(?:to|of))?|opp\.?)\s+)+/i, "");
+  s = s.replace(/,\s*(?:\b(?:near|naer|outside|oustide|opposite?(?:\s+(?:to|of))?|opp\.?)\s+)+/gi, ", ");
+  s = s.replace(
+    /\s*\(\s*(?:\b(?:near|naer|outside|oustide|opposite?(?:\s+(?:to|of))?|opp\.?)\s+)+([^)]+?)\s*\)/gi,
+    ", $1",
+  );
+  s = s.replace(/(?:\s+|-)(?:\b(?:near|naer|outside|oustide|opposite?(?:\s+(?:to|of))?|opp\.?)\s+)+/gi, ", ");
   s = s.replace(/\s*,\s*/g, ", ");
   s = s.replace(/(?:,\s*){2,}/g, ", ");
   s = s

@@ -334,7 +334,8 @@ automatically before `dev` and `build`, compiling both YAML files into
 gitignored `web/app/generated/{minibus,bus}-overrides.json`. See
 [docs/DATA.md](docs/DATA.md#manual-overrides) for the stop-naming priority rules
 (MTR station first, then street + iconic landmark; avoid `近`/`near`,
-`外`/`outside`, fullwidth alphanumerics, and lay-by/engineering phrasing) and
+`外`/`outside`, `對面`/`opposite`, fullwidth alphanumerics, and
+lay-by/engineering phrasing) and
 [docs/minibus-overrides-review.md](docs/minibus-overrides-review.md) for the
 full original-vs-overridden comparison table.
 

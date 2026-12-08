@@ -849,13 +849,14 @@ When writing manual stop-name overrides, follow this naming priority:
    street name. When an iconic building, estate, or landmark sits close to that
    street, include it alongside the street name (for example, `太祥街, 翠湖台` /
    `Tai Cheung Street, Tsui Woo Terrace`). Avoid `近` / `near`, `外` / `outside`,
-   verbose road-engineering or lay-by phrasing (`介乎…之間`, `巴士停車灣`,
-   `避車處`, `停車處`, `門牌`, `交界`, `東/西/南/北行線`), and fullwidth digits
-   or letters. At runtime, `web/app/stop-name.ts` also strips `近` / `near` and
-   `外` / `outside`, normalizes fullwidth characters, and title-cases ALL-CAPS
-   road names on raw minibus feed names across the map, stop sheet, and
-   route-details checkpoints. See [minibus-overrides-review.md](minibus-overrides-review.md)
-   for the full original-vs-overridden comparison table.
+   `對面` / `opposite`, verbose road-engineering or lay-by phrasing (`介乎…之間`,
+   `巴士停車灣`, `避車處`, `停車處`, `門牌`, `交界`, `東/西/南/北行線`), and
+   fullwidth digits or letters. At runtime, `web/app/stop-name.ts` also strips
+   `近` / `near`, `外` / `outside`, and `對面` / `opposite`, normalizes fullwidth
+   characters, and title-cases ALL-CAPS road names on raw minibus feed names
+   across the map, stop sheet, and route-details checkpoints. See
+   [minibus-overrides-review.md](minibus-overrides-review.md) for the full
+   original-vs-overridden comparison table.
 
 Note that many malls, estates, and buildings in Hong Kong have no official
 Chinese name at all (for example, `D2 Place`, `Imperial Kennedy`, `MegaBox`,

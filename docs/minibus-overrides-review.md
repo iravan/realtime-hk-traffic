@@ -2,131 +2,42 @@
 
 Full glanceable comparison of all **315** entries in [minibus-overrides.yaml](../web/data/minibus-overrides.yaml) against [stops-minibus.json](../server/data/stops-minibus.json).
 
-- **Updated:** 0
-- **Newly added:** 108
-- **Unchanged:** 207
+- **Updated:** 19
+- **Newly added:** 0
+- **Unchanged:** 296
 
 > **Note on English place names in `name_tc`:** Some places in Hong Kong have no official Chinese name at all (e.g., `D2 Place`, `Imperial Kennedy`, `MegaBox`, `Skypark`, `YOHO Midtown`, `NOVO LAND`, `TKO Gateway`, `One Bay East`, `Park Yoho`, `Savannah`, `Monterey Place`, `Miami Quay I`). Their `name_tc` entries intentionally keep the English landmark name alongside the Chinese street name (e.g., `長義街, D2 Place`, `卑路乍街, Imperial Kennedy`) instead of dropping the landmark or inventing a Chinese name.
 
-## 1. Updated Overrides (0)
+## 1. Updated Overrides (19)
 
 | Stop ID | Routes | Original (Feed) | Previous Override | New `name_tc` | New `name_en` |
 | --- | --- | --- | --- | --- | --- |
+| `minibus:20013839` | 22A, 90A | 海濱道, One Bay East對面 Hoi Bun Road, Opposite One Bay East | 海濱道, One Bay East對面 / Hoi Bun Road, Opposite One Bay East | 海濱道, One Bay East | Hoi Bun Road, One Bay East |
+| `minibus:20017952` | 20S | 馬窩路北行新峰花園二期對面(燈柱編號 EA7771前) Ma Wo Road North Bound, opposite to Classical Garden Phase 2 (Lamppost EA7771 Front) | 馬窩路, 新峰花園二期對面 / Ma Wo Road, Opposite Classical Garden Phase 2 | 馬窩路, 新峰花園二期 | Ma Wo Road, Classical Garden Phase 2 |
+| `minibus:20021384` | 88, 88A | 彩虹道東行線盛景工業大廈對面(近燈柱AA6798) Choi Hung Road eastbound opposite to Shing King Industrial Building (near L/P AA6798) | 彩虹道, 盛景工業大廈對面 / Choi Hung Road, Opposite Shing King Industrial Building | 彩虹道, 盛景工業大廈 | Choi Hung Road, Shing King Industrial Building |
+| `minibus:20022108` | 52B | 沙頭角公路–龍躍頭段近燈柱CD1667號(逸峯對面) Sha Tau Kok Road – Lung Yeuk Tau near L/P CD1667 (opposite Green Code) | 沙頭角公路－龍躍頭段, 逸峯對面 / Sha Tau Kok Road (Lung Yeuk Tau), Opposite Green Code | 沙頭角公路－龍躍頭段, 逸峯 | Sha Tau Kok Road (Lung Yeuk Tau), Green Code |
+| `minibus:20023431` | 40A | 欣寶路, NOVO LAND對面 Yan Po Road, opposite to NOVO LAND | 欣寶路, NOVO LAND對面 / Yan Po Road, Opposite NOVO LAND | 欣寶路, NOVO LAND | Yan Po Road, NOVO LAND |
+| `minibus:20015087` | 76B | 曉光街曉麗苑對面近燈柱 AB3148 Hiu Kwong Street opposite Hiu Lai Court near L/P AB3148 | 曉光街, 曉麗苑對面 / Hiu Kwong Street, Opposite Hiu Lai Court | 曉光街, 曉麗苑 | Hiu Kwong Street, Hiu Lai Court |
+| `minibus:20020175` | 76A | 連德道康華苑對面近燈柱 AA6583 Lin Tak Road opposite Hong Wah Court near L/P AA6583 | 連德道, 康華苑對面 / Lin Tak Road, Opposite Hong Wah Court | 連德道, 康華苑 | Lin Tak Road, Hong Wah Court |
+| `minibus:20013838` | 22A, 68, 90B | 海濱道, 香港綠景NEO對面 Hoi Bun Road, Opposite to Hong Kong LVGEM NEO | 海濱道, 綠景NEO對面 / Hoi Bun Road, Opposite LVGEM NEO | 海濱道, 綠景NEO | Hoi Bun Road, LVGEM NEO |
+| `minibus:20013835` | 22A | 海濱道門牌 139 號對面 Hoi Bun Road opposite to House No. 139 | 海濱道139號對面 / Opposite 139 Hoi Bun Road | 海濱道139號 | 139 Hoi Bun Road |
+| `minibus:20015882` | 27A | 科技大道西北行門牌1號對面 Science Park West Avenue northbound opposite House No.1 | 科技大道西, 香港科學園對面 / Science Park West Avenue, Opposite Hong Kong Science Park | 科技大道西, 香港科學園 | Science Park West Avenue, Hong Kong Science Park |
+| `minibus:20001516` | 61S | 獅子山隧道公路新田圍邨對面的巴士停車灣 Bus lay-by at Lion Rock Tunnel Road opposite Sun Tin Wai Estate. | 獅子山隧道公路, 新田圍邨對面 / Lion Rock Tunnel Road, Opposite Sun Tin Wai Estate | 獅子山隧道公路, 新田圍邨 | Lion Rock Tunnel Road, Sun Tin Wai Estate |
+| `minibus:20002073` | 302, 308M | 青山公路-青龍頭段深井公眾碼頭對面的停車灣 Castle Peak Road - Tsing Lung Tau at the lay-by opposite to Sham Tseng Public Pier | 青山公路－青龍頭段, 深井公眾碼頭對面 / Castle Peak Road (Tsing Lung Tau), Opposite Sham Tseng Public Pier | 青山公路－青龍頭段, 深井公眾碼頭 | Castle Peak Road (Tsing Lung Tau), Sham Tseng Public Pier |
+| `minibus:20020495` | 96, 96M |  青山公路-青龍頭深井公眾碼頭對面停車處 Castle Peak Road-Tsing Lung Tau at the lay-by opposite to Sham Tseng Public Pier | 青山公路－青龍頭段, 深井公眾碼頭對面 / Castle Peak Road (Tsing Lung Tau), Opposite Sham Tseng Public Pier | 青山公路－青龍頭段, 深井公眾碼頭 | Castle Peak Road (Tsing Lung Tau), Sham Tseng Public Pier |
+| `minibus:20004186` | 58M | 數碼港道數碼港商場停車處對面 The layby at Cyberport Road opposite to The Arcade, Cyberport | 數碼港道, 數碼港商場對面 / Cyberport Road, Opposite The Arcade, Cyberport | 數碼港道, 數碼港商場 | Cyberport Road, The Arcade, Cyberport |
+| `minibus:20009736` | 58 | 數碼港道數碼港商場停車處對面 The layby at Cyberport Road opposite to The Arcade, Cyberport | 數碼港道, 數碼港商場對面 / Cyberport Road, Opposite The Arcade, Cyberport | 數碼港道, 數碼港商場 | Cyberport Road, The Arcade, Cyberport |
+| `minibus:20015735` | 68K | 車公廟路, 新翠邨新明樓對面的巴士停車灣 Che Kung Miu Road, bus lay-by opposite to Sun Ming House Sun Chui Estate | 車公廟路, 新翠邨新明樓對面 / Che Kung Miu Road, Opposite Sun Ming House, Sun Chui Estate | 車公廟路, 新翠邨新明樓 | Che Kung Miu Road, Sun Ming House, Sun Chui Estate |
+| `minibus:20015736` | 68K | 車公廟路, 李屋新村對面的巴士停車灣 Che Kung Miu Road, bus lay-by opposite to Lei Uk San Tsuen | 車公廟路, 李屋新村對面 / Che Kung Miu Road, Opposite Lei Uk San Tsuen | 車公廟路, 李屋新村 | Che Kung Miu Road, Lei Uk San Tsuen |
+| `minibus:20015989` | 80 | 荃錦公路近寶雲滙的巴士停車灣對面 Route Twisk opposite to the bus lay-by near The Cliveden | 荃錦公路, 寶雲滙對面 / Route Twisk, Opposite The Cliveden | 荃錦公路, 寶雲滙 | Route Twisk, The Cliveden |
+| `minibus:20020268` | 403X | 石排街停車灣(石梨街網球場對面) Layby on Shek Pai Street opposite to Shek Lei Street Tennis Court | 石排街, 石梨街網球場對面 / Shek Pai Street, Opposite Shek Lei Street Tennis Court | 石排街, 石梨街網球場 | Shek Pai Street, Shek Lei Street Tennis Court |
 
-## 2. Newly Added Overrides (108)
+## 2. Newly Added Overrides (0)
 
 | Stop ID | Routes | Original (Feed) | New `name_tc` | New `name_en` |
 | --- | --- | --- | --- | --- |
-| `minibus:20000907` | 78 | 深旺道匯豐中心外巴士灣 Sham Mong Road bus layby outside HSBC Centre | 港鐵奧運站 | Olympic Station |
-| `minibus:20002120` | 403, 61S | 沙角街近沙角邨的停車灣 Layby on Sha Kok Street outside Sha Kok Estate | 港鐵沙田圍站 | Sha Tin Wai Station |
-| `minibus:20007219` | 33A | 龍蟠街北行線龍蟠苑外現有巴士站 Lung Poon Street, outside Lung Poon Court bus stop (Drop-off Only) | 港鐵鑽石山站 | Diamond Hill Station |
-| `minibus:20015718` | 68K | 車公廟路, 秦石邨外的巴士停車灣 Che Kung Miu Road, bus lay-by outside Chun Shek Estate | 港鐵車公廟站 | Che Kung Temple Station |
-| `minibus:20015737` | 68K | 車公廟路, 秦石邨對面的巴士停車灣 Che Kung Miu Road, bus lay-by opposite to Chun Shek Estate | 港鐵車公廟站 | Che Kung Temple Station |
-| `minibus:20018776` | 116 | 寶邑路將軍澳站對面的巴士停車灣 Bus lay-by on Po Yap Road opposite to Tseung Kwan O Station | 港鐵將軍澳站 | Tseung Kwan O Station |
-| `minibus:20022740` | 88 | 世運道西行線近宋王臺遊樂場停車灣 Olympic Avenue westbound, near Sung Wong Toi Playground | 港鐵宋皇臺站 | Sung Wong Toi Station |
-| `minibus:20002256` | 804, 808, 808P | 小瀝源路, 介乎廣善街與沙田圍路之間的巴士停車灣 Bus lay-by on Siu Lei Yuen Road between Kwong Sin Street and Sha Tin Wai Road | 小瀝源路, 綠怡雅苑 | Siu Lek Yuen Road, Greenhill Villa |
-| `minibus:20007224` | 12A, 12B | 亞皆老街介乎新填地街與上海街 Argyle Street between Reclamation Street and Shanghai Street | 亞皆老街, 新填地街 | Argyle Street, Reclamation Street |
-| `minibus:20011567` | 35M | 東勝道介乎崇文街與香港仔大道 Tung Sing Road between Tsung Man Street and Aberdeen Main Road | 東勝道, 崇文街 | Tung Sing Road, Tsung Man Street |
-| `minibus:20000003` | 49S | 駱克道, 馬師道以東 Lockhart Road, East of Marsh Road | 駱克道, 馬師道 | Lockhart Road, Marsh Road |
-| `minibus:20000021` | 69X | 駱克道, 馬師道以東 Lockhart Road, East Of Marsh Road | 駱克道, 馬師道 | Lockhart Road, Marsh Road |
-| `minibus:20000013` | 22, 22S | 薄扶林道山道天橋以西巴士停車處西端 Pok Fu Lam Road western end of bus bay west of Hill Road flyover | 薄扶林道, 香港大學百周年校園 | Pok Fu Lam Road, HKU Centennial Campus |
-| `minibus:20000704` | 27M, 28MS | 美善同道, 落山道以北 Maidstone Road, North Of Lok Shan Road | 美善同道, 落山道 | Maidstone Road, Lok Shan Road |
-| `minibus:20011369` | 61 | 亞皆老街, 科發道以東 Argyle Street, west of Forfar Road | 亞皆老街, 播道醫院 | Argyle Street, Evangel Hospital |
-| `minibus:20013463` | 81, 82, 82M | 二陂圳路老圍路以西的停車灣 Yi Pei Chun Road at the layby west of junction with Lo Wai Road | 二陂圳路, 東普陀 | Yi Pei Chun Road, Tung Po To |
-| `minibus:20013465` | 81, 82, 82M | 二陂圳路老圍路以西的停車灣 Yi Pei Chun Road at the layby west of junction with Lo Wai Road | 二陂圳路, 東普陀 | Yi Pei Chun Road, Tung Po To |
-| `minibus:20020273` | 88B | 青衣鄉事會路與涌美路交界以南青衣鄉事會路巴士避車處 Tsing Yi Heung Sze Wui Road at the bus layby south of its junction with Chung Mei Road | 青衣鄉事會路, 青衣工業中心 | Tsing Yi Heung Sze Wui Road, Tsing Yi Industrial Centre |
-| `minibus:20001521` | 62K | 樂林路西行線, 近樂林路及松頭下路交界 Lok Lam Road Westbound, near Junction Of Lok Lam Road And Tsung Tau Ha Road | 樂林路, 松頭下路 | Lok Lam Road, Tsung Tau Ha Road |
-| `minibus:20001523` | 62K | 樂林路及樂葵徑交界 Lok Lam Road, Junction With Lok Kwai Path | 樂林路, 樂葵徑 | Lok Lam Road, Lok Kwai Path |
-| `minibus:20001524` | 62K | 樂林路東行線, 近樂林路及松頭下路交界 Lok Lam Road Eastbound, near Junction Of Lok Lam Road And Tsung Tau Ha Road | 樂林路, 松頭下路 | Lok Lam Road, Tsung Tau Ha Road |
-| `minibus:20002145` | 302 | 葵涌道近禾葵里的交界處 Kwai Chung Road near its junction with Wo Kwai Lane | 葵涌道, 禾葵里 | Kwai Chung Road, Wo Kwai Lane |
-| `minibus:20002222` | 610S | 海防道及樂道交界 Haiphong Road, Junction With Lock Road | 海防道, 樂道 | Haiphong Road, Lock Road |
-| `minibus:20002799` | 54 | 摩星嶺道與域多利道交界 Junction of Mt. Davis Road and Victoria Road | 摩星嶺道, 域多利道 | Mount Davis Road, Victoria Road |
-| `minibus:20010327` | 404M | 葵喜街, 與其近永立街的交界 Kwai Hei Street, junction with Wing Lap Street | 葵喜街, 永立街 | Kwai Hei Street, Wing Lap Street |
-| `minibus:20011259` | 5 | 大坑道, 黃泥涌峽道交界 Tai Hang Road, junction with Wong Nai Chung Gap Road | 大坑道, 黃泥涌峽道 | Tai Hang Road, Wong Nai Chung Gap Road |
-| `minibus:20016078` | 96B, 96C, 96M | 青山公路-荃灣段近安育路交界 Castle Peak Road-Tsuen Wan near junction with On Yuk Road | 青山公路－荃灣段, 安育路 | Castle Peak Road (Tsuen Wan), On Yuk Road |
-| `minibus:20017040` | 70 | 海帆道近其與海輝道交界處 Hoi Fan Road near its junction with Hoi Fai Road | 海帆道, 海輝道 | Hoi Fan Road, Hoi Fai Road |
-| `minibus:20020497` | 302 |  近葵涌道與大連排道交界 Kwai Chung Road near its junction with Tai Lin Pai Road | 葵涌道, 大連排道 | Kwai Chung Road, Tai Lin Pai Road |
-| `minibus:20013828` | 22A, 22M | 康寧道門牌 60 號外 Hong Ning Road outside House No. 60 | 康寧道60號 | 60 Hong Ning Road |
-| `minibus:20013832` | 22A | 開源道門牌 60 號外 Hoi Yuen Road outside House No. 60 | 開源道, 駱駝漆大廈 | Hoi Yuen Road, Camelpaint Building |
-| `minibus:20013837` | 22A | 開源道門牌 60 號外 Hoi Yuen Road outside House No. 60 | 開源道, 駱駝漆大廈 | Hoi Yuen Road, Camelpaint Building |
-| `minibus:20020170` | 22A | 開源道門牌 50 號外 Hoi Yuen Road outside House No. 50 | 開源道, 利寶時中心 | Hoi Yuen Road, Lemmi Centre |
-| `minibus:20013835` | 22A | 海濱道門牌 139 號對面 Hoi Bun Road opposite to House No. 139 | 海濱道139號對面 | Opposite 139 Hoi Bun Road |
-| `minibus:20015733` | 68K | 田心街, 雲疊花園外(門牌17號) Tin Sam Street, outside Carado Garden (House No. 17) | 田心街, 雲疊花園 | Tin Sam Street, Carado Garden |
-| `minibus:20015877` | 27A | 科技大道西南行門牌1號外 Science Park West Avenue southbound outside House No.1 | 科技大道西, 香港科學園 | Science Park West Avenue, Hong Kong Science Park |
-| `minibus:20015882` | 27A | 科技大道西北行門牌1號對面 Science Park West Avenue northbound opposite House No.1 | 科技大道西, 香港科學園對面 | Science Park West Avenue, Opposite Hong Kong Science Park |
-| `minibus:20020029` | 89A, 89B | 安秀道西行門牌20號 On Sau Road westbound outside House No. 20 | 安秀道, 安泰邨錦泰樓 | On Sau Road, Kam Tai House, On Tai Estate |
-| `minibus:20020492` | 28A | 廣福道東行門牌73號外的巴士停車灣 Kwong Fuk Road eastbound bus lay-by outside House No. 73 | 廣福道, 寶鄉街 | Kwong Fuk Road, Po Heung Street |
-| `minibus:20022673` | 74 | 西洋菜南街,門牌216號外 Sai Yeung Choi Street South, outside House No. 216 | 西洋菜南街216號 | 216 Sai Yeung Choi Street South |
-| `minibus:20001218` | 20B, 20C, 20E, 20K, 20M, 20P, 20R, 26 | 汀角路西行, 近救恩書院的巴士停車灣 Ting Kok Road, westbound bus lay-by near Kau Yan College | 汀角路, 救恩書院 | Ting Kok Road, Kau Yan College |
-| `minibus:20001227` | 26, 805S, 808, 811S | 恆康街, 馬鞍山運動場外的巴士停車灣 Hang Hong Street bus lay-by outside Ma On Shan Sports Ground | 恆康街, 馬鞍山運動場 | Hang Hong Street, Ma On Shan Sports Ground |
-| `minibus:20001455` | 501A, 501C, 52A, 52K, 54A, 54K, 55K, 56A | 和滿街小巴總站 (和滿街公共小型巴士(專線)停車處) Wo Mun Street Public Light Bus Terminus (Wo Mun Street Public Light Bus (Scheduled) Service Terminus) | 和滿街小巴總站 | Wo Mun Street Minibus Terminus |
-| `minibus:20001476` | 55K | 馬會道東行線神召會幼稚園對開巴士停車處 Jockey Club Road (eastbound), the bus layby outside The Fanling Assemblies of God Kindergarten | 馬會道, 神召會幼稚園 | Jockey Club Road, Fanling Assemblies of God Kindergarten |
-| `minibus:20001506` | 60K, 814 | 源禾路, 近沙田運動場外的巴士停車灣 Bus lay-by on Yuen Wo Road outside Sha Tin Sports Ground | 源禾路, 沙田運動場 | Yuen Wo Road, Sha Tin Sports Ground |
-| `minibus:20001507` | 60K, 62K | 源禾路, 沙田賽馬會泳池外的巴士停車灣 Bus lay-by on Yuen Wo Road outside Sha Tin Jockey Club Swimming Pool | 源禾路, 沙田賽馬會泳池 | Yuen Wo Road, Sha Tin Jockey Club Swimming Pool |
-| `minibus:20001516` | 61S | 獅子山隧道公路新田圍邨對面的巴士停車灣 Bus lay-by at Lion Rock Tunnel Road opposite Sun Tin Wai Estate. | 獅子山隧道公路, 新田圍邨對面 | Lion Rock Tunnel Road, Opposite Sun Tin Wai Estate |
-| `minibus:20001518` | 60C, 60K, 62K, 814 | 源禾路,瀝源邨外的巴士停車灣 Bus lay-by on Yuen Wo Road outside Lek Yuen Estate | 源禾路, 瀝源邨 | Yuen Wo Road, Lek Yuen Estate |
-| `minibus:20001671` | 403A, 403X, 406, 86, 86M | 大白田街近石蔭東邨蔭恆樓的巴士停車灣 Bus Bay on Tai Pak Tin Street near Yam Heng House of Shek Yam East Estate | 大白田街, 石蔭東邨蔭恆樓 | Tai Pak Tin Street, Yam Heng House, Shek Yam East Estate |
-| `minibus:20001672` | 403A, 410, 86, 86M | 石排街安蔭邨盛蔭樓外的巴士停車灣 Bus Bay on Shek Pai Street outside Shing Yam House of On Yam Estate | 石排街, 安蔭邨盛蔭樓 | Shek Pai Street, Shing Yam House, On Yam Estate |
-| `minibus:20002126` | 403A | 石排街近安蔭邨盛蔭樓的巴士停車灣 Bus Bay on Shek Pai Street near Shing Yam House of On Yam Estate | 石排街, 安蔭邨盛蔭樓 | Shek Pai Street, Shing Yam House, On Yam Estate |
-| `minibus:20001862` | 403, 403A, 403P, 403X, 94, 94A | 和宜合道近梨樹路的巴士停車灣 Bus bay on Wo Yi Hop Road near Lei Shu Road | 和宜合道, 梨樹路 | Wo Yi Hop Road, Lei Shu Road |
-| `minibus:20002073` | 302, 308M | 青山公路-青龍頭段深井公眾碼頭對面的停車灣 Castle Peak Road - Tsing Lung Tau at the lay-by opposite to Sham Tseng Public Pier | 青山公路－青龍頭段, 深井公眾碼頭對面 | Castle Peak Road (Tsing Lung Tau), Opposite Sham Tseng Public Pier |
-| `minibus:20020495` | 96, 96M |  青山公路-青龍頭深井公眾碼頭對面停車處 Castle Peak Road-Tsing Lung Tau at the lay-by opposite to Sham Tseng Public Pier | 青山公路－青龍頭段, 深井公眾碼頭對面 | Castle Peak Road (Tsing Lung Tau), Opposite Sham Tseng Public Pier |
-| `minibus:20002141` | 403A, 406 | 大白田街石蔭邨勇石樓對出的巴士停車灣 Bus Bay on Tai Pak Tin Street near Shek Yam Estate Yung Shek House | 大白田街, 石蔭邨勇石樓 | Tai Pak Tin Street, Yung Shek House, Shek Yam Estate |
-| `minibus:20002260` | 804, 812 | 田心街, 田心村外的巴士停車灣 Bus lay-by on Tin Sam Street outside Tin Sam Village | 田心街, 田心村 | Tin Sam Street, Tin Sam Village |
-| `minibus:20015734` | 68K | 田心街, 田心村外的巴士停車灣 Tin Sam Street, bus lay-by outside Tin Sam Village | 田心街, 田心村 | Tin Sam Street, Tin Sam Village |
-| `minibus:20002262` | 804 | 小瀝源路, 近沙田圍路的巴士停車灣 Bus lay-by on Siu Lei Yuen Road near Sha Tin Wai Road | 小瀝源路, 沙田圍路 | Siu Lek Yuen Road, Sha Tin Wai Road |
-| `minibus:20002663` | 403A, 403X, 86, 86A, 86M | 梨木道寧峰苑對出的停車灣 Layby on Lei Muk Road outside Ning Fung Court | 梨木道, 寧峰苑 | Lei Muk Road, Ning Fung Court |
-| `minibus:20002841` | 28K, 28S, 814 | 樂信徑迴旋處巴士停車灣 Bus lay-by at Lok Shun Path roundabout | 樂信徑, 落路下村 | Lok Shun Path, Lok Lo Ha Village |
-| `minibus:20015709` | 811, 811A | 樂信徑迴旋處巴士灣 Bus lay-by at Lok Shun Path roundabout | 樂信徑, 落路下村 | Lok Shun Path, Lok Lo Ha Village |
-| `minibus:20003166` | 403X, 481B | 美田路北行海福花園外的巴士停車灣 Bus Bay on Mei Tin Road northbound outside Holford Garden | 美田路, 海福花園 | Mei Tin Road, Holford Garden |
-| `minibus:20003167` | 403X, 481B, 63S | 美田路大圍街市外的巴士停車灣 Bus Bay outside Tai Wai Market, Mei Tin Road | 美田路, 大圍街市 | Mei Tin Road, Tai Wai Market |
-| `minibus:20004186` | 58M | 數碼港道數碼港商場停車處對面 The layby at Cyberport Road opposite to The Arcade, Cyberport | 數碼港道, 數碼港商場對面 | Cyberport Road, Opposite The Arcade, Cyberport |
-| `minibus:20009736` | 58 | 數碼港道數碼港商場停車處對面 The layby at Cyberport Road opposite to The Arcade, Cyberport | 數碼港道, 數碼港商場對面 | Cyberport Road, Opposite The Arcade, Cyberport |
-| `minibus:20004557` | 58, 58M | 數碼港道數碼港商場停車處外 The layby at Cyberport Road outside The Arcade, Cyberport | 數碼港道, 數碼港商場 | Cyberport Road, The Arcade, Cyberport |
-| `minibus:20004218` | 804 | 沙田圍路小瀝源警署外的巴士停車灣 Bus lay-by on Sha Tin Wai Road outside Siu Lek Yuen Police Station | 沙田圍路, 小瀝源警署 | Sha Tin Wai Road, Siu Lek Yuen Police Station |
-| `minibus:20006601` | 60C, 62K | 源禾路,禾輋邨外的巴士停車灣 Bus lay-by on Yuen Wo Road outside Wo Che Estate | 源禾路, 禾輋邨 | Yuen Wo Road, Wo Che Estate |
-| `minibus:20006627` | 61S | 樂信徑駿景園外的巴士停車灣 Bus lay-by at Lok Shun Path outside Royal Ascot | 樂信徑, 駿景園 | Lok Shun Path, Royal Ascot |
-| `minibus:20010669` | 61S | 樂信徑駿景園外的巴士停車灣 Bus lay-by at Lok Shun Path outside Royal Ascot | 樂信徑, 駿景園 | Lok Shun Path, Royal Ascot |
-| `minibus:20007218` | 501A | 華明路南行和興村外的巴士停車灣 The bus layby on Wah Ming Road southbound near Wo Hing Tsuen | 華明路, 和興村 | Wah Ming Road, Wo Hing Tsuen |
-| `minibus:20008090` | 403X | 石排街近安足街的停車灣 Layby on Shek Pai Street near On Chuk Street | 石排街, 安足街 | Shek Pai Street, On Chuk Street |
-| `minibus:20008096` | 403A | 大白田街近石籬聖若望天主教小學的巴士停車灣 Bus Bay on Tai Pak Tin Street near Shek Lei St. John's Catholic Primary School | 大白田街, 石籬聖若望小學 | Tai Pak Tin Street, Shek Lei St. John's Catholic Primary School |
-| `minibus:20009274` | 804 | 沙田圍路牛皮沙村外的巴士停車灣 Bus lay-by on Sha Tin Wai Road outside Ngau Pei Sha Village | 沙田圍路, 牛皮沙村 | Sha Tin Wai Road, Ngau Pei Sha Village |
-| `minibus:20011946` | 81, 81M, 82, 82M, 94 | 石圍角路石圍角巴士總站對面的停車灣 Shek Wai Kok Road at the layby opposite Shek Wai Kok Bus Terminus | 石圍角路, 石圍角邨石葵樓 | Shek Wai Kok Road, Shek Kwai House, Shek Wai Kok Estate |
-| `minibus:20012416` | 79M | 沙田坳道北行線龍逸樓外巴士停車灣 Shatin Pass Road northbound at the bus bay outside Lung Yat House | 沙田坳道, 龍逸樓 | Shatin Pass Road, Lung Yat House |
-| `minibus:20013563` | 82 | 石圍角路石荷樓外的停車灣 Shek Wai Kok Road at the layby outside Shek Ho House | 石圍角路, 石荷樓 | Shek Wai Kok Road, Shek Ho House |
-| `minibus:20015627` | 116 | 寶邑路將軍澳中心對面的停車灣 Bus lay-by on Po Yap Road opposite to Park Central | 寶邑路, 入境事務處總部 | Po Yap Road, Immigration Headquarters |
-| `minibus:20015711` | 811, 811A, 811P | 樂景街銀禧花園外的九巴88K巴士停車灣 Lok King Street KMB 88K bus lay-by outside Jubilee Garden | 樂景街, 銀禧花園 | Lok King Street, Jubilee Garden |
-| `minibus:20015716` | 68K | 白鶴汀街, 近帝都酒店外的巴士停車灣 Pak Hok Ting Street, bus lay-by outside Royal Park Hotel | 白鶴汀街, 帝都酒店 | Pak Hok Ting Street, Royal Park Hotel |
-| `minibus:20015717` | 68K | 獅子山隧道公路沙田中央公園外的巴士停車灣 Lion Rock Tunnel Road, bus lay-by Outside Sha Tin Central Park | 獅子山隧道公路, 香港文化博物館 | Lion Rock Tunnel Road, Hong Kong Heritage Museum |
-| `minibus:20015719` | 68K | 車公廟路, 李屋新村外的巴士停車灣 Che Kung Miu Road, bus lay-by outside Lei Uk San Tsuen | 車公廟路, 李屋新村 | Che Kung Miu Road, Lei Uk San Tsuen |
-| `minibus:20015735` | 68K | 車公廟路, 新翠邨新明樓對面的巴士停車灣 Che Kung Miu Road, bus lay-by opposite to Sun Ming House Sun Chui Estate | 車公廟路, 新翠邨新明樓對面 | Che Kung Miu Road, Opposite Sun Ming House, Sun Chui Estate |
-| `minibus:20015736` | 68K | 車公廟路, 李屋新村對面的巴士停車灣 Che Kung Miu Road, bus lay-by opposite to Lei Uk San Tsuen | 車公廟路, 李屋新村對面 | Che Kung Miu Road, Opposite Lei Uk San Tsuen |
-| `minibus:20015739` | 68K | 沙田正街, 希爾頓中心外的巴士停車灣 Sha Tin Central Street, bus lay-by outside Hilton Centre | 沙田正街, 希爾頓中心 | Sha Tin Central Street, Hilton Plaza |
-| `minibus:20015740` | 68K | 橫壆街, 好運中心外的巴士停車灣 Wang Pok Street, bus lay-by outside Lucky Plaza | 橫壆街, 好運中心 | Wang Pok Street, Lucky Plaza |
-| `minibus:20015776` | 811K | 火炭駿洋邨公共運輸停車灣 Fo Tan Chun Yeung Estate Public Transport Lay-bys | 火炭駿洋邨 | Chun Yeung Estate, Fo Tan |
-| `minibus:20015989` | 80 | 荃錦公路近寶雲滙的巴士停車灣對面 Route Twisk opposite to the bus lay-by near The Cliveden | 荃錦公路, 寶雲滙對面 | Route Twisk, Opposite The Cliveden |
-| `minibus:20015992` | 80 | 荃錦公路近寶雲滙的巴士停車灣 Route Twisk at the bus lay-by near The Cliveden | 荃錦公路, 寶雲滙 | Route Twisk, The Cliveden |
-| `minibus:20016005` | 96 | 沙咀道近享成街的停車灣 Sha Tsui Road layby near Heung Shing Street | 沙咀道, 享成街 | Sha Tsui Road, Heung Shing Street |
-| `minibus:20016728` | 86A | 安足街安蔭邨澤蔭樓外停車處 On Chuk Street at the lay-by outside Chak Yam House, On Yam Estate | 安足街, 安蔭邨澤蔭樓 | On Chuk Street, Chak Yam House, On Yam Estate |
-| `minibus:20016739` | 86M | 青山公路-葵涌段近耀榮里的停車灣 Castle Peak Road-Kwai Chung at the lay-by near Yiu Wing Lane | 青山公路－葵涌段, 耀榮里 | Castle Peak Road (Kwai Chung), Yiu Wing Lane |
-| `minibus:20018777` | 116 | 唐明街尚德邨尚信樓外的巴士停車灣 Bus lay-by on Tong Ming Street outside Sheung Tak Estate Sheung Shun House | 唐明街, 尚德邨尚信樓 | Tong Ming Street, Sheung Shun House, Sheung Tak Estate |
-| `minibus:20018778` | 116 | 唐明街尚德邨尚智樓外的巴士停車灣 Bus lay-by on Tong Ming Street outside Sheung Tak Estate Sheung Chi House | 唐明街, 尚德邨尚智樓 | Tong Ming Street, Sheung Chi House, Sheung Tak Estate |
-| `minibus:20020070` | 56K | 新娘潭路近鹿頸路的停車灣(總站) The Public Car Park at Bride's Pool Road near Luk Keng Road (Terminus) | 新娘潭路, 鹿頸 | Bride's Pool Road, Luk Keng |
-| `minibus:20020163` | 49 | 太子道東西行線四美街對面巴士停車灣 The bus layby on Prince Edward Road East westbound opposite Sze Mei Street | 太子道東, 采頤花園 | Prince Edward Road East, Rhythm Garden |
-| `minibus:20020268` | 403X | 石排街停車灣(石梨街網球場對面) Layby on Shek Pai Street opposite to Shek Lei Street Tennis Court | 石排街, 石梨街網球場對面 | Shek Pai Street, Opposite Shek Lei Street Tennis Court |
-| `minibus:20020272` | 88C, 88M | 葵青路近行人天橋巴士避車處 Kwai Tsing Road bus layby near the footbridge | 葵青路, 葵青交滙處 | Kwai Tsing Road, Kwai Tsing Interchange |
-| `minibus:20020501` | 82M | 眾安街荃灣千色匯I外停車處 Chung On Street at the lay-by outside Kolour- Tsuen Wan I | 眾安街, 荃灣千色匯I | Chung On Street, KOLOUR Tsuen Wan I |
-| `minibus:20021388` | 88A | 沐虹街南行停車灣 Muk Hung Street southbound bus lay-by | 沐虹街, 啟晴邨 | Muk Hung Street, Kai Ching Estate |
-| `minibus:20022773` | 88 | 沐虹街南行線巴士停車灣 Muk Hung Street southbound bus lay-by | 沐虹街, 啟晴邨 | Muk Hung Street, Kai Ching Estate |
-| `minibus:20021394` | 88A | 宏照道北行線鴻力工業中心外巴士停車灣 Wang Chiu Road northbound bus lay-by outside Proficient Industrial Centre | 宏照道, 鴻力工業中心 | Wang Chiu Road, Proficient Industrial Centre |
-| `minibus:20021399` | 88A | 承啟道北行啟晴邨外巴士停車灣 Shing Kai Road northbound bus lay-by outside Kai Ching Estate | 承啟道, 啟晴邨 | Shing Kai Road, Kai Ching Estate |
-| `minibus:20021582` | 508 | 寶石湖路北行線東慶學校外巴士停車處 Bus bay on Po Shek Wu Road northbound outside Tung Hing School | 寶石湖路, 東慶學校 | Po Shek Wu Road, Tung Hing School |
-| `minibus:20022009` | 68K | 車公廟路, 新翠邨外的巴士停車灣 Bus lay-by on Che Kung Miu Road outside Sun Chui Estate | 車公廟路, 新翠邨 | Che Kung Miu Road, Sun Chui Estate |
-| `minibus:20022739` | 88 | 世運道西行線近簡約公屋停車灣 Olympic Avenue westbound, near Light Public Housing | 世運道, 啟德簡約公屋 | Olympic Avenue, Kai Tak Light Public Housing |
-| `minibus:20022867` | 602, 608 | 東匯路(東行)近沙田坑巴士停車灣 The bus lay-by near Sha Tin Hang on Tung Wui Road eastbound | 東匯路, 沙田坑 | Tung Wui Road, Sha Tin Hang |
-| `minibus:20023395` | 503, 503K | 聯安街西行近聯和道的停車灣 The layby on Luen On Street westbound near Luen Wo Road | 聯安街, 聯和道 | Luen On Street, Luen Wo Road |
 
-## 3. Unchanged Overrides (207)
+## 3. Unchanged Overrides (296)
 
 | Stop ID | Routes | Original (Feed) | `name_tc` | `name_en` |
 | --- | --- | --- | --- | --- |
@@ -153,7 +64,6 @@ Full glanceable comparison of all **315** entries in [minibus-overrides.yaml](..
 | `minibus:20007465` | 65A, 65M, 806B, 806M | 安明街, 石門站外 On Ming Street, outside Shek Mun Station | 港鐵石門站 | Shek Mun Station |
 | `minibus:20013744` | 32 | 筲箕灣道,近興祥大樓 SHAU KEI WAN ROAD, near Hing Cheong Building | 太祥街, 翠湖台 | Tai Cheung Street, Tsui Woo Terrace |
 | `minibus:20013745` | 32 | 筲箕灣道,近Island Residence SHAU KEI WAN ROAD, near Island Residence | 筲箕灣道, 海晏街 | Shau Kei Wan Road, Hoi An Street |
-| `minibus:20013839` | 22A, 90A | 海濱道, One Bay East對面 Hoi Bun Road, Opposite One Bay East | 海濱道, One Bay East對面 | Hoi Bun Road, Opposite One Bay East |
 | `minibus:20013842` | 22A, 90A, 90B | 海濱道, 近One Bay East Hoi Bun Road, Near One Bay East | 海濱道, One Bay East | Hoi Bun Road, One Bay East |
 | `minibus:20013843` | 22A | 海濱道123號, 香港綠景NEO 123 Hoi Bun Road, outside Hong Kong LVGEM NEO | 海濱道123號, 綠景NEO | 123 Hoi Bun Road, LVGEM NEO |
 | `minibus:20013967` | 72, 73 | 歌和老街, 近畢架山峰Mount Beacon Tower 1 CORNWALL STREET, near Mount Beacon Tower 1 | 歌和老街, 畢架山峰第1座 | Cornwall Street, Mount Beacon Tower 1 |
@@ -195,32 +105,25 @@ Full glanceable comparison of all **315** entries in [minibus-overrides.yaml](..
 | `minibus:20016897` | 602 | 江大路, 近Kam Kwong Nepali Christian Church Kong Tai Road, Near Kam Kwong Nepali Christian Church | 江大路, 大江埔 | Kong Tai Road, Tai Kong Po |
 | `minibus:20017027` | 48S | 湖翠路, 近蝴蝶邨民政事務總署蝴蝶灣社區中心 Wu Chui Road, Near 民政事務總署蝴蝶灣社區中心, Butterfly Estate | 湖翠路, 蝴蝶灣社區中心 | Wu Chui Road, Butterfly Bay Community Centre |
 | `minibus:20017230` | 4A | 康健路, 近萬宜漁村明發樓 Hong Kin Road, Near 明發樓, Man Yee Fishermen Estate | 康健路, 萬宜漁村明發樓 | Hong Kin Road, Ming Fat House, Man Yee Fishermen Estate |
-| `minibus:20017952` | 20S | 馬窩路北行新峰花園二期對面(燈柱編號 EA7771前) Ma Wo Road North Bound, opposite to Classical Garden Phase 2 (Lamppost EA7771 Front) | 馬窩路, 新峰花園二期對面 | Ma Wo Road, Opposite Classical Garden Phase 2 |
 | `minibus:20019766` | 83B | 坪石一樓公共運輸交匯處 1/F Ping Shek Public Transport Interchange | 坪石公共運輸交匯處 (一樓) | Ping Shek Public Transport Interchange (1/F) |
 | `minibus:20020333` | 48 | Mega Box 內避車處 The layby inside Mega Box | MegaBox | MegaBox |
 | `minibus:20020527` | 78 | 東匯路, 近燈柱編號AD7102 Tung Wui Road, near Lamp Post No. AD7102 | 東匯路, 沙田坑 | Tung Wui Road, Sha Tin Hang |
-| `minibus:20021384` | 88, 88A | 彩虹道東行線盛景工業大廈對面(近燈柱AA6798) Choi Hung Road eastbound opposite to Shing King Industrial Building (near L/P AA6798) | 彩虹道, 盛景工業大廈對面 | Choi Hung Road, Opposite Shing King Industrial Building |
 | `minibus:20021713` | 86 | 承豐道, 近Miami Quay I Shing Fung Road, near Miami Quay I | 承豐道, Miami Quay I | Shing Fung Road, Miami Quay I |
-| `minibus:20022108` | 52B | 沙頭角公路–龍躍頭段近燈柱CD1667號(逸峯對面) Sha Tau Kok Road – Lung Yeuk Tau near L/P CD1667 (opposite Green Code) | 沙頭角公路－龍躍頭段, 逸峯對面 | Sha Tau Kok Road (Lung Yeuk Tau), Opposite Green Code |
 | `minibus:20022741` | 88 | 沐和街東行線停車灣(近電燈柱DF4948) Muk Wo Street westbound near Lamp Post DF4948 | 沐和街, 啟悅苑 | Muk Wo Street, Kai Yuet Court |
 | `minibus:20022900` | 40, 40A | 興貴街NOVO WALK外 Hing Kwai Street outside NOVO WALK | 興貴街, NOVO WALK | Hing Kwai Street, NOVO WALK |
 | `minibus:20023131` | 24S | 東源街, 近親海駅II Tung Yuen Street, Near The Coast Line II | 東源街, 親海駅II | Tung Yuen Street, The Coast Line II |
 | `minibus:20023135` | 24S | 東源街, 近親海駅I Tung Yuen Street, Near The Coast Line I | 東源街, 親海駅I | Tung Yuen Street, The Coast Line I |
 | `minibus:20023136` | 24S | 東源街, 近親海駅II Tung Yuen Street, Near The Coast Line II | 東源街, 親海駅II | Tung Yuen Street, The Coast Line II |
 | `minibus:20023430` | 40A | 欣寶路, NOVO LAND外 Yan Po Road, outside NOVO LAND | 欣寶路, NOVO LAND | Yan Po Road, NOVO LAND |
-| `minibus:20023431` | 40A | 欣寶路, NOVO LAND對面 Yan Po Road, opposite to NOVO LAND | 欣寶路, NOVO LAND對面 | Yan Po Road, Opposite NOVO LAND |
 | `minibus:20018742` | 32, 32A | 基利路,近南豐新邨第 3 座 GREIG ROAD, near Nam Fung Sun Chuen Block 3 | 基利路36號, 南豐新邨第3座 | 36 Greig Road, Nam Fung Sun Chuen Block 3 |
 | `minibus:20018743` | 32, 32A | 英皇道,近仁孚工業大廈 KING'S ROAD, near Zung Fu Industrial Building | 英皇道, 康山 | King's Road, Kornhill |
 | `minibus:20001572` | 803, 804, 812 | 車公廟路, 五育中學外 Che Kung Miu Road, outside Ng Yuk Secondary School | 車公廟路, 新翠邨 | Che Kung Miu Road, Sun Chui Estate |
 | `minibus:20007863` | 89A, 89B | 安茵街南行近的士站 On Yan Street, near taxi stand (near Lamp Post No. GF2596) | 安茵街, 的士站 | On Yan Street, Taxi Stand |
-| `minibus:20015087` | 76B | 曉光街曉麗苑對面近燈柱 AB3148 Hiu Kwong Street opposite Hiu Lai Court near L/P AB3148 | 曉光街, 曉麗苑對面 | Hiu Kwong Street, Opposite Hiu Lai Court |
 | `minibus:20020169` | 87 | 碧雲道南行近燈柱編號 AA 0454 Pik Wan Road southbound near Lamp Post No. AA 0454 | 碧雲道, 高俊苑 | Pik Wan Road, Ko Chun Court |
 | `minibus:20020171` | 76A | 連德道興田邨外近燈柱 AA6591 Lin Tak Road outside Hing Tin Estate near L/P AA6591 | 連德道, 興田邨 | Lin Tak Road, Hing Tin Estate |
 | `minibus:20020174` | 76A | 秀雅道近燈柱 AF0631 Sau Nga Road near L/P AF0631 | 秀雅道, 秀雅道遊樂場 | Sau Nga Road, Sau Nga Road Playground |
-| `minibus:20020175` | 76A | 連德道康華苑對面近燈柱 AA6583 Lin Tak Road opposite Hong Wah Court near L/P AA6583 | 連德道, 康華苑對面 | Lin Tak Road, Opposite Hong Wah Court |
 | `minibus:20020179` | 76B | 啟田道基孝中學外近燈柱 AB0241 Kai Tin Road outside SKH Kei Hau Secondary School near L/P AB0241 | 啟田道, 基孝中學 | Kai Tin Road, SKH Kei Hau Secondary School |
 | `minibus:20013725` | 41M | 達之路, 近禮賢會堂 TAT CHEE AVENUE, near 禮賢會堂 | 達之路, 禮賢會堂 | Tat Chee Avenue, Rhenish Church |
-| `minibus:20013838` | 22A, 68, 90B | 海濱道, 香港綠景NEO對面 Hoi Bun Road, Opposite to Hong Kong LVGEM NEO | 海濱道, 綠景NEO對面 | Hoi Bun Road, Opposite LVGEM NEO |
 | `minibus:20015411` | 36, 36A, 37, 38, 75, 76 | 青山公路－潭尾段, 近元朗菜聯聯誼會有限公司天光墟蔬菜批發市場 Castle Peak Road - Tam Mi, near 元朗菜聯聯誼會有限公司天光墟蔬菜批發市場 | 青山公路－潭尾段, 元朗蔬菜批發市場 | Castle Peak Road (Tam Mi), Yuen Long Wholesale Vegetable Market |
 | `minibus:20015412` | 36, 37, 38, 75, 76 | 青山公路－潭尾段, 近金翠軒 Castle Peak Road - Tam Mi, near 金翠軒 | 青山公路－潭尾段, 金翠軒 | Castle Peak Road (Tam Mi), Kam Chui Hin |
 | `minibus:20015423` | 75, 76 | 青山公路－新田段, 近文天祥公園 Castle Peak Road - San Tin, near 文天祥公園 | 青山公路－新田段, 文天祥公園 | Castle Peak Road (San Tin), Man Tin Cheung Park |
@@ -337,3 +240,100 @@ Full glanceable comparison of all **315** entries in [minibus-overrides.yaml](..
 | `minibus:20011624` | 32, 61 | 康山道,近康山花園第９座 KORNHILL ROAD, near Kornhill Gardens Block 9 | 港鐵太古站 | Tai Koo Station |
 | `minibus:20013712` | 33 | 英皇道,近多寶樓 KING'S ROAD, near Tor Po Mansion | 港鐵鰂魚涌站 | Quarry Bay Station |
 | `minibus:20013750` | 32 | 望隆街,近峻峰花園Ｄ座 MONG LUNG STREET, near Perfect Mount Gardens Block D | 港鐵筲箕灣站 | Shau Kei Wan Station |
+| `minibus:20000907` | 78 | 深旺道匯豐中心外巴士灣 Sham Mong Road bus layby outside HSBC Centre | 港鐵奧運站 | Olympic Station |
+| `minibus:20002120` | 403, 61S | 沙角街近沙角邨的停車灣 Layby on Sha Kok Street outside Sha Kok Estate | 港鐵沙田圍站 | Sha Tin Wai Station |
+| `minibus:20007219` | 33A | 龍蟠街北行線龍蟠苑外現有巴士站 Lung Poon Street, outside Lung Poon Court bus stop (Drop-off Only) | 港鐵鑽石山站 | Diamond Hill Station |
+| `minibus:20015718` | 68K | 車公廟路, 秦石邨外的巴士停車灣 Che Kung Miu Road, bus lay-by outside Chun Shek Estate | 港鐵車公廟站 | Che Kung Temple Station |
+| `minibus:20015737` | 68K | 車公廟路, 秦石邨對面的巴士停車灣 Che Kung Miu Road, bus lay-by opposite to Chun Shek Estate | 港鐵車公廟站 | Che Kung Temple Station |
+| `minibus:20018776` | 116 | 寶邑路將軍澳站對面的巴士停車灣 Bus lay-by on Po Yap Road opposite to Tseung Kwan O Station | 港鐵將軍澳站 | Tseung Kwan O Station |
+| `minibus:20022740` | 88 | 世運道西行線近宋王臺遊樂場停車灣 Olympic Avenue westbound, near Sung Wong Toi Playground | 港鐵宋皇臺站 | Sung Wong Toi Station |
+| `minibus:20002256` | 804, 808, 808P | 小瀝源路, 介乎廣善街與沙田圍路之間的巴士停車灣 Bus lay-by on Siu Lei Yuen Road between Kwong Sin Street and Sha Tin Wai Road | 小瀝源路, 綠怡雅苑 | Siu Lek Yuen Road, Greenhill Villa |
+| `minibus:20007224` | 12A, 12B | 亞皆老街介乎新填地街與上海街 Argyle Street between Reclamation Street and Shanghai Street | 亞皆老街, 新填地街 | Argyle Street, Reclamation Street |
+| `minibus:20011567` | 35M | 東勝道介乎崇文街與香港仔大道 Tung Sing Road between Tsung Man Street and Aberdeen Main Road | 東勝道, 崇文街 | Tung Sing Road, Tsung Man Street |
+| `minibus:20000003` | 49S | 駱克道, 馬師道以東 Lockhart Road, East of Marsh Road | 駱克道, 馬師道 | Lockhart Road, Marsh Road |
+| `minibus:20000021` | 69X | 駱克道, 馬師道以東 Lockhart Road, East Of Marsh Road | 駱克道, 馬師道 | Lockhart Road, Marsh Road |
+| `minibus:20000013` | 22, 22S | 薄扶林道山道天橋以西巴士停車處西端 Pok Fu Lam Road western end of bus bay west of Hill Road flyover | 薄扶林道, 香港大學百周年校園 | Pok Fu Lam Road, HKU Centennial Campus |
+| `minibus:20000704` | 27M, 28MS | 美善同道, 落山道以北 Maidstone Road, North Of Lok Shan Road | 美善同道, 落山道 | Maidstone Road, Lok Shan Road |
+| `minibus:20011369` | 61 | 亞皆老街, 科發道以東 Argyle Street, west of Forfar Road | 亞皆老街, 播道醫院 | Argyle Street, Evangel Hospital |
+| `minibus:20013463` | 81, 82, 82M | 二陂圳路老圍路以西的停車灣 Yi Pei Chun Road at the layby west of junction with Lo Wai Road | 二陂圳路, 東普陀 | Yi Pei Chun Road, Tung Po To |
+| `minibus:20013465` | 81, 82, 82M | 二陂圳路老圍路以西的停車灣 Yi Pei Chun Road at the layby west of junction with Lo Wai Road | 二陂圳路, 東普陀 | Yi Pei Chun Road, Tung Po To |
+| `minibus:20020273` | 88B | 青衣鄉事會路與涌美路交界以南青衣鄉事會路巴士避車處 Tsing Yi Heung Sze Wui Road at the bus layby south of its junction with Chung Mei Road | 青衣鄉事會路, 青衣工業中心 | Tsing Yi Heung Sze Wui Road, Tsing Yi Industrial Centre |
+| `minibus:20001521` | 62K | 樂林路西行線, 近樂林路及松頭下路交界 Lok Lam Road Westbound, near Junction Of Lok Lam Road And Tsung Tau Ha Road | 樂林路, 松頭下路 | Lok Lam Road, Tsung Tau Ha Road |
+| `minibus:20001523` | 62K | 樂林路及樂葵徑交界 Lok Lam Road, Junction With Lok Kwai Path | 樂林路, 樂葵徑 | Lok Lam Road, Lok Kwai Path |
+| `minibus:20001524` | 62K | 樂林路東行線, 近樂林路及松頭下路交界 Lok Lam Road Eastbound, near Junction Of Lok Lam Road And Tsung Tau Ha Road | 樂林路, 松頭下路 | Lok Lam Road, Tsung Tau Ha Road |
+| `minibus:20002145` | 302 | 葵涌道近禾葵里的交界處 Kwai Chung Road near its junction with Wo Kwai Lane | 葵涌道, 禾葵里 | Kwai Chung Road, Wo Kwai Lane |
+| `minibus:20002222` | 610S | 海防道及樂道交界 Haiphong Road, Junction With Lock Road | 海防道, 樂道 | Haiphong Road, Lock Road |
+| `minibus:20002799` | 54 | 摩星嶺道與域多利道交界 Junction of Mt. Davis Road and Victoria Road | 摩星嶺道, 域多利道 | Mount Davis Road, Victoria Road |
+| `minibus:20010327` | 404M | 葵喜街, 與其近永立街的交界 Kwai Hei Street, junction with Wing Lap Street | 葵喜街, 永立街 | Kwai Hei Street, Wing Lap Street |
+| `minibus:20011259` | 5 | 大坑道, 黃泥涌峽道交界 Tai Hang Road, junction with Wong Nai Chung Gap Road | 大坑道, 黃泥涌峽道 | Tai Hang Road, Wong Nai Chung Gap Road |
+| `minibus:20016078` | 96B, 96C, 96M | 青山公路-荃灣段近安育路交界 Castle Peak Road-Tsuen Wan near junction with On Yuk Road | 青山公路－荃灣段, 安育路 | Castle Peak Road (Tsuen Wan), On Yuk Road |
+| `minibus:20017040` | 70 | 海帆道近其與海輝道交界處 Hoi Fan Road near its junction with Hoi Fai Road | 海帆道, 海輝道 | Hoi Fan Road, Hoi Fai Road |
+| `minibus:20020497` | 302 |  近葵涌道與大連排道交界 Kwai Chung Road near its junction with Tai Lin Pai Road | 葵涌道, 大連排道 | Kwai Chung Road, Tai Lin Pai Road |
+| `minibus:20013828` | 22A, 22M | 康寧道門牌 60 號外 Hong Ning Road outside House No. 60 | 康寧道60號 | 60 Hong Ning Road |
+| `minibus:20013832` | 22A | 開源道門牌 60 號外 Hoi Yuen Road outside House No. 60 | 開源道, 駱駝漆大廈 | Hoi Yuen Road, Camelpaint Building |
+| `minibus:20013837` | 22A | 開源道門牌 60 號外 Hoi Yuen Road outside House No. 60 | 開源道, 駱駝漆大廈 | Hoi Yuen Road, Camelpaint Building |
+| `minibus:20020170` | 22A | 開源道門牌 50 號外 Hoi Yuen Road outside House No. 50 | 開源道, 利寶時中心 | Hoi Yuen Road, Lemmi Centre |
+| `minibus:20015733` | 68K | 田心街, 雲疊花園外(門牌17號) Tin Sam Street, outside Carado Garden (House No. 17) | 田心街, 雲疊花園 | Tin Sam Street, Carado Garden |
+| `minibus:20015877` | 27A | 科技大道西南行門牌1號外 Science Park West Avenue southbound outside House No.1 | 科技大道西, 香港科學園 | Science Park West Avenue, Hong Kong Science Park |
+| `minibus:20020029` | 89A, 89B | 安秀道西行門牌20號 On Sau Road westbound outside House No. 20 | 安秀道, 安泰邨錦泰樓 | On Sau Road, Kam Tai House, On Tai Estate |
+| `minibus:20020492` | 28A | 廣福道東行門牌73號外的巴士停車灣 Kwong Fuk Road eastbound bus lay-by outside House No. 73 | 廣福道, 寶鄉街 | Kwong Fuk Road, Po Heung Street |
+| `minibus:20022673` | 74 | 西洋菜南街,門牌216號外 Sai Yeung Choi Street South, outside House No. 216 | 西洋菜南街216號 | 216 Sai Yeung Choi Street South |
+| `minibus:20001218` | 20B, 20C, 20E, 20K, 20M, 20P, 20R, 26 | 汀角路西行, 近救恩書院的巴士停車灣 Ting Kok Road, westbound bus lay-by near Kau Yan College | 汀角路, 救恩書院 | Ting Kok Road, Kau Yan College |
+| `minibus:20001227` | 26, 805S, 808, 811S | 恆康街, 馬鞍山運動場外的巴士停車灣 Hang Hong Street bus lay-by outside Ma On Shan Sports Ground | 恆康街, 馬鞍山運動場 | Hang Hong Street, Ma On Shan Sports Ground |
+| `minibus:20001455` | 501A, 501C, 52A, 52K, 54A, 54K, 55K, 56A | 和滿街小巴總站 (和滿街公共小型巴士(專線)停車處) Wo Mun Street Public Light Bus Terminus (Wo Mun Street Public Light Bus (Scheduled) Service Terminus) | 和滿街小巴總站 | Wo Mun Street Minibus Terminus |
+| `minibus:20001476` | 55K | 馬會道東行線神召會幼稚園對開巴士停車處 Jockey Club Road (eastbound), the bus layby outside The Fanling Assemblies of God Kindergarten | 馬會道, 神召會幼稚園 | Jockey Club Road, Fanling Assemblies of God Kindergarten |
+| `minibus:20001506` | 60K, 814 | 源禾路, 近沙田運動場外的巴士停車灣 Bus lay-by on Yuen Wo Road outside Sha Tin Sports Ground | 源禾路, 沙田運動場 | Yuen Wo Road, Sha Tin Sports Ground |
+| `minibus:20001507` | 60K, 62K | 源禾路, 沙田賽馬會泳池外的巴士停車灣 Bus lay-by on Yuen Wo Road outside Sha Tin Jockey Club Swimming Pool | 源禾路, 沙田賽馬會泳池 | Yuen Wo Road, Sha Tin Jockey Club Swimming Pool |
+| `minibus:20001518` | 60C, 60K, 62K, 814 | 源禾路,瀝源邨外的巴士停車灣 Bus lay-by on Yuen Wo Road outside Lek Yuen Estate | 源禾路, 瀝源邨 | Yuen Wo Road, Lek Yuen Estate |
+| `minibus:20001671` | 403A, 403X, 406, 86, 86M | 大白田街近石蔭東邨蔭恆樓的巴士停車灣 Bus Bay on Tai Pak Tin Street near Yam Heng House of Shek Yam East Estate | 大白田街, 石蔭東邨蔭恆樓 | Tai Pak Tin Street, Yam Heng House, Shek Yam East Estate |
+| `minibus:20001672` | 403A, 410, 86, 86M | 石排街安蔭邨盛蔭樓外的巴士停車灣 Bus Bay on Shek Pai Street outside Shing Yam House of On Yam Estate | 石排街, 安蔭邨盛蔭樓 | Shek Pai Street, Shing Yam House, On Yam Estate |
+| `minibus:20002126` | 403A | 石排街近安蔭邨盛蔭樓的巴士停車灣 Bus Bay on Shek Pai Street near Shing Yam House of On Yam Estate | 石排街, 安蔭邨盛蔭樓 | Shek Pai Street, Shing Yam House, On Yam Estate |
+| `minibus:20001862` | 403, 403A, 403P, 403X, 94, 94A | 和宜合道近梨樹路的巴士停車灣 Bus bay on Wo Yi Hop Road near Lei Shu Road | 和宜合道, 梨樹路 | Wo Yi Hop Road, Lei Shu Road |
+| `minibus:20002141` | 403A, 406 | 大白田街石蔭邨勇石樓對出的巴士停車灣 Bus Bay on Tai Pak Tin Street near Shek Yam Estate Yung Shek House | 大白田街, 石蔭邨勇石樓 | Tai Pak Tin Street, Yung Shek House, Shek Yam Estate |
+| `minibus:20002260` | 804, 812 | 田心街, 田心村外的巴士停車灣 Bus lay-by on Tin Sam Street outside Tin Sam Village | 田心街, 田心村 | Tin Sam Street, Tin Sam Village |
+| `minibus:20015734` | 68K | 田心街, 田心村外的巴士停車灣 Tin Sam Street, bus lay-by outside Tin Sam Village | 田心街, 田心村 | Tin Sam Street, Tin Sam Village |
+| `minibus:20002262` | 804 | 小瀝源路, 近沙田圍路的巴士停車灣 Bus lay-by on Siu Lei Yuen Road near Sha Tin Wai Road | 小瀝源路, 沙田圍路 | Siu Lek Yuen Road, Sha Tin Wai Road |
+| `minibus:20002663` | 403A, 403X, 86, 86A, 86M | 梨木道寧峰苑對出的停車灣 Layby on Lei Muk Road outside Ning Fung Court | 梨木道, 寧峰苑 | Lei Muk Road, Ning Fung Court |
+| `minibus:20002841` | 28K, 28S, 814 | 樂信徑迴旋處巴士停車灣 Bus lay-by at Lok Shun Path roundabout | 樂信徑, 落路下村 | Lok Shun Path, Lok Lo Ha Village |
+| `minibus:20015709` | 811, 811A | 樂信徑迴旋處巴士灣 Bus lay-by at Lok Shun Path roundabout | 樂信徑, 落路下村 | Lok Shun Path, Lok Lo Ha Village |
+| `minibus:20003166` | 403X, 481B | 美田路北行海福花園外的巴士停車灣 Bus Bay on Mei Tin Road northbound outside Holford Garden | 美田路, 海福花園 | Mei Tin Road, Holford Garden |
+| `minibus:20003167` | 403X, 481B, 63S | 美田路大圍街市外的巴士停車灣 Bus Bay outside Tai Wai Market, Mei Tin Road | 美田路, 大圍街市 | Mei Tin Road, Tai Wai Market |
+| `minibus:20004557` | 58, 58M | 數碼港道數碼港商場停車處外 The layby at Cyberport Road outside The Arcade, Cyberport | 數碼港道, 數碼港商場 | Cyberport Road, The Arcade, Cyberport |
+| `minibus:20004218` | 804 | 沙田圍路小瀝源警署外的巴士停車灣 Bus lay-by on Sha Tin Wai Road outside Siu Lek Yuen Police Station | 沙田圍路, 小瀝源警署 | Sha Tin Wai Road, Siu Lek Yuen Police Station |
+| `minibus:20006601` | 60C, 62K | 源禾路,禾輋邨外的巴士停車灣 Bus lay-by on Yuen Wo Road outside Wo Che Estate | 源禾路, 禾輋邨 | Yuen Wo Road, Wo Che Estate |
+| `minibus:20006627` | 61S | 樂信徑駿景園外的巴士停車灣 Bus lay-by at Lok Shun Path outside Royal Ascot | 樂信徑, 駿景園 | Lok Shun Path, Royal Ascot |
+| `minibus:20010669` | 61S | 樂信徑駿景園外的巴士停車灣 Bus lay-by at Lok Shun Path outside Royal Ascot | 樂信徑, 駿景園 | Lok Shun Path, Royal Ascot |
+| `minibus:20007218` | 501A | 華明路南行和興村外的巴士停車灣 The bus layby on Wah Ming Road southbound near Wo Hing Tsuen | 華明路, 和興村 | Wah Ming Road, Wo Hing Tsuen |
+| `minibus:20008090` | 403X | 石排街近安足街的停車灣 Layby on Shek Pai Street near On Chuk Street | 石排街, 安足街 | Shek Pai Street, On Chuk Street |
+| `minibus:20008096` | 403A | 大白田街近石籬聖若望天主教小學的巴士停車灣 Bus Bay on Tai Pak Tin Street near Shek Lei St. John's Catholic Primary School | 大白田街, 石籬聖若望小學 | Tai Pak Tin Street, Shek Lei St. John's Catholic Primary School |
+| `minibus:20009274` | 804 | 沙田圍路牛皮沙村外的巴士停車灣 Bus lay-by on Sha Tin Wai Road outside Ngau Pei Sha Village | 沙田圍路, 牛皮沙村 | Sha Tin Wai Road, Ngau Pei Sha Village |
+| `minibus:20011946` | 81, 81M, 82, 82M, 94 | 石圍角路石圍角巴士總站對面的停車灣 Shek Wai Kok Road at the layby opposite Shek Wai Kok Bus Terminus | 石圍角路, 石圍角邨石葵樓 | Shek Wai Kok Road, Shek Kwai House, Shek Wai Kok Estate |
+| `minibus:20012416` | 79M | 沙田坳道北行線龍逸樓外巴士停車灣 Shatin Pass Road northbound at the bus bay outside Lung Yat House | 沙田坳道, 龍逸樓 | Shatin Pass Road, Lung Yat House |
+| `minibus:20013563` | 82 | 石圍角路石荷樓外的停車灣 Shek Wai Kok Road at the layby outside Shek Ho House | 石圍角路, 石荷樓 | Shek Wai Kok Road, Shek Ho House |
+| `minibus:20015627` | 116 | 寶邑路將軍澳中心對面的停車灣 Bus lay-by on Po Yap Road opposite to Park Central | 寶邑路, 入境事務處總部 | Po Yap Road, Immigration Headquarters |
+| `minibus:20015711` | 811, 811A, 811P | 樂景街銀禧花園外的九巴88K巴士停車灣 Lok King Street KMB 88K bus lay-by outside Jubilee Garden | 樂景街, 銀禧花園 | Lok King Street, Jubilee Garden |
+| `minibus:20015716` | 68K | 白鶴汀街, 近帝都酒店外的巴士停車灣 Pak Hok Ting Street, bus lay-by outside Royal Park Hotel | 白鶴汀街, 帝都酒店 | Pak Hok Ting Street, Royal Park Hotel |
+| `minibus:20015717` | 68K | 獅子山隧道公路沙田中央公園外的巴士停車灣 Lion Rock Tunnel Road, bus lay-by Outside Sha Tin Central Park | 獅子山隧道公路, 香港文化博物館 | Lion Rock Tunnel Road, Hong Kong Heritage Museum |
+| `minibus:20015719` | 68K | 車公廟路, 李屋新村外的巴士停車灣 Che Kung Miu Road, bus lay-by outside Lei Uk San Tsuen | 車公廟路, 李屋新村 | Che Kung Miu Road, Lei Uk San Tsuen |
+| `minibus:20015739` | 68K | 沙田正街, 希爾頓中心外的巴士停車灣 Sha Tin Central Street, bus lay-by outside Hilton Centre | 沙田正街, 希爾頓中心 | Sha Tin Central Street, Hilton Plaza |
+| `minibus:20015740` | 68K | 橫壆街, 好運中心外的巴士停車灣 Wang Pok Street, bus lay-by outside Lucky Plaza | 橫壆街, 好運中心 | Wang Pok Street, Lucky Plaza |
+| `minibus:20015776` | 811K | 火炭駿洋邨公共運輸停車灣 Fo Tan Chun Yeung Estate Public Transport Lay-bys | 火炭駿洋邨 | Chun Yeung Estate, Fo Tan |
+| `minibus:20015992` | 80 | 荃錦公路近寶雲滙的巴士停車灣 Route Twisk at the bus lay-by near The Cliveden | 荃錦公路, 寶雲滙 | Route Twisk, The Cliveden |
+| `minibus:20016005` | 96 | 沙咀道近享成街的停車灣 Sha Tsui Road layby near Heung Shing Street | 沙咀道, 享成街 | Sha Tsui Road, Heung Shing Street |
+| `minibus:20016728` | 86A | 安足街安蔭邨澤蔭樓外停車處 On Chuk Street at the lay-by outside Chak Yam House, On Yam Estate | 安足街, 安蔭邨澤蔭樓 | On Chuk Street, Chak Yam House, On Yam Estate |
+| `minibus:20016739` | 86M | 青山公路-葵涌段近耀榮里的停車灣 Castle Peak Road-Kwai Chung at the lay-by near Yiu Wing Lane | 青山公路－葵涌段, 耀榮里 | Castle Peak Road (Kwai Chung), Yiu Wing Lane |
+| `minibus:20018777` | 116 | 唐明街尚德邨尚信樓外的巴士停車灣 Bus lay-by on Tong Ming Street outside Sheung Tak Estate Sheung Shun House | 唐明街, 尚德邨尚信樓 | Tong Ming Street, Sheung Shun House, Sheung Tak Estate |
+| `minibus:20018778` | 116 | 唐明街尚德邨尚智樓外的巴士停車灣 Bus lay-by on Tong Ming Street outside Sheung Tak Estate Sheung Chi House | 唐明街, 尚德邨尚智樓 | Tong Ming Street, Sheung Chi House, Sheung Tak Estate |
+| `minibus:20020070` | 56K | 新娘潭路近鹿頸路的停車灣(總站) The Public Car Park at Bride's Pool Road near Luk Keng Road (Terminus) | 新娘潭路, 鹿頸 | Bride's Pool Road, Luk Keng |
+| `minibus:20020163` | 49 | 太子道東西行線四美街對面巴士停車灣 The bus layby on Prince Edward Road East westbound opposite Sze Mei Street | 太子道東, 采頤花園 | Prince Edward Road East, Rhythm Garden |
+| `minibus:20020272` | 88C, 88M | 葵青路近行人天橋巴士避車處 Kwai Tsing Road bus layby near the footbridge | 葵青路, 葵青交滙處 | Kwai Tsing Road, Kwai Tsing Interchange |
+| `minibus:20020501` | 82M | 眾安街荃灣千色匯I外停車處 Chung On Street at the lay-by outside Kolour- Tsuen Wan I | 眾安街, 荃灣千色匯I | Chung On Street, KOLOUR Tsuen Wan I |
+| `minibus:20021388` | 88A | 沐虹街南行停車灣 Muk Hung Street southbound bus lay-by | 沐虹街, 啟晴邨 | Muk Hung Street, Kai Ching Estate |
+| `minibus:20022773` | 88 | 沐虹街南行線巴士停車灣 Muk Hung Street southbound bus lay-by | 沐虹街, 啟晴邨 | Muk Hung Street, Kai Ching Estate |
+| `minibus:20021394` | 88A | 宏照道北行線鴻力工業中心外巴士停車灣 Wang Chiu Road northbound bus lay-by outside Proficient Industrial Centre | 宏照道, 鴻力工業中心 | Wang Chiu Road, Proficient Industrial Centre |
+| `minibus:20021399` | 88A | 承啟道北行啟晴邨外巴士停車灣 Shing Kai Road northbound bus lay-by outside Kai Ching Estate | 承啟道, 啟晴邨 | Shing Kai Road, Kai Ching Estate |
+| `minibus:20021582` | 508 | 寶石湖路北行線東慶學校外巴士停車處 Bus bay on Po Shek Wu Road northbound outside Tung Hing School | 寶石湖路, 東慶學校 | Po Shek Wu Road, Tung Hing School |
+| `minibus:20022009` | 68K | 車公廟路, 新翠邨外的巴士停車灣 Bus lay-by on Che Kung Miu Road outside Sun Chui Estate | 車公廟路, 新翠邨 | Che Kung Miu Road, Sun Chui Estate |
+| `minibus:20022739` | 88 | 世運道西行線近簡約公屋停車灣 Olympic Avenue westbound, near Light Public Housing | 世運道, 啟德簡約公屋 | Olympic Avenue, Kai Tak Light Public Housing |
+| `minibus:20022867` | 602, 608 | 東匯路(東行)近沙田坑巴士停車灣 The bus lay-by near Sha Tin Hang on Tung Wui Road eastbound | 東匯路, 沙田坑 | Tung Wui Road, Sha Tin Hang |
+| `minibus:20023395` | 503, 503K | 聯安街西行近聯和道的停車灣 The layby on Luen On Street westbound near Luen Wo Road | 聯安街, 聯和道 | Luen On Street, Luen Wo Road |

@@ -73,8 +73,8 @@ minibus:20013745:
   name_tc: 筲箕灣道, 海晏街
   name_en: Shau Kei Wan Road, Hoi An Street
 minibus:20013839:
-  name_tc: 海濱道, One Bay East對面
-  name_en: Hoi Bun Road, Opposite One Bay East
+  name_tc: 海濱道, One Bay East
+  name_en: Hoi Bun Road, One Bay East
 minibus:20013842:
   name_tc: 海濱道, One Bay East
   name_en: Hoi Bun Road, One Bay East
@@ -199,8 +199,8 @@ minibus:20017230:
   name_tc: 康健路, 萬宜漁村明發樓
   name_en: Hong Kin Road, Ming Fat House, Man Yee Fishermen Estate
 minibus:20017952:
-  name_tc: 馬窩路, 新峰花園二期對面
-  name_en: Ma Wo Road, Opposite Classical Garden Phase 2
+  name_tc: 馬窩路, 新峰花園二期
+  name_en: Ma Wo Road, Classical Garden Phase 2
 minibus:20019766:
   name_tc: 坪石公共運輸交匯處 (一樓)
   name_en: Ping Shek Public Transport Interchange (1/F)
@@ -211,14 +211,14 @@ minibus:20020527:
   name_tc: 東匯路, 沙田坑
   name_en: Tung Wui Road, Sha Tin Hang
 minibus:20021384:
-  name_tc: 彩虹道, 盛景工業大廈對面
-  name_en: Choi Hung Road, Opposite Shing King Industrial Building
+  name_tc: 彩虹道, 盛景工業大廈
+  name_en: Choi Hung Road, Shing King Industrial Building
 minibus:20021713:
   name_tc: 承豐道, Miami Quay I
   name_en: Shing Fung Road, Miami Quay I
 minibus:20022108:
-  name_tc: 沙頭角公路－龍躍頭段, 逸峯對面
-  name_en: Sha Tau Kok Road (Lung Yeuk Tau), Opposite Green Code
+  name_tc: 沙頭角公路－龍躍頭段, 逸峯
+  name_en: Sha Tau Kok Road (Lung Yeuk Tau), Green Code
 minibus:20022741:
   name_tc: 沐和街, 啟悅苑
   name_en: Muk Wo Street, Kai Yuet Court
@@ -238,8 +238,8 @@ minibus:20023430:
   name_tc: 欣寶路, NOVO LAND
   name_en: Yan Po Road, NOVO LAND
 minibus:20023431:
-  name_tc: 欣寶路, NOVO LAND對面
-  name_en: Yan Po Road, Opposite NOVO LAND
+  name_tc: 欣寶路, NOVO LAND
+  name_en: Yan Po Road, NOVO LAND
 minibus:20018742:
   name_tc: 基利路36號, 南豐新邨第3座
   name_en: 36 Greig Road, Nam Fung Sun Chuen Block 3
@@ -253,8 +253,8 @@ minibus:20007863:
   name_tc: 安茵街, 的士站
   name_en: On Yan Street, Taxi Stand
 minibus:20015087:
-  name_tc: 曉光街, 曉麗苑對面
-  name_en: Hiu Kwong Street, Opposite Hiu Lai Court
+  name_tc: 曉光街, 曉麗苑
+  name_en: Hiu Kwong Street, Hiu Lai Court
 minibus:20020169:
   name_tc: 碧雲道, 高俊苑
   name_en: Pik Wan Road, Ko Chun Court
@@ -265,8 +265,8 @@ minibus:20020174:
   name_tc: 秀雅道, 秀雅道遊樂場
   name_en: Sau Nga Road, Sau Nga Road Playground
 minibus:20020175:
-  name_tc: 連德道, 康華苑對面
-  name_en: Lin Tak Road, Opposite Hong Wah Court
+  name_tc: 連德道, 康華苑
+  name_en: Lin Tak Road, Hong Wah Court
 minibus:20020179:
   name_tc: 啟田道, 基孝中學
   name_en: Kai Tin Road, SKH Kei Hau Secondary School
@@ -274,8 +274,8 @@ minibus:20013725:
   name_tc: 達之路, 禮賢會堂
   name_en: Tat Chee Avenue, Rhenish Church
 minibus:20013838:
-  name_tc: 海濱道, 綠景NEO對面
-  name_en: Hoi Bun Road, Opposite LVGEM NEO
+  name_tc: 海濱道, 綠景NEO
+  name_en: Hoi Bun Road, LVGEM NEO
 minibus:20015411:
   name_tc: 青山公路－潭尾段, 元朗蔬菜批發市場
   name_en: Castle Peak Road (Tam Mi), Yuen Long Wholesale Vegetable Market
@@ -724,8 +724,8 @@ minibus:20020170:
   name_tc: 開源道, 利寶時中心
   name_en: Hoi Yuen Road, Lemmi Centre
 minibus:20013835:
-  name_tc: 海濱道139號對面
-  name_en: Opposite 139 Hoi Bun Road
+  name_tc: 海濱道139號
+  name_en: 139 Hoi Bun Road
 minibus:20015733:
   name_tc: 田心街, 雲疊花園
   name_en: Tin Sam Street, Carado Garden
@@ -733,8 +733,8 @@ minibus:20015877:
   name_tc: 科技大道西, 香港科學園
   name_en: Science Park West Avenue, Hong Kong Science Park
 minibus:20015882:
-  name_tc: 科技大道西, 香港科學園對面
-  name_en: Science Park West Avenue, Opposite Hong Kong Science Park
+  name_tc: 科技大道西, 香港科學園
+  name_en: Science Park West Avenue, Hong Kong Science Park
 minibus:20020029:
   name_tc: 安秀道, 安泰邨錦泰樓
   name_en: On Sau Road, Kam Tai House, On Tai Estate
@@ -763,8 +763,8 @@ minibus:20001507:
   name_tc: 源禾路, 沙田賽馬會泳池
   name_en: Yuen Wo Road, Sha Tin Jockey Club Swimming Pool
 minibus:20001516:
-  name_tc: 獅子山隧道公路, 新田圍邨對面
-  name_en: Lion Rock Tunnel Road, Opposite Sun Tin Wai Estate
+  name_tc: 獅子山隧道公路, 新田圍邨
+  name_en: Lion Rock Tunnel Road, Sun Tin Wai Estate
 minibus:20001518:
   name_tc: 源禾路, 瀝源邨
   name_en: Yuen Wo Road, Lek Yuen Estate
@@ -781,11 +781,11 @@ minibus:20001862:
   name_tc: 和宜合道, 梨樹路
   name_en: Wo Yi Hop Road, Lei Shu Road
 minibus:20002073:
-  name_tc: 青山公路－青龍頭段, 深井公眾碼頭對面
-  name_en: Castle Peak Road (Tsing Lung Tau), Opposite Sham Tseng Public Pier
+  name_tc: 青山公路－青龍頭段, 深井公眾碼頭
+  name_en: Castle Peak Road (Tsing Lung Tau), Sham Tseng Public Pier
 minibus:20020495:
-  name_tc: 青山公路－青龍頭段, 深井公眾碼頭對面
-  name_en: Castle Peak Road (Tsing Lung Tau), Opposite Sham Tseng Public Pier
+  name_tc: 青山公路－青龍頭段, 深井公眾碼頭
+  name_en: Castle Peak Road (Tsing Lung Tau), Sham Tseng Public Pier
 minibus:20002141:
   name_tc: 大白田街, 石蔭邨勇石樓
   name_en: Tai Pak Tin Street, Yung Shek House, Shek Yam Estate
@@ -814,11 +814,11 @@ minibus:20003167:
   name_tc: 美田路, 大圍街市
   name_en: Mei Tin Road, Tai Wai Market
 minibus:20004186:
-  name_tc: 數碼港道, 數碼港商場對面
-  name_en: Cyberport Road, Opposite The Arcade, Cyberport
+  name_tc: 數碼港道, 數碼港商場
+  name_en: Cyberport Road, The Arcade, Cyberport
 minibus:20009736:
-  name_tc: 數碼港道, 數碼港商場對面
-  name_en: Cyberport Road, Opposite The Arcade, Cyberport
+  name_tc: 數碼港道, 數碼港商場
+  name_en: Cyberport Road, The Arcade, Cyberport
 minibus:20004557:
   name_tc: 數碼港道, 數碼港商場
   name_en: Cyberport Road, The Arcade, Cyberport
@@ -871,11 +871,11 @@ minibus:20015719:
   name_tc: 車公廟路, 李屋新村
   name_en: Che Kung Miu Road, Lei Uk San Tsuen
 minibus:20015735:
-  name_tc: 車公廟路, 新翠邨新明樓對面
-  name_en: Che Kung Miu Road, Opposite Sun Ming House, Sun Chui Estate
+  name_tc: 車公廟路, 新翠邨新明樓
+  name_en: Che Kung Miu Road, Sun Ming House, Sun Chui Estate
 minibus:20015736:
-  name_tc: 車公廟路, 李屋新村對面
-  name_en: Che Kung Miu Road, Opposite Lei Uk San Tsuen
+  name_tc: 車公廟路, 李屋新村
+  name_en: Che Kung Miu Road, Lei Uk San Tsuen
 minibus:20015739:
   name_tc: 沙田正街, 希爾頓中心
   name_en: Sha Tin Central Street, Hilton Plaza
@@ -886,8 +886,8 @@ minibus:20015776:
   name_tc: 火炭駿洋邨
   name_en: Chun Yeung Estate, Fo Tan
 minibus:20015989:
-  name_tc: 荃錦公路, 寶雲滙對面
-  name_en: Route Twisk, Opposite The Cliveden
+  name_tc: 荃錦公路, 寶雲滙
+  name_en: Route Twisk, The Cliveden
 minibus:20015992:
   name_tc: 荃錦公路, 寶雲滙
   name_en: Route Twisk, The Cliveden
@@ -913,8 +913,8 @@ minibus:20020163:
   name_tc: 太子道東, 采頤花園
   name_en: Prince Edward Road East, Rhythm Garden
 minibus:20020268:
-  name_tc: 石排街, 石梨街網球場對面
-  name_en: Shek Pai Street, Opposite Shek Lei Street Tennis Court
+  name_tc: 石排街, 石梨街網球場
+  name_en: Shek Pai Street, Shek Lei Street Tennis Court
 minibus:20020272:
   name_tc: 葵青路, 葵青交滙處
   name_en: Kwai Tsing Road, Kwai Tsing Interchange
