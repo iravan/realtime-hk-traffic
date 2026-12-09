@@ -12,8 +12,21 @@ import {
 } from "react";
 import type { Mode } from "./stop-icon";
 import { brandEn, brandZh } from "./brand";
+import { toSimplified } from "./opencc";
 
-export type Locale = "zh-Hant" | "en";
+export type Locale = "zh-Hant" | "zh-Hans" | "en";
+
+export const LOCALE_OPTIONS: ReadonlyArray<{ value: Locale; label: string }> = [
+  { value: "zh-Hant", label: "繁體中文" },
+  { value: "zh-Hans", label: "简体中文" },
+  { value: "en", label: "English" },
+];
+
+export const LOCALE_LABELS: Record<Locale, string> = {
+  "zh-Hant": "繁體中文",
+  "zh-Hans": "简体中文",
+  en: "English",
+};
 
 // A feed publishes Chinese and English as two fields. Pick the reader's
 // language, then either language, so every caller falls back alike.
@@ -22,7 +35,9 @@ export function localizedText(
   zh: string | null | undefined,
   en: string | null | undefined,
 ): string {
-  return (locale === "en" ? en : zh) || zh || en || "";
+  if (locale === "en") return en || zh || "";
+  const text = zh || en || "";
+  return locale === "zh-Hans" ? toSimplified(text) : text;
 }
 
 // Every sentence the page can show lives here, so a new locale is one object
@@ -253,7 +268,7 @@ const en: Messages = {
     map: "Map",
     attribution: "Toggle attribution",
   },
-  languageName: "中文",
+  languageName: "English",
   weekdaysShort: ["Sun", "Mon", "Tue", "Wed", "Thu.", "Fri", "Sat"],
   directions: { outbound: "Outbound", inbound: "Inbound" },
   search: {
@@ -433,7 +448,7 @@ const zhHant: Messages = {
     map: "地圖",
     attribution: "顯示或隱藏資料來源",
   },
-  languageName: "EN",
+  languageName: "繁體中文",
   weekdaysShort: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"],
   directions: { outbound: "去程", inbound: "回程" },
   search: {
@@ -589,7 +604,28 @@ const zhHant: Messages = {
   },
 };
 
-const messages: Record<Locale, Messages> = { en, "zh-Hant": zhHant };
+function simplifyMessages<T>(value: T): T {
+  if (typeof value === "string") return toSimplified(value) as T;
+  if (typeof value === "function") {
+    return ((...args: unknown[]) => toSimplified((value as (...a: unknown[]) => string)(...args))) as T;
+  }
+  if (Array.isArray(value)) return value.map((item) => simplifyMessages(item)) as T;
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [key, entry] of Object.entries(value)) {
+      out[key] = simplifyMessages(entry);
+    }
+    return out as T;
+  }
+  return value;
+}
+
+const zhHans: Messages = {
+  ...simplifyMessages(zhHant),
+  languageName: "简体中文",
+};
+
+const messages: Record<Locale, Messages> = { en, "zh-Hant": zhHant, "zh-Hans": zhHans };
 
 // The static export is prerendered in this locale, and `layout.tsx` declares the
 // same one on <html>, so the server and the first client render agree.
@@ -599,19 +635,29 @@ const storageKey = "hk-traffic.locale";
 function storedLocale(): Locale | null {
   try {
     const value = window.localStorage.getItem(storageKey);
-    return value === "en" || value === "zh-Hant" ? value : null;
+    return value === "en" || value === "zh-Hant" || value === "zh-Hans" ? value : null;
   } catch {
     return null;
   }
 }
 
-// Readers in Hong Kong usually run a Chinese browser; everyone else opens in
-// English. An explicit choice always wins over the browser hint.
+// Readers in Hong Kong usually run a Traditional Chinese browser, Mainland/SG
+// readers run Simplified Chinese, and everyone else opens in English. An
+// explicit choice always wins over the browser hint.
 function preferredLocale(): Locale {
   const stored = storedLocale();
   if (stored) return stored;
   const language = typeof navigator === "undefined" ? "" : navigator.language.toLowerCase();
-  return language.startsWith("zh") ? "zh-Hant" : "en";
+  if (!language.startsWith("zh")) return "en";
+  if (
+    language.includes("hans") ||
+    language.startsWith("zh-cn") ||
+    language.startsWith("zh-sg") ||
+    language.startsWith("zh-my")
+  ) {
+    return "zh-Hans";
+  }
+  return "zh-Hant";
 }
 
 // A layout effect applies the stored language before the first paint, so a
@@ -646,7 +692,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const toggleLocale = useCallback(() => {
     setLocaleState((current) => {
-      const next: Locale = current === "en" ? "zh-Hant" : "en";
+      const next: Locale =
+        current === "zh-Hant" ? "zh-Hans" : current === "zh-Hans" ? "en" : "zh-Hant";
       try {
         window.localStorage.setItem(storageKey, next);
       } catch {
@@ -658,7 +705,17 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = locale;
-    document.title = messages[locale].appTitle;
+    const expected = messages[locale].appTitle;
+    document.title = expected;
+    if (expected === brandZh) return;
+    const observer = new MutationObserver(() => {
+      if (document.title === brandZh) {
+        document.title = expected;
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
   }, [locale]);
 
   const value = useMemo<I18nValue>(
@@ -673,4 +730,53 @@ export function useI18n(): I18nValue {
   const value = useContext(I18nContext);
   if (!value) throw new Error("useI18n must be used inside <I18nProvider>");
   return value;
+}
+
+export function LanguageSelect({ variant = "map" }: { variant?: "map" | "legal" }) {
+  const { locale, setLocale, t } = useI18n();
+  return (
+    <div className={variant === "legal" ? "lang-select legal-lang-select" : "lang-toggle lang-select"}>
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18" />
+        <path d="M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" />
+      </svg>
+      <span className="lang-select-label" aria-hidden="true">
+        {LOCALE_LABELS[locale]}
+      </span>
+      <svg
+        className="lang-select-chevron"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M6 9l6 6 6-6" />
+      </svg>
+      <select
+        className="lang-select-native"
+        aria-label={t.switchLanguage}
+        title={t.switchLanguage}
+        value={locale}
+        onChange={(event) => setLocale(event.target.value as Locale)}
+      >
+        {LOCALE_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
 }

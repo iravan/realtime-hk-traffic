@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
-import { useI18n, type Locale } from "./i18n";
+import { cloneElement, isValidElement, useMemo, type ReactNode } from "react";
+import { LanguageSelect, useI18n } from "./i18n";
 import { brandEn, brandZh } from "./brand";
+import { toSimplified } from "./opencc";
 import catalogueStats from "./generated/catalogue-stats.json";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -15,9 +16,15 @@ const attributionUpdated = "8 December 2026";
 const attributionUpdatedZh = "2026年12月8日";
 
 export function LegalPage({ kind }: { kind: "privacy" | "terms" | "attribution" }) {
-  const { locale, toggleLocale, t } = useI18n();
+  const { locale, t } = useI18n();
   const router = useRouter();
-  const copy = pages[kind][locale];
+  const copy = useMemo(
+    () =>
+      locale === "zh-Hans"
+        ? simplifyCopy(pages[kind]["zh-Hant"])
+        : pages[kind][locale === "en" ? "en" : "zh-Hant"],
+    [kind, locale],
+  );
   return (
     <main className="legal">
       <header className="legal-bar">
@@ -35,9 +42,7 @@ export function LegalPage({ kind }: { kind: "privacy" | "terms" | "attribution" 
           {t.legal.back}
         </button>
         <Link className="legal-brand" href="/">{t.brand}</Link>
-        <button type="button" onClick={toggleLocale} aria-label={t.switchLanguage}>
-          {t.languageName}
-        </button>
+        <LanguageSelect variant="legal" />
       </header>
       <article>
         <h1>{copy.title}</h1>
@@ -65,7 +70,32 @@ export function LegalPage({ kind }: { kind: "privacy" | "terms" | "attribution" 
 type Section = { heading: string; body: ReactNode };
 type Copy = { title: string; updated: string; sections: Section[] };
 
-const pages: Record<"privacy" | "terms" | "attribution", Record<Locale, Copy>> = {
+function simplifyNode(node: ReactNode): ReactNode {
+  if (typeof node === "string") return toSimplified(node);
+  if (Array.isArray(node)) return node.map(simplifyNode);
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    const { children } = node.props;
+    if (children === undefined) return node;
+    if (Array.isArray(children)) {
+      return cloneElement(node, undefined, ...children.map(simplifyNode));
+    }
+    return cloneElement(node, undefined, simplifyNode(children));
+  }
+  return node;
+}
+
+function simplifyCopy(copy: Copy): Copy {
+  return {
+    title: toSimplified(copy.title),
+    updated: toSimplified(copy.updated),
+    sections: copy.sections.map((section) => ({
+      heading: toSimplified(section.heading),
+      body: simplifyNode(section.body),
+    })),
+  };
+}
+
+const pages: Record<"privacy" | "terms" | "attribution", Record<"en" | "zh-Hant", Copy>> = {
   privacy: {
     en: {
       title: "Privacy notice",

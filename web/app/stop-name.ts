@@ -1,4 +1,5 @@
 import { localizedText, type Locale } from "./i18n";
+import { toSimplified } from "./opencc";
 import type { Mode } from "./stop-icon";
 
 // Names are stored as one bilingual string: "金鐘 Admiralty". The English half
@@ -29,13 +30,14 @@ function bilingualParts(name: string): string[] {
 }
 
 export function localizeBilingualName(name: string, locale: Locale): string {
-  return bilingualParts(name)
+  const localized = bilingualParts(name)
     .map((part) => {
       const match = bilingual.exec(part.trim());
       if (!match) return part.trim();
       return (locale === "en" ? match[2] : match[1]).trim();
     })
     .join(" / ");
+  return locale === "zh-Hans" ? toSimplified(localized) : localized;
 }
 
 const KEEP_UPPER = new Set([
@@ -191,11 +193,16 @@ export function localizeStopName(
   // Chinese half ("太古廣場 (A1)") still splits cleanly.
   // MTR, ferry, green-minibus, taxi and older bus catalogues store Chinese and
   // English in one string, so they fall back to the same split.
+  // Resolve and clean minibus suffixes in Traditional Chinese before
+  // converting to Simplified Chinese, because cleanMinibusTc matches
+  // Traditional characters (e.g. 與其近, 對面, 迴旋處).
+  const baseLocale: Locale = locale === "en" ? "en" : "zh-Hant";
   const resolved =
     nameTc || nameEn
-      ? localizedText(locale, nameTc, nameEn) || name
+      ? localizedText(baseLocale, nameTc, nameEn) || name
       : mode === "mtr" || mode === "ferry" || mode === "minibus" || mode === "bus" || mode === "taxi"
-        ? localizeBilingualName(name, locale)
+        ? localizeBilingualName(name, baseLocale)
         : name;
-  return mode === "minibus" ? cleanMinibusStopName(resolved, locale) : resolved;
+  const cleaned = mode === "minibus" ? cleanMinibusStopName(resolved, baseLocale) : resolved;
+  return locale === "zh-Hans" ? toSimplified(cleaned) : cleaned;
 }
