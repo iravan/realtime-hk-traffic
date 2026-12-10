@@ -1,25 +1,16 @@
 import type { Metadata } from "next";
 import { Consent } from "./consent";
 import { I18nProvider } from "./i18n";
-import { brandBilingual, brandEn, brandZh } from "./brand";
+import { brandBilingual, brandEn, brandJaTitle, brandZh, descriptionJa } from "./brand";
+import { imageAlt, ogImage, origin, site } from "./site";
 import "./globals.css";
 
 const description =
-  "Live Hong Kong public transport map. Next MTR train, KMB, LWB, Citybus and New Lantao Bus arrivals, green minibus, ferry departures, and taxi stands. 香港交通實時到站：港鐵下班車、九巴、龍運、城巴、新大嶼山巴士、綠色小巴、渡輪、的士站。";
+  "Live Hong Kong public transport map. Next MTR train, KMB, LWB, Citybus and New Lantao Bus arrivals, green minibus, ferry departures, and taxi stands. 香港交通實時到站：港鐵下班車、九巴、龍運、城巴、新大嶼山巴士、綠色小巴、渡輪、的士站。 " +
+  descriptionJa;
 
 const title = brandBilingual;
-const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "https://realtime-hk-traffic.vercel.app";
-const site = `${origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}`;
-const imageAlt =
-  `${brandZh}, a live map of Hong Kong MTR, buses, minibuses, ferries, and taxi stands. ${brandZh}實時到站地圖。`;
-const image = {
-  url: `${site}/og.png`,
-  secureUrl: `${site}/og.png`,
-  type: "image/png",
-  width: 1200,
-  height: 630,
-  alt: imageAlt,
-};
+const image = ogImage(imageAlt);
 
 export const viewport = {
   width: "device-width",
@@ -31,7 +22,10 @@ export const metadata: Metadata = {
   title: brandZh,
   description,
   applicationName: brandEn,
-  alternates: { canonical: site },
+  alternates: {
+    canonical: site,
+    languages: { ja: `${site}/ja/`, "x-default": site },
+  },
   keywords: [
     "Hong Kong traffic",
     "Hong Kong public transport",
@@ -80,12 +74,30 @@ export const metadata: Metadata = {
     "渡輪班次",
     "天星小輪",
     "的士站",
+    "香港交通",
+    "香港公共交通マップ",
+    "香港バス",
+    "香港バス到着時間",
+    "リアルタイム交通情報",
+    "MTR次列車",
+    "港鐵次列車",
+    "九巴到着情報",
+    "龍運バス",
+    "シティバス",
+    "新大嶼山バス",
+    "グリーンミニバス",
+    "フェリー時刻表",
+    "スターフェリー",
+    "タクシー乗り場",
+    "香港路面電車",
+    "香港旅行",
+    "香港観光",
   ],
   openGraph: {
     title,
     description,
     locale: "zh_HK",
-    alternateLocale: ["en_HK", "zh_CN"],
+    alternateLocale: ["en_HK", "zh_CN", "ja_JP"],
     type: "website",
     siteName: brandEn,
     url: site,
@@ -108,7 +120,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
   name: brandZh,
-  alternateName: [brandEn, brandZh],
+  alternateName: [brandEn, brandZh, brandJaTitle],
   description,
   url: site,
   image: image.url,

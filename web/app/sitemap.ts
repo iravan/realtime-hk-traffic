@@ -1,24 +1,44 @@
 import type { MetadataRoute } from "next";
+import { site } from "./site";
 
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "https://realtime-hk-traffic.vercel.app";
-  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-  const site = `${origin}${basePath}`;
+  const root = site.endsWith("/") ? site : `${site}/`;
   const lastModified = new Date();
+  const legal = ["privacy", "terms", "attribution"] as const;
   return [
     {
-      url: site.endsWith("/") ? site : `${site}/`,
+      url: root,
       lastModified,
       changeFrequency: "daily",
       priority: 1,
+      alternates: { languages: { ja: `${site}/ja/`, "x-default": root } },
     },
-    ...(["privacy", "terms", "attribution"] as const).map((path) => ({
+    ...legal.map((path) => ({
       url: `${site}/${path}/`,
       lastModified,
       changeFrequency: "yearly" as const,
       priority: 0.3,
+      alternates: {
+        languages: { ja: `${site}/ja/${path}/`, "x-default": `${site}/${path}/` },
+      },
+    })),
+    {
+      url: `${site}/ja/`,
+      lastModified,
+      changeFrequency: "daily",
+      priority: 0.9,
+      alternates: { languages: { ja: `${site}/ja/`, "x-default": root } },
+    },
+    ...legal.map((path) => ({
+      url: `${site}/ja/${path}/`,
+      lastModified,
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+      alternates: {
+        languages: { ja: `${site}/ja/${path}/`, "x-default": `${site}/${path}/` },
+      },
     })),
   ];
 }

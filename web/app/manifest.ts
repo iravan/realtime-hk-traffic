@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: brandEn,
     short_name: brandZh,
-    description: "Live Hong Kong public transport map. 香港公共交通實時地圖。",
+    description: "Live Hong Kong public transport map. 香港公共交通實時地圖。香港の公共交通リアルタイムマップ。",
     start_url: "/",
     display: "standalone",
     background_color: "#11254a",

@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import type { Mode } from "./stop-icon";
-import { brandEn, brandZh } from "./brand";
+import { brandEn, brandJaTitle, brandZh } from "./brand";
 import { convertForLocale, toSimplified } from "./opencc";
 
 export type Locale = "zh-Hant" | "zh-Hans" | "en" | "ja";
@@ -643,7 +643,7 @@ const zhHant: Messages = {
 // Feed-supplied names still arrive in Chinese/English and are handled by
 // localizedText / stop-name.ts, where the kanji forms are proper nouns.
 const ja: Messages = {
-  appTitle: `${brandEn} - 香港の交通情報`,
+  appTitle: brandJaTitle,
   brand: brandZh,
   stopsInView: (count) => `表示中の停留所 ${count} 件`,
   mode: { mtr: "MTR", bus: "バス", minibus: "ミニバス", ferry: "フェリー", taxi: "タクシー", tram: "路面電車" },
@@ -865,6 +865,16 @@ function storedLocale(): Locale | null {
 // readers run Simplified Chinese, and everyone else opens in English. An
 // explicit choice always wins over the browser hint.
 function preferredLocale(): Locale {
+  // The /ja/ landing routes are the Japanese entry point (see app/ja/):
+  // arriving there means Japanese, whatever was stored or preferred before.
+  if (typeof window !== "undefined") {
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+    let path = window.location.pathname;
+    if (basePath && (path === basePath || path.startsWith(`${basePath}/`))) {
+      path = path.slice(basePath.length);
+    }
+    if (path.split("/").filter(Boolean)[0] === "ja") return "ja";
+  }
   const stored = storedLocale();
   if (stored) return stored;
   const language = typeof navigator === "undefined" ? "" : navigator.language.toLowerCase();
