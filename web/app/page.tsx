@@ -2233,8 +2233,6 @@ export default function Page() {
                 </span>
               ) : ""}
             </div>
-
-            <LanguageSelect />
           </div>
           <p>{t.stopsInView(stops.length)}</p>
           <div className="stop-filter-row">
@@ -2571,6 +2569,12 @@ export default function Page() {
             >
               <span className="rain-switch-knob" />
             </button>
+          </div>
+          <div className="menu-row" style={{ alignItems: "center" }}>
+            <div className="menu-row-text">
+              <span className="menu-row-label">{t.language}</span>
+            </div>
+            <LanguageSelect variant="legal" />
           </div>
           <h3 className="menu-section">{t.legal.label}</h3>
           <nav className="menu-links" aria-label={t.legal.label}>

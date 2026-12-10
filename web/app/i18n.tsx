@@ -73,6 +73,7 @@ export type Messages = {
     attribution: string;
   };
   switchLanguage: string;
+  language: string;
   languageName: string;
   weekdaysShort: string[];
   directions: { outbound: string; inbound: string };
@@ -303,6 +304,7 @@ const en: Messages = {
     TWL: "Tsuen Wan Line",
   },
   switchLanguage: "Switch language",
+  language: "Language",
   mapUi: {
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
@@ -490,6 +492,7 @@ const zhHant: Messages = {
     TWL: "荃灣綫",
   },
   switchLanguage: "切換語言",
+  language: "語言",
   mapUi: {
     zoomIn: "放大",
     zoomOut: "縮小",
@@ -681,6 +684,7 @@ const ja: Messages = {
     TWL: "荃湾線",
   },
   switchLanguage: "言語を切り替え",
+  language: "言語",
   mapUi: {
     zoomIn: "拡大",
     zoomOut: "縮小",
