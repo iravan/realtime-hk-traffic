@@ -137,6 +137,13 @@ export type Messages = {
     close: string;
   };
   report: string;
+  menu: string;
+  rainLayer: string;
+  rainLayerHint: string;
+  shareApp: string;
+  shareText: string;
+  shareHint: string;
+  contactUs: string;
   sheet: {
     close: string;
     share: string;
@@ -382,6 +389,13 @@ const en: Messages = {
     close: enShared.close,
   },
   report: "Report a problem",
+  menu: "Menu",
+  rainLayer: "Rain layer",
+  rainLayerHint: "Show the rain overlay when the weather feed reports rain.",
+  shareApp: "Share this app",
+  shareText: "Live Hong Kong public transport map: MTR, bus, minibus, ferry and taxi stand arrivals.",
+  shareHint: "Instagram copies the share text first — paste it into your post or story.",
+  contactUs: "Contact us",
   sheet: {
     close: enShared.close,
     share: "Share",
@@ -562,6 +576,13 @@ const zhHant: Messages = {
     close: zhShared.close,
   },
   report: "回報問題",
+  menu: "選單",
+  rainLayer: "降雨圖層",
+  rainLayerHint: "天氣資料顯示下雨時顯示降雨圖層。",
+  shareApp: "分享此應用程式",
+  shareText: "香港公共交通實時地圖：港鐵、巴士、小巴、渡輪及的士站的到站預報。",
+  shareHint: "Instagram 會先複製分享文字，請貼上至帖子或限時動態。",
+  contactUs: "聯絡我們",
   sheet: {
     close: zhShared.close,
     share: "分享",
@@ -746,6 +767,13 @@ const ja: Messages = {
     close: jaShared.close,
   },
   report: "問題を報告",
+  menu: "メニュー",
+  rainLayer: "降雨レイヤー",
+  rainLayerHint: "天気情報で雨が報告されたときに降雨レイヤーを表示します。",
+  shareApp: "このアプリを共有",
+  shareText: "香港の公共交通リアルタイムマップ：MTR・バス・ミニバス・フェリー・タクシー乗り場の到着情報。",
+  shareHint: "Instagramは共有テキストをコピーしてから開きます。投稿やストーリーズに貼り付けてください。",
+  contactUs: "お問い合わせ",
   sheet: {
     close: jaShared.close,
     share: "共有",

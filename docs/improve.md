@@ -220,7 +220,7 @@ so repeat visits revalidate after ten minutes.
 All three responses also carry `etag`, `last-modified` and
 `vary: Accept-Encoding`.
 
-**Vercel.** `https://realtime-hk-traffic.vercel.app` uses Brotli instead of gzip
+**Vercel.** `https://kong-time.vercel.app` uses Brotli instead of gzip
 (`content-encoding: br`), but currently sends
 `cache-control: public, max-age=0, must-revalidate`. That means repeat visits
 always revalidate. `vercel.json` now sets one-hour caching with background
@@ -234,7 +234,7 @@ public, max-age=3600, stale-while-revalidate=86400
 Recheck after the next deployment:
 
 ```bash
-curl -sI --compressed https://realtime-hk-traffic.vercel.app/stops-bus.json
+curl -sI --compressed https://kong-time.vercel.app/stops-bus.json
 ```
 
 Expect `content-encoding: br` and the new `cache-control` value.

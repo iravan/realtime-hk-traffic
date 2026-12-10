@@ -18,6 +18,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { Modal, StopSheet, type TimetableDestination } from "./stop-sheet";
 import { LanguageSelect, localizedDescription, localizedText, useI18n, type Messages } from "./i18n";
 import { convertForLocale, toJapanese, toSimplified } from "./opencc";
+import { site } from "./site";
 import { currentPlatform, type Platform } from "./platform";
 import { readBookmarks, writeBookmarks } from "./bookmarks";
 import {
@@ -723,6 +724,81 @@ export default function Page() {
   const [raining, setRaining] = useState(false);
   const [temperature, setTemperature] = useState<number | null>(null);
   const [weatherIcon, setWeatherIcon] = useState<number | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  // The rain overlay follows the weather feed by default; the menu switch
+  // turns the rendering of it off (persisted), without changing the weather
+  // icon/temperature that report the same conditions.
+  const [rainLayerEnabled, setRainLayerEnabled] = useState(true);
+  const [canNativeShare, setCanNativeShare] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const menuCloseRef = useRef<HTMLButtonElement>(null);
+  // Restore the rain-layer choice saved from the menu (default: shown).
+  useEffect(() => {
+    try {
+      setRainLayerEnabled(localStorage.getItem("hk-traffic.rain-layer") !== "off");
+    } catch {}
+    setCanNativeShare(typeof navigator !== "undefined" && "share" in navigator);
+  }, []);
+
+  // The sliding menu closes on Escape and takes focus to its close button.
+  useEffect(() => {
+    if (!menuOpen) return;
+    menuCloseRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
+  function toggleRainLayer() {
+    setRainLayerEnabled((on) => {
+      const next = !on;
+      try {
+        localStorage.setItem("hk-traffic.rain-layer", next ? "on" : "off");
+      } catch {}
+      return next;
+    });
+  }
+
+  // Sharing the app itself (the menu's share section). Japanese readers get
+  // the /ja/ landing URL so the link opens in Japanese for them too.
+  const shareUrl = locale === "ja" ? `${site}/ja/` : `${site}/`;
+  const shareMessage = `${t.shareText} ${shareUrl}`;
+  const shareLinks = {
+    whatsapp: `https://wa.me/?text=${encodeURIComponent(shareMessage)}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
+    x: `https://twitter.com/intent/tweet?text=${encodeURIComponent(t.shareText)}&url=${encodeURIComponent(shareUrl)}`,
+    threads: `https://www.threads.net/intent/post?text=${encodeURIComponent(shareMessage)}`,
+    line: `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(shareUrl)}`,
+    sms: `sms:?&body=${encodeURIComponent(shareMessage)}`,
+  };
+
+  function copyShareText() {
+    void navigator.clipboard
+      ?.writeText(shareMessage)
+      .then(() => {
+        setLinkCopied(true);
+        setTimeout(() => setLinkCopied(false), 2000);
+      })
+      .catch(() => {});
+  }
+
+  function shareNatively() {
+    void navigator
+      .share?.({ title: document.title, text: t.shareText, url: shareUrl })
+      .catch(() => {});
+  }
+
+  // Instagram has no web share intent: copy the message, then open it so the
+  // reader can paste it into a post or story (see t.shareHint).
+  function shareToInstagram() {
+    copyShareText();
+    window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
+    setShareOpen(false);
+  }
+
   const [locateState, setLocateState] = useState<LocateState>("idle");
   // Set only when a manual locate fails: the platform decides which device steps
   // show, and the reason decides the intro.
@@ -2120,11 +2196,33 @@ export default function Page() {
     <div className={`visit${selected ? " sheet-open" : ""}`}>
       <div className="map-stage">
         <div ref={container} className="map-canvas" />
-        {raining ? <div className="weather-rain" aria-hidden="true" /> : null}
+        {raining && rainLayerEnabled ? <div className="weather-rain" aria-hidden="true" /> : null}
       </div>
       <div className="chrome">
         <div className="brand">
-          <h1>{t.brand}</h1>
+          <div className="brand-title-row">
+            <h1>{t.brand}</h1>
+            <button
+              type="button"
+              className="menu-button"
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              aria-label={t.menu}
+              title={t.menu}
+              onClick={() => setMenuOpen(true)}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              >
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </button>
+          </div>
           <div className="brand-head">
             <div className="brand-weather" aria-hidden="true">
               <BrandClock />
@@ -2139,11 +2237,6 @@ export default function Page() {
             <LanguageSelect />
           </div>
           <p>{t.stopsInView(stops.length)}</p>
-          <nav className="legal-nav" aria-label={t.legal.label}>
-            <a href={`${basePath}/privacy/`}>{t.legal.privacy}</a>
-            <a href={`${basePath}/terms/`}>{t.legal.terms}</a>
-            <a href={`${basePath}/attribution/`}>{t.legal.data}</a>
-          </nav>
           <div className="stop-filter-row">
             <img className="stop-filter-mode-icon" src={categoryIcons[active]} alt="" />
             <input
@@ -2183,7 +2276,7 @@ export default function Page() {
               aria-label={filterPlaceholder(active, t)}
               disabled={bookmarkOnly || submitted}
             />
-            {submitted ? (
+            {submitted && active !== "mtr" ? (
               <button
                 type="button"
                 className="route-info"
@@ -2422,28 +2515,225 @@ export default function Page() {
             <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none" />
           </svg>
         </button>
-        <a
-          className="report"
-          href="https://github.com/iravan/realtime-hk-traffic/issues/new"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={t.report}
-          title={t.report}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M5 21V4" />
-            <path d="M5 4h11.5l-2.2 4 2.2 4H5" />
-          </svg>
-        </a>
       </div>
+      <div
+        className={`menu-backdrop${menuOpen ? " open" : ""}`}
+        aria-hidden="true"
+        onClick={() => setMenuOpen(false)}
+      />
+      <aside
+        className={`menu-panel${menuOpen ? " open" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.menu}
+        aria-hidden={!menuOpen}
+        inert={!menuOpen}
+      >
+        <div className="menu-panel-head">
+          <h2>{t.menu}</h2>
+          <button
+            ref={menuCloseRef}
+            type="button"
+            className="menu-close"
+            aria-label={t.sheet.close}
+            title={t.sheet.close}
+            onClick={() => setMenuOpen(false)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+        <div className="menu-panel-body">
+          <div className="menu-row">
+            <svg className="menu-row-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8z" />
+              <path d="M12 11v5.5a2.5 2.5 0 0 0 5 0" />
+            </svg>
+            <div className="menu-row-text">
+              <span className="menu-row-label">{t.rainLayer}</span>
+              <span className="menu-row-hint">{t.rainLayerHint}</span>
+            </div>
+            <button
+              type="button"
+              className="rain-switch"
+              role="switch"
+              aria-checked={rainLayerEnabled}
+              aria-label={t.rainLayer}
+              onClick={toggleRainLayer}
+            >
+              <span className="rain-switch-knob" />
+            </button>
+          </div>
+          <h3 className="menu-section">{t.legal.label}</h3>
+          <nav className="menu-links" aria-label={t.legal.label}>
+            <a href={`${basePath}/privacy/`} onClick={() => setMenuOpen(false)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z" />
+                <path d="M9 11.5l2 2 4-4" />
+              </svg>
+              {t.legal.privacy}
+            </a>
+            <a href={`${basePath}/terms/`} onClick={() => setMenuOpen(false)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <path d="M14 2v6h6" />
+                <path d="M16 13H8M16 17H8" />
+              </svg>
+              {t.legal.terms}
+            </a>
+            <a href={`${basePath}/attribution/`} onClick={() => setMenuOpen(false)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <ellipse cx="12" cy="5" rx="9" ry="3" />
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+              </svg>
+              {t.legal.dataAndLicences}
+            </a>
+            <a
+              href="https://github.com/iravan/realtime-hk-traffic/issues/new"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMenuOpen(false)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 21V4" />
+                <path d="M5 4h11.5l-2.2 4 2.2 4H5" />
+              </svg>
+              {t.report}
+            </a>
+            <a
+              href="https://discord.gg/P2UfqFJXew"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMenuOpen(false)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.128 12.3 12.3 0 0 1-1.873.891.077.077 0 0 0-.041.107c.36.698.772 1.363 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.418 2.157-2.418 1.21 0 2.176 1.095 2.157 2.418 0 1.334-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.418 2.157-2.418 1.21 0 2.176 1.095 2.157 2.418 0 1.334-.946 2.418-2.157 2.418z" />
+              </svg>
+              Discord
+            </a>
+            <a
+              href="mailto:ivan.personal@protonmail.com"
+              aria-label={`${t.contactUs}: ivan.personal@protonmail.com`}
+              title="ivan.personal@protonmail.com"
+              onClick={() => setMenuOpen(false)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6 9-6" />
+              </svg>
+              {t.contactUs}
+            </a>
+          </nav>
+          <button
+            type="button"
+            className="menu-share-native menu-share-button"
+            onClick={() => {
+              setLinkCopied(false);
+              setMenuOpen(false);
+              setShareOpen(true);
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+            </svg>
+            {t.shareApp}
+          </button>
+        </div>
+      </aside>
+      {shareOpen ? (
+        <Modal title={t.shareApp} closeLabel={t.sheet.close} onClose={() => setShareOpen(false)}>
+          {canNativeShare ? (
+            <button type="button" className="menu-share-native" onClick={shareNatively}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+              </svg>
+              {t.sheet.share}
+            </button>
+          ) : null}
+          <p className="share-preview">
+            {t.shareText} <span className="share-preview-url">{shareUrl}</span>
+          </p>
+          <div className="share-grid" role="group" aria-label={t.shareApp}>
+            <a className="share-tile share-whatsapp" href={shareLinks.whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => setShareOpen(false)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+                <path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z" />
+                <path fill="currentColor" stroke="none" transform="translate(4.8 4.8) scale(0.6)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
+              </svg>
+              <span>WhatsApp</span>
+            </a>
+            <a className="share-tile share-facebook" href={shareLinks.facebook} target="_blank" rel="noopener noreferrer" onClick={() => setShareOpen(false)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+              </svg>
+              <span>Facebook</span>
+            </a>
+            <a className="share-tile share-x" href={shareLinks.x} target="_blank" rel="noopener noreferrer" onClick={() => setShareOpen(false)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.451-6.231zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644z" />
+              </svg>
+              <span>X</span>
+            </a>
+            <a className="share-tile share-threads" href={shareLinks.threads} target="_blank" rel="noopener noreferrer" onClick={() => setShareOpen(false)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <text x="12" y="17.5" textAnchor="middle" fontSize="17" fontWeight="700" fill="currentColor">
+                  @
+                </text>
+              </svg>
+              <span>Threads</span>
+            </a>
+            <button type="button" className="share-tile share-instagram" onClick={shareToInstagram}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+              </svg>
+              <span>Instagram</span>
+            </button>
+            <a className="share-tile share-line" href={shareLinks.line} target="_blank" rel="noopener noreferrer" onClick={() => setShareOpen(false)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M12 2.5C6.2 2.5 1.5 6.3 1.5 11.1c0 4.3 3.8 7.9 9 8.4.4 0 .9.3.9.8l-.4 2.3c0 .4.3.7.7.5 1.1-.7 6.2-3.7 8.4-6.3 1.5-1.6 2.4-3.5 2.4-5.7 0-4.8-4.7-8.6-10.5-8.6z" />
+                <text x="12" y="13.4" textAnchor="middle" fontSize="5.4" fontWeight="800" fill="#fff" fontFamily="Arial, sans-serif">
+                  LINE
+                </text>
+              </svg>
+              <span>LINE</span>
+            </a>
+            <a className="share-tile share-sms" href={shareLinks.sms} onClick={() => setShareOpen(false)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="5" width="18" height="12" rx="2" />
+                <path d="M8 17v3l4.5-3" />
+                <circle cx="7.5" cy="11" r="1" fill="currentColor" stroke="none" />
+                <circle cx="12" cy="11" r="1" fill="currentColor" stroke="none" />
+                <circle cx="16.5" cy="11" r="1" fill="currentColor" stroke="none" />
+              </svg>
+              <span>SMS</span>
+            </a>
+            <button type="button" className="share-tile share-copy" onClick={copyShareText}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10 14a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
+                <path d="M14 10a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
+              </svg>
+              <span>{linkCopied ? t.sheet.copied : t.sheet.copy}</span>
+            </button>
+          </div>
+          <p className="share-hint">{t.shareHint}</p>
+        </Modal>
+      ) : null}
       {routeInfoOpen ? (
         <Modal
           title={t.routeInfo.title}

@@ -3,7 +3,7 @@ import { brandZh } from "./brand";
 // Single source for the site's origin/base path. The layout, sitemap,
 // robots, and every localized segment page read their canonical URLs and
 // OG image from here, so the values cannot drift between routes.
-export const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "https://realtime-hk-traffic.vercel.app";
+export const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "https://kong-time.vercel.app";
 export const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export const site = `${origin}${basePath}`;
 

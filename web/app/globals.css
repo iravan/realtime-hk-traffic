@@ -62,16 +62,9 @@ button { cursor: pointer; }
 }
 .brand { flex: none; padding: 0.65rem 0.8rem; }
 .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.08em; }
+.brand-title-row { display: flex; align-items: center; justify-content: space-between; gap: 0.9rem; }
 .brand p { margin: 0.25rem 0 0; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: #6f675e; }
-.legal-nav { display: flex; gap: 0.55rem; margin-top: 0.35rem; }
-.legal-nav a {
-  color: #6f675e;
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-}
-.legal-nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
 .brand-weather { display: flex; align-items: center; justify-content: flex-start; gap: 0.2rem; margin-top: 0; font-size: 0.85rem; }
 .stop-filter-row {
   position: relative;
@@ -386,8 +379,7 @@ button { cursor: pointer; }
   align-items: center;
   gap: 0.5rem;
 }
-.locate,
-.report {
+.locate {
   display: grid;
   place-items: center;
   width: 44px;
@@ -401,10 +393,8 @@ button { cursor: pointer; }
   text-decoration: none;
   transition: color 120ms ease, border-color 120ms ease;
 }
-.locate svg,
-.report svg { width: 22px; height: 22px; }
-.locate:focus-visible,
-.report:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.locate svg { width: 22px; height: 22px; }
+.locate:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .locate:disabled { cursor: progress; }
 .locate[data-state="locating"] svg { animation: locate-pulse 1s ease-in-out infinite; }
 .locate[data-state="error"] { color: var(--alert); border-color: var(--alert); }
@@ -412,8 +402,229 @@ button { cursor: pointer; }
   50% { opacity: 0.35; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .locate, .report { transition: none; }
+  .locate { transition: none; }
   .locate[data-state="locating"] svg { animation: none; opacity: 0.6; }
+  .menu-panel, .menu-backdrop, .rain-switch, .rain-switch-knob { transition: none; }
+}
+
+/* The menu button lives in the title bar (top-right of the brand panel);
+   the panel itself slides in from the right edge over a dimmed backdrop. */
+.menu-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.menu-button:hover { background: rgba(28, 25, 21, 0.06); }
+.menu-button svg { width: 22px; height: 22px; }
+.menu-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  background: rgba(28, 25, 21, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+.menu-backdrop.open { opacity: 1; pointer-events: auto; }
+.menu-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: min(20rem, 85vw);
+  height: 100dvh;
+  background: #f8f4ec;
+  color: var(--ink);
+  box-shadow: -12px 0 32px rgba(28, 25, 21, 0.25);
+  transform: translateX(105%);
+  visibility: hidden;
+  transition: transform 240ms ease, visibility 0s linear 240ms;
+}
+.menu-panel.open {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 240ms ease;
+}
+.menu-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 0.85rem) 1rem 0.85rem;
+  border-bottom: 1px solid rgba(28, 25, 21, 0.12);
+}
+.menu-panel-head h2 { margin: 0; font-size: 1.05rem; }
+.menu-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.menu-close svg { width: 20px; height: 20px; }
+.menu-close:focus-visible,
+.rain-switch:focus-visible,
+.menu-links a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.menu-panel-body { padding: 0.35rem 1rem 1rem; overflow: auto; }
+.menu-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid rgba(28, 25, 21, 0.12);
+}
+.menu-row-icon { flex: none; width: 22px; height: 22px; margin-top: 0.15rem; }
+.menu-row-text { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; }
+.menu-row-label { font-weight: 600; }
+.menu-row-hint { color: #6f675e; font-size: 0.85rem; line-height: 1.4; }
+.rain-switch {
+  flex: none;
+  width: 52px;
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(28, 25, 21, 0.2);
+  background: #d8d0c2;
+  position: relative;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+.rain-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  transition: transform 160ms ease;
+}
+.rain-switch[aria-checked="true"] { background: #2f7d4f; border-color: #2f7d4f; }
+.rain-switch[aria-checked="true"] .rain-switch-knob { transform: translateX(20px); }
+.menu-section {
+  margin: 1.1rem 0 0.3rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6f675e;
+}
+.menu-links { display: flex; flex-direction: column; }
+.menu-links a,
+.menu-links button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.75rem 0.15rem;
+  border: 0;
+  border-bottom: 1px solid rgba(28, 25, 21, 0.12);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: #241f1a;
+  text-decoration: none;
+}
+.menu-links svg { flex: none; width: 20px; height: 20px; }
+.menu-links a:focus-visible,
+.menu-links button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.menu-share-native {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 0.45rem;
+  background: #1c1915;
+  color: #f4efe6;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.menu-share-native svg { width: 18px; height: 18px; }
+.menu-share-native { margin-bottom: 0.85rem; }
+.menu-share-button { margin-top: 1rem; }
+.menu-share-native:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.menu-hint { margin: 0.7rem 0 0; color: #6f675e; font-size: 0.8rem; line-height: 1.45; }
+
+/* Share modal: a preview of the message, then a grid of destination tiles
+   (brand-tinted icons, label underneath) instead of a plain link list. */
+.share-preview {
+  margin: 0 0 0.85rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(28, 25, 21, 0.14);
+  border-radius: 0.55rem;
+  background: rgba(255, 255, 255, 0.65);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.share-preview-url { font-weight: 700; color: #1c1915; }
+.share-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+}
+.share-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.7rem 0.2rem;
+  border: 1px solid rgba(28, 25, 21, 0.12);
+  border-radius: 0.7rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.share-tile svg { width: 26px; height: 26px; }
+.share-tile:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.share-whatsapp svg { color: #1eb85c; }
+.share-whatsapp:hover { background: #e9f9f0; }
+.share-facebook svg { color: #1877f2; }
+.share-facebook:hover { background: #edf3fe; }
+.share-x svg { color: #000; }
+.share-x:hover { background: #eee; }
+.share-threads svg { color: #000; }
+.share-threads:hover { background: #eee; }
+.share-instagram svg { color: #d62976; }
+.share-instagram:hover { background: #fdeef5; }
+.share-line svg { color: #00b900; }
+.share-line:hover { background: #e9fbe9; }
+.share-sms svg { color: #5d7ea6; }
+.share-sms:hover { background: #eef3f9; }
+.share-copy:hover { background: rgba(28, 25, 21, 0.06); }
+.share-hint {
+  margin: 0.85rem 0 0;
+  color: #6f675e;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  text-align: center;
 }
 
 .sheet {
