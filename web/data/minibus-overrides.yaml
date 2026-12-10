@@ -762,6 +762,9 @@ minibus:20001506:
 minibus:20001507:
   name_tc: 源禾路, 沙田賽馬會泳池
   name_en: Yuen Wo Road, Sha Tin Jockey Club Swimming Pool
+minibus:20001513:
+  name_tc: 源禾路, 沙田運動場
+  name_en: Yuen Wo Road, Sha Tin Sports Ground
 minibus:20001516:
   name_tc: 獅子山隧道公路, 新田圍邨
   name_en: Lion Rock Tunnel Road, Sun Tin Wai Estate
