@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { localizedText, useI18n, type Locale, type Messages } from "./i18n";
+import { localizedDescription, localizedText, useI18n, type Locale, type Messages } from "./i18n";
 import {
   mtrDestinationColor,
   mtrStationColor,
@@ -499,12 +499,12 @@ export function StopSheet({
     mode === "taxi" ? (
       <>
         {taxiType ? (
-          <p className="muted">{localizedText(locale, taxiType.tc, taxiType.en)}</p>
+          <p className="muted">{localizedDescription(locale, taxiType.tc, taxiType.en)}</p>
         ) : null}
         <p className="muted">{t.sheet.hours}</p>
         <p>
           {taxiHours
-            ? localizedText(locale, taxiHours.tc, taxiHours.en)
+            ? localizedDescription(locale, taxiHours.tc, taxiHours.en)
             : t.sheet.taxiAllDay}
         </p>
       </>
@@ -745,7 +745,7 @@ export function StopSheet({
                   aria-label={t.sheet.ferryTimetable}
                   onClick={() =>
                     window.open(
-                      localizedText(
+                      localizedDescription(
                         locale,
                         "https://www.hktramways.com/tc/schedules-fares/",
                         "https://www.hktramways.com/en/schedules-fares/",
@@ -1750,7 +1750,7 @@ function WaterMenu({
   }, [water]);
   const location = localizedText(locale, water.location_zh, water.location);
   const pdfUrl = layout
-    ? localizedText(locale, layout.pdf_url_zh, layout.pdf_url)
+    ? localizedDescription(locale, layout.pdf_url_zh, layout.pdf_url)
     : null;
   return (
     <>
@@ -1826,7 +1826,7 @@ function BabycareMenu({
   const [open, setOpen] = useState(false);
   const location = localizedText(locale, babycare.location_zh, babycare.location);
   const pdfUrl = layout
-    ? localizedText(locale, layout.pdf_url_zh, layout.pdf_url)
+    ? localizedDescription(locale, layout.pdf_url_zh, layout.pdf_url)
     : null;
   return (
     <>
@@ -1897,7 +1897,7 @@ function WifiMenu({
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const url = localizedText(
+  const url = localizedDescription(
     locale,
     "https://www.mtr.com.hk/ch/customer/services/free_wifi.html",
     "https://www.mtr.com.hk/en/customer/services/free_wifi.html",
@@ -2006,7 +2006,7 @@ function ToiletMenu({
   }, [toilet]);
   const location = localizedText(locale, toilet.location_zh, toilet.location);
   const pdfUrl = layout
-    ? localizedText(locale, layout.pdf_url_zh, layout.pdf_url)
+    ? localizedDescription(locale, layout.pdf_url_zh, layout.pdf_url)
     : null;
   return (
     <>

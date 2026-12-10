@@ -33,6 +33,9 @@ body {
 html[lang="zh-Hans"] body {
   font-family: "Avenir Next", "PingFang SC", "Noto Sans SC", "PingFang TC", "Noto Sans TC", sans-serif;
 }
+html[lang="ja"] body {
+  font-family: "Avenir Next", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "PingFang TC", "Noto Sans TC", sans-serif;
+}
 button, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 

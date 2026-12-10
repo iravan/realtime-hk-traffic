@@ -114,7 +114,7 @@ const jsonLd = {
   image: image.url,
   applicationCategory: "TravelApplication",
   operatingSystem: "Web",
-  inLanguage: ["zh-Hant", "zh-Hans", "en"],
+  inLanguage: ["zh-Hant", "zh-Hans", "en", "ja"],
   offers: { "@type": "Offer", price: "0", priceCurrency: "HKD" },
   termsOfService: `${site}/terms/`,
   privacyPolicy: `${site}/privacy/`,

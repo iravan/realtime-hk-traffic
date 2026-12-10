@@ -14,6 +14,8 @@ const updated = "2 December 2026";
 const updatedZh = "2026年12月2日";
 const attributionUpdated = "8 December 2026";
 const attributionUpdatedZh = "2026年12月8日";
+const updatedJa = "2026年12月2日";
+const attributionUpdatedJa = "2026年12月8日";
 
 export function LegalPage({ kind }: { kind: "privacy" | "terms" | "attribution" }) {
   const { locale, t } = useI18n();
@@ -21,8 +23,10 @@ export function LegalPage({ kind }: { kind: "privacy" | "terms" | "attribution" 
   const copy = useMemo(
     () =>
       locale === "zh-Hans"
-        ? simplifyCopy(pages[kind]["zh-Hant"])
-        : pages[kind][locale === "en" ? "en" : "zh-Hant"],
+        ? convertCopy(pages[kind]["zh-Hant"], toSimplified)
+        : locale === "ja"
+          ? pages[kind].ja
+          : pages[kind][locale === "en" ? "en" : "zh-Hant"],
     [kind, locale],
   );
   return (
@@ -70,32 +74,35 @@ export function LegalPage({ kind }: { kind: "privacy" | "terms" | "attribution" 
 type Section = { heading: string; body: ReactNode };
 type Copy = { title: string; updated: string; sections: Section[] };
 
-function simplifyNode(node: ReactNode): ReactNode {
-  if (typeof node === "string") return toSimplified(node);
-  if (Array.isArray(node)) return node.map(simplifyNode);
+function convertNode(node: ReactNode, convert: (text: string) => string): ReactNode {
+  if (typeof node === "string") return convert(node);
+  if (Array.isArray(node)) return node.map((child) => convertNode(child, convert));
   if (isValidElement<{ children?: ReactNode }>(node)) {
     const { children } = node.props;
     if (children === undefined) return node;
     if (Array.isArray(children)) {
-      return cloneElement(node, undefined, ...children.map(simplifyNode));
+      return cloneElement(node, undefined, ...children.map((child) => convertNode(child, convert)));
     }
-    return cloneElement(node, undefined, simplifyNode(children));
+    return cloneElement(node, undefined, convertNode(children, convert));
   }
   return node;
 }
 
-function simplifyCopy(copy: Copy): Copy {
+function convertCopy(copy: Copy, convert: (text: string) => string): Copy {
   return {
-    title: toSimplified(copy.title),
-    updated: toSimplified(copy.updated),
+    title: convert(copy.title),
+    updated: convert(copy.updated),
     sections: copy.sections.map((section) => ({
-      heading: toSimplified(section.heading),
-      body: simplifyNode(section.body),
+      heading: convert(section.heading),
+      body: convertNode(section.body, convert),
     })),
   };
 }
 
-const pages: Record<"privacy" | "terms" | "attribution", Record<"en" | "zh-Hant", Copy>> = {
+const pages: Record<
+  "privacy" | "terms" | "attribution",
+  Record<"en" | "zh-Hant" | "ja", Copy>
+> = {
   privacy: {
     en: {
       title: "Privacy notice",
@@ -322,6 +329,113 @@ const pages: Record<"privacy" | "terms" | "attribution", Record<"en" | "zh-Hant"
         },
       ],
     },
+    ja: {
+      title: "プライバシー声明",
+      updated: `最終更新：${updatedJa}`,
+      sections: [
+        {
+          heading: "管理者について",
+          body: (
+            <>
+              <p>
+                {brandZh}（{brandEn}）は独立した無料のウェブサイトです。香港特別行政区政府、香港MTR公司、専営バス・フェリー事業者、香港天文台のいずれかが運営しているものではありません。
+              </p>
+              <p>
+                個人情報（プライバシ）条例（第486章）に基づく個人データの管理者については、{" "}
+                <a href="https://github.com/iravan/realtime-hk-traffic/issues/new">GitHubのIssue</a>から連絡できます。
+                このサイトにアカウントはなく、氏名、メールアドレス、電話番号、香港身分証番号をお聞きすることはありません。
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "デバイスに残る情報",
+          body: (
+            <>
+              <p>以下の項目はブラウザ内のみに保存され、アカウントやプロファイルとしてアップロードされることはありません：</p>
+              <ul>
+                <li>言語設定；</li>
+                <li>地図を再表示できるように、各タブで最後に開いた停留所；</li>
+                <li>ブックマークした停留所；</li>
+                <li>地図タイル、停留所カタログ、路線詳細、天気情報のローカルコピー（再訪時に再ダウンロードしないため）；</li>
+                <li>任意のオーディエンス計測に関する選択（行った場合）。</li>
+              </ul>
+              <p>
+                ブラウザのサイトデータ設定から削除できます。プライベートブラウジングでは保存が拒否されることがありますが、その訪問でもページは利用できます。
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "位置情報",
+          body: (
+            <p>
+              地図は、現在地を中心に表示し、近くの停留所を開くためにブラウザへ位置情報を求めます。ブラウザは事前に許可を求めます。取得した位置はそのページのセッション内でのみ、現在地の描画と停留所の選択に使われます。サーバーのプロファイルに保存されることも販売されることもありません。拒否しても地図は香港の表示で開きます。許可はブラウザやデバイスの設定から取り消せます。
+            </p>
+          ),
+        },
+        {
+          heading: "サーバーが受け取る情報",
+          body: (
+            <>
+              <p>
+                停留所を開くと、このサイトのAPIに最新の到着情報を問い合わせます。リクエストに含まれるのは現在地ではなく停留所IDです。他のWebリクエストと同様に、ホストとそのプラットフォーム（Vercel）は、応答の配信、不正利用の制限、サービス維持のために、接続元のIPアドレス、時刻、ユーザーエージェントを処理する場合があります。このAPI自体は訪問者を追跡する分析データベースを運用していません。
+              </p>
+              <p>
+                到着情報の応答は約60秒間キャッシュされ、同じ停留所をすぐに再取得しないようにします。このキャッシュは公開時刻表のスナップショットであり、誰が問い合わせたかの記録ではありません。
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "Cookieと計測",
+          body: (
+            <>
+              <p>
+                このサイトは広告Cookieを使用せず、個人データを販売しません。任意のVercel Web AnalyticsとSpeed Insightsは、匿名のページビューとパフォーマンス（IPから推定される国、ブラウザ、デバイス種別など）を計測します。これらは「同意」を選択するまでオフです。拒否しても地図は完全に利用できます。選択を変更するにはこのサイトのデータを消去してください。通知が再び表示されます。
+              </p>
+              <p>
+                APIホストへ直接アクセスした場合、リクエストの振り分けに使われるプラットフォームCookieが発行されることがあります。地図自体がそのCookieを設定することはありません。
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "その他のサイト",
+          body: (
+            <p>
+              共有、路線詳細、問題報告、外部地図へのリンクはこのサイトを離れます。そうしたサービスにはそれぞれのプライバシー声明があります。地図タイルと交通データについては{" "}
+              <Link href="/attribution/">データとライセンス</Link>ページに記載しています。
+            </p>
+          ),
+        },
+        {
+          heading: "子どもについて",
+          body: (
+            <p>
+              このサイトは公開時刻表であり、子どもを対象としたものではありません。子どもの個人データを意図的に収集することもありません。
+            </p>
+          ),
+        },
+        {
+          heading: "あなたの権利",
+          body: (
+            <p>
+              個人情報（プライバシ）条例に基づき、個人データが保持されているかどうかを確認し、開示や訂正を求めることができます。アカウントを保持していないため、通常は提示できる個人を特定できる記録はありません。個人データの取り扱いに関する苦情は、個人資料私隱專員公署（Office of the Privacy Commissioner for Personal Data）の{" "}
+              <a href="https://www.pcpd.org.hk/">pcpd.org.hk</a>へ申し立てることもできます。
+            </p>
+          ),
+        },
+        {
+          heading: "変更について",
+          body: (
+            <p>
+              この声明を変更した場合、上記の日付も合わせて更新されます。その日付以降もサイトを利用し続けた場合、更新された声明が適用されます。
+            </p>
+          ),
+        },
+      ],
+    },
   },
   terms: {
     en: {
@@ -473,6 +587,76 @@ const pages: Record<"privacy" | "terms" | "attribution", Record<"en" | "zh-Hant"
           body: (
             <p>
               本條款受香港特別行政區法律管轄。香港法院具有司法管轄權，但不減損你作為消費者而不能被放棄的權利。
+            </p>
+          ),
+        },
+      ],
+    },
+    ja: {
+      title: "利用規約",
+      updated: `最終更新：${updatedJa}`,
+      sections: [
+        {
+          heading: "このサイトについて",
+          body: (
+            <p>
+              {brandZh}は、公表されている香港の公共交通情報を表示する無料の地図です。サイトを利用することで、本規約と{" "}
+              <Link href="/privacy/">プライバシー声明</Link>に同意したものとみなします。同意できない場合は、サイトを利用しないでください。
+            </p>
+          ),
+        },
+        {
+          heading: "公式サービスではありません",
+          body: (
+            <p>
+              時刻、運行状況、施設、停留所の位置は第三者のオープンデータに由来し、遅延、不完全、誤りを含む場合があります。このサイトは車両、桟橋、駅、乗り場を運営していません。乗り継ぎを逃すと重大な影響がある場面では、唯一の情報源として依存しないでください。事業者、駅の掲示、桟橋の掲示板を確認してください。徒歩・自転車ルートは提供していません。
+            </p>
+          ),
+        },
+        {
+          heading: "保証の否認",
+          body: (
+            <p>
+              本サイトは、正確性、可用性、特定目的への適合性、権利侵害がないことについて保証なく、「現状有姿」および「提供可能な範囲で」提供されます。到着時刻は事業者のフィードが公表する推定値であり、車両の到着を約束するものではありません。
+            </p>
+          ),
+        },
+        {
+          heading: "利用の範囲",
+          body: (
+            <>
+              <p>個人の移動計画のためにサイトを利用できます。以下は禁止されています：</p>
+              <ul>
+                <li>スクレイピング、過負荷、サイトやAPIへの干渉；</li>
+                <li>サイトの転売、または政府や事業者の公式サービスであるかのような表示；</li>
+                <li>他者を追跡すること、または保持する権利のないデータの収集；</li>
+                <li>他の利用者に害を与えないセキュリティ調査など、法律が認める場合を除き、サービスの破壊、探索、回避を試みること。</li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          heading: "第三者のデータと地図",
+          body: (
+            <p>
+              停留所リスト、到着情報、天気、地図タイルはそれぞれの発行元に属します。その規約とライセンスは{" "}
+              <Link href="/attribution/">データとライセンス</Link>ページに記載されており、引き続き適用されます。外部地図を開くと、その停留所の座標が選択した地図プロバイダーへ送信されます。
+            </p>
+          ),
+        },
+        {
+          heading: "責任",
+          body: (
+            <p>
+              香港法が認める範囲で、このサイトの運営者は、サイトの利用または利用できないことから生じる損失・損害について責任を負いません。これには、乗り遅れ、誤った停留所、表示された時刻に基づく判断が含まれます。本規約は、法的に制限できない責任を制限するものではありません。これには詐欺、および過失による死亡・人身傷害に対する責任が含まれます。
+            </p>
+          ),
+        },
+        {
+          heading: "準拠法",
+          body: (
+            <p>
+              本規約は香港特別行政区の法律に準拠します。香港の裁判所が管轄権を有します。ただし、消費者としての放棄できない権利は制限されません。
             </p>
           ),
         },
@@ -886,6 +1070,192 @@ const pages: Record<"privacy" | "terms" | "attribution", Record<"en" | "zh-Hant"
           body: (
             <p>
               本網站的源碼以 MIT 特許發布，見儲存庫的特許檔。該特許涵蓋程式碼，不包括交通資料、天氣資料、地圖資料，或營辦商名稱和標誌；該等項目仍屬其擁有人。使用營辦商名稱是為識別所顯示的服務，並不表示獲得認可。
+            </p>
+          ),
+        },
+      ],
+    },
+    ja: {
+      title: "データとライセンス",
+      updated: `最終更新：${attributionUpdatedJa}`,
+      sections: [
+        {
+          heading: "データセットの概要",
+          body: (
+            <>
+              <p>停留所と駅の数は、ビルド時に同梱カタログから計算しています。</p>
+              <table className="legal-table">
+                <thead>
+                  <tr>
+                    <th>データセット</th>
+                    <th>収録規模</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>MTR</td>
+                    <td>
+                      {fmt(catalogueStats.mtr.stations)} 駅（{fmt(catalogueStats.mtr.lines)} 路線）
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>軽鉄（ライトレール）</td>
+                    <td>{fmt(catalogueStats.mtr.lightRailStops)} 駅</td>
+                  </tr>
+                  <tr>
+                    <td>KMB・龍運バス（LWB）</td>
+                    <td>{fmt(catalogueStats.bus.kmb)} 停留所</td>
+                  </tr>
+                  <tr>
+                    <td>シティバス</td>
+                    <td>{fmt(catalogueStats.bus.ctb)} 停留所</td>
+                  </tr>
+                  <tr>
+                    <td>新大嶼山バス（NLB）</td>
+                    <td>{fmt(catalogueStats.bus.nlb)} 停留所</td>
+                  </tr>
+                  <tr>
+                    <td>グリーンミニバス（GMB）</td>
+                    <td>
+                      {fmt(catalogueStats.minibus.stops)} 停留所（{fmt(catalogueStats.minibus.routes)} 路線／
+                      {fmt(catalogueStats.minibus.routeVariants)} 路線バリエーション）
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>フェリー</td>
+                    <td>
+                      {fmt(catalogueStats.ferry.piers)} 桟橋（時刻表あり {fmt(catalogueStats.ferry.withTimetable)}、ライブETAあり{" "}
+                      {fmt(catalogueStats.ferry.withLiveEta)}）
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>タクシー乗り場</td>
+                    <td>{fmt(catalogueStats.taxi.stands)} か所</td>
+                  </tr>
+                  <tr>
+                    <td>路面電車</td>
+                    <td>
+                      {fmt(catalogueStats.tram.stops)} 停留所（{fmt(catalogueStats.tram.routes)} 路線）
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th>合計</th>
+                    <td>{fmt(catalogueStats.totalStops)} 停留所・駅</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </>
+          ),
+        },
+        {
+          heading: "地図",
+          body: (
+            <p>
+              ベースマップは © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>{" "}
+              contributorsのデータで、<a href="https://openfreemap.org/">OpenFreeMap</a>（
+              <code>tiles.openfreemap.org/styles/liberty</code>）から配信されています。MTRの路線形状と駅座標も、Overpass API（
+              <code>overpass-api.de</code>）経由でOpenStreetMapから派生しています。OpenStreetMapのデータは{" "}
+              <a href="https://opendatacommons.org/licenses/odbl/">Open Database Licence</a>の下で利用できます。タイルのレンダリングは、地図に表示されるOpenFreeMapおよびOpenMapTilesの表記に従います。
+            </p>
+          ),
+        },
+        {
+          heading: "交通・祝日のオープンデータAPI",
+          body: (
+            <>
+              <p>
+                到着時刻、時刻表、停留所カタログは香港公式のオープンデータAPIから取得し、発行元自身の名称で表示しています。これらは発行元のデータであり続けます。ここで利用しても、各発行元が認める範囲を超えてフィードを再配布するライセンスが付与されるものではありません。
+              </p>
+              <ul>
+                <li>
+                  MTR・軽鉄：MTR次発列車API（
+                  <code>rt.data.gov.hk/v1/transport/mtr/getSchedule.php</code>）、軽鉄次発列車API（
+                  <code>rt.data.gov.hk/v1/transport/mtr/lrt/getSchedule</code>）、およびMTR路線・駅・施設データセット（
+                  <code>opendata.mtr.com.hk/data/mtr_lines_and_stations.csv</code>）—{" "}
+                  <a href="https://data.gov.hk/en/" target="_blank" rel="noopener noreferrer">
+                    DATA.GOV.HK
+                  </a>{" "}
+                  経由の香港MTR公司。
+                </li>
+                <li>
+                  KMB・龍運バス（LWB）：KMB / LWBオープンデータAPI（
+                  <code>data.etabus.gov.hk/v1/transport/kmb/...</code> — <code>stop</code>、<code>route</code>、
+                  <code>route-stop</code>、<code>stop-eta</code>）— 運輸署／DATA.GOV.HK経由の九龍モーターバス・龍運バス。
+                </li>
+                <li>
+                  シティバス：CitybusオープンデータAPI（<code>rt.data.gov.hk/v2/transport/citybus/...</code>
+                  ）および一括停留所ETA API（<code>rt.data.gov.hk/v1/transport/batch/stop-eta/CTB/...</code>）—
+                  運輸署／DATA.GOV.HK経由のCitybus社。
+                </li>
+                <li>
+                  新大嶼山バス（NLB）：NLBオープンデータAPI（
+                  <code>rt.data.gov.hk/v2/transport/nlb/route.php</code>、<code>stop.php</code>）—
+                  運輸署／DATA.GOV.HK経由の新大嶼山バス。
+                </li>
+                <li>
+                  グリーンミニバス（GMB）：GMB ETA・路線API（<code>data.etagmb.gov.hk</code> — <code>/route</code>、
+                  <code>/route-stop</code>、<code>/stop</code>、<code>/eta/stop</code>）および路線アーカイブ（
+                  <code>static.data.gov.hk/td/routes-fares-kml/KML_GMB.zip</code>、<code>ROUTE_GMB.xml</code>）—
+                  DATA.GOV.HK経由の香港運輸署。
+                </li>
+                <li>
+                  バス・GMBの路線メタデータ／運行時刻：運輸署の路線・料金KMLフィード（
+                  <code>static.data.gov.hk/td/routes-fares-kml/KML_BUS.zip</code>、<code>KML_GMB.zip</code>）、
+                  DATA.GOV.HK経由。
+                </li>
+                <li>
+                  フェリー：運輸署のフェリー桟橋リスト（
+                  <code>static.data.gov.hk/td/routes-fares-xml/RSTOP_FERRY.xml</code>）、CSDIポータル（
+                  <code>portal.csdi.gov.hk</code>）からの桟橋座標、香港・九龍フェリー（
+                  <code>hkkfeta.com/opendata/eta/...</code>）とサン・フェリー（<code>sunferry.com.hk/eta/...</code>
+                  ）のライブETA API、および事業者／運輸署の時刻表ファイル。
+                </li>
+                <li>
+                  タクシー乗り場：CSDIのタクシー乗り場GeoJSON API（<code>portal.csdi.gov.hk</code>、データセット{" "}
+                  <code>td_rcd_1697081907714_17556</code>）— DATA.GOV.HK経由の香港運輸署／空間データ事務所（CSDI）。
+                </li>
+                <li>
+                  路面電車：運輸署のトラム路線KML（
+                  <code>static.data.gov.hk/td/routes-fares-kml/KML_TRAM.zip</code>）および香港電車の停留所コードCSV（
+                  <code>static.data.gov.hk/tramways/datasets/tram_stops/summary_tram_stops_en.csv</code>
+                  ）、DATA.GOV.HK経由。路面電車のライブETAは表示せず、シートから事業者へリンクします。
+                </li>
+                <li>
+                  香港の祝日：1823の香港祝日JSONフィード（<code>www.1823.gov.hk/common/ical/en.json</code>）—
+                  DATA.GOV.HK経由の1823（香港特別行政区政府デジタル政策弁公室）（祝日の運行スケジュールに使用）。
+                </li>
+              </ul>
+              <p>
+                DATA.GOV.HKのデータセットは、各データセットに公表された条件（一般的にはDATA.GOV.HK再利用条件およびデータセットのページに記載のライセンス）に基づき利用しています。
+              </p>
+            </>
+          ),
+        },
+        {
+          heading: "天気",
+          body: (
+            <p>
+              天気アイコン、気温、降雨オーバーレイは、香港天文台のオープンデータAPI — 現在の天気報告（
+              <code>dataType=rhrread</code>、<code>data.weather.gov.hk/weatherAPI/opendata/weather.php</code>
+              ）経由で、<strong>香港特別行政区政府の香港天文台（Hong Kong Observatory）</strong>から提供されています。詳しくは{" "}
+              <a
+                href="https://www.hko.gov.hk/en/weatherAPI/doc/files/HKO_Open_Data_API_Documentation.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                香港天文台オープンデータAPIのドキュメント
+              </a>
+              を参照してください。
+            </p>
+          ),
+        },
+        {
+          heading: "このサイトについて",
+          body: (
+            <p>
+              このウェブサイトのソースコードはMITライセンスで公開されています。リポジトリのライセンスファイルを参照してください。このライセンスの対象はコードであり、交通フィード、天気データ、地図データ、事業者の名称やロゴには及びません。それらは各所有者に帰属します。事業者名は表示中のサービスを識別するために使われており、推奨や提携を示すものではありません。
             </p>
           ),
         },

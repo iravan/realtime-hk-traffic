@@ -12,20 +12,22 @@ import {
 } from "react";
 import type { Mode } from "./stop-icon";
 import { brandEn, brandZh } from "./brand";
-import { toSimplified } from "./opencc";
+import { convertForLocale, toSimplified } from "./opencc";
 
-export type Locale = "zh-Hant" | "zh-Hans" | "en";
+export type Locale = "zh-Hant" | "zh-Hans" | "en" | "ja";
 
 export const LOCALE_OPTIONS: ReadonlyArray<{ value: Locale; label: string }> = [
   { value: "zh-Hant", label: "繁體中文" },
   { value: "zh-Hans", label: "简体中文" },
   { value: "en", label: "English" },
+  { value: "ja", label: "日本語" },
 ];
 
 export const LOCALE_LABELS: Record<Locale, string> = {
   "zh-Hant": "繁體中文",
   "zh-Hans": "简体中文",
   en: "English",
+  ja: "日本語",
 };
 
 // A feed publishes Chinese and English as two fields. Pick the reader's
@@ -37,7 +39,21 @@ export function localizedText(
 ): string {
   if (locale === "en") return en || zh || "";
   const text = zh || en || "";
-  return locale === "zh-Hans" ? toSimplified(text) : text;
+  return convertForLocale(text, locale);
+}
+
+// Sentence-like feed text (route descriptions, taxi hours, document links).
+// There is no Japanese feed text, so a Japanese reader gets the English
+// version instead of Chinese run through OpenCC. Names and addresses keep
+// using localizedText, where the kanji forms are proper nouns a Japanese
+// reader can read directly.
+export function localizedDescription(
+  locale: Locale,
+  zh: string | null | undefined,
+  en: string | null | undefined,
+): string {
+  if (locale === "ja") return en || convertForLocale(zh || "", locale);
+  return localizedText(locale, zh, en);
 }
 
 // Every sentence the page can show lives here, so a new locale is one object
@@ -206,6 +222,18 @@ function translateFerryDay(day: string): string {
   return FERRY_DAY_ZH[day] ?? day;
 }
 
+const FERRY_DAY_JA: Record<string, string> = {
+  "Mondays to Fridays except public holidays": "月曜日〜金曜日（祝日を除く）",
+  "Saturdays except public holidays": "土曜日（祝日を除く）",
+  "Sundays and public holidays": "日曜日と祝日",
+  Daily: "毎日",
+  "Mondays to Fridays (school days only)": "月曜日〜金曜日（学校がある日のみ）",
+};
+
+function translateFerryDayJa(day: string): string {
+  return FERRY_DAY_JA[day] ?? day;
+}
+
 function clockParts(value: string): { hour: number; minute: string } {
   const [hourText, minuteText] = value.split(":");
   let hour = Number(hourText);
@@ -239,10 +267,16 @@ function chineseClock(value: string): string {
   return `晚上${hour - 12}:${minute}`;
 }
 
+function japaneseClock(value: string): string {
+  const { hour, minute } = clockParts(value);
+  return hour < 12 ? `午前${hour}:${minute}` : `午後${hour - 12}:${minute}`;
+}
+
 // Words shared by more than one section are translated once per locale, so a
 // wording change cannot leave the copy disagreeing with itself.
 const enShared = { privacy: "Privacy", close: "Close" };
 const zhShared = { privacy: "私隱", close: "關閉" };
+const jaShared = { privacy: "プライバシー", close: "閉じる" };
 
 const en: Messages = {
   appTitle: `${brandEn} - A site for waiting estimation`,
@@ -604,16 +638,200 @@ const zhHant: Messages = {
   },
 };
 
-function simplifyMessages<T>(value: T): T {
-  if (typeof value === "string") return toSimplified(value) as T;
+// Japanese is a full translation (not an OpenCC script conversion): the
+// passages opened by the sheet and the map are written in Japanese here.
+// Feed-supplied names still arrive in Chinese/English and are handled by
+// localizedText / stop-name.ts, where the kanji forms are proper nouns.
+const ja: Messages = {
+  appTitle: `${brandEn} - 香港の交通情報`,
+  brand: brandZh,
+  stopsInView: (count) => `表示中の停留所 ${count} 件`,
+  mode: { mtr: "MTR", bus: "バス", minibus: "ミニバス", ferry: "フェリー", taxi: "タクシー", tram: "路面電車" },
+  mtrLines: {
+    AEL: "エアポート・エクスプレス",
+    DRL: "ディズニーランド・リゾート線",
+    EAL: "東鉄線",
+    ISL: "港島線",
+    KTL: "観塘線",
+    SIL: "南港島線",
+    TCL: "東涌線",
+    TKL: "将軍澳線",
+    TML: "屯馬線",
+    TWL: "荃湾線",
+  },
+  switchLanguage: "言語を切り替え",
+  mapUi: {
+    zoomIn: "拡大",
+    zoomOut: "縮小",
+    map: "地図",
+    attribution: "出典表示の切り替え",
+  },
+  languageName: "日本語",
+  weekdaysShort: ["日", "月", "火", "水", "木", "金", "土"],
+  directions: { outbound: "行き", inbound: "帰り" },
+  search: {
+    bus: "路線（例：86、281A、1）",
+    minibus: "路線（例：804、65M）",
+    ferry: "行き先（例：中環）",
+    tram: "路線または停留所（例：跑馬地）",
+    other: "駅または停留所名",
+    confirm: "検索を確認",
+    go: "検索",
+    cancel: "キャンセル",
+  },
+  legal: {
+    label: "法律情報",
+    back: "戻る",
+    map: "地図",
+    privacy: jaShared.privacy,
+    terms: "利用規約",
+    data: "データ",
+    dataAndLicences: "データとライセンス",
+  },
+  routeInfo: {
+    title: "路線詳細",
+    serviceHours: "運行時刻",
+    loading: "読み込み中…",
+    noStops: "停留所順序のデータがありません。",
+    operators: { ctb: "シティバス", kmb: "KMB", nlb: "NLB" },
+    regions: { HKI: "香港島", KLN: "九龍", NT: "新界" },
+  },
+  bookmarks: {
+    only: "ブックマークした停留所のみ表示",
+    onlyCount: (count) => `ブックマークした停留所のみ表示（合計 ${count} 件）`,
+    empty: "ブックマークした停留所はまだありません。",
+  },
+  consent: {
+    notice: "任意の匿名ページビュー計測はオフです。どちらを選んでも地図は利用できます。",
+    privacy: jaShared.privacy,
+    reject: "拒否",
+    accept: "同意",
+  },
+  mtrClosedTitle: "MTRは運行を終了しています",
+  ferryClosedTitle: "フェリーは運行を終了しています",
+  closedHours: (hours) => `運行時間 ${hours}（香港時間）`,
+  clock: japaneseClock,
+  nextDayHours: (from, to) => `${from}〜翌日${to}`,
+  locate: {
+    idle: "現在地を表示",
+    locating: "位置情報を取得中…",
+    error: "位置情報を取得できませんでした。もう一度お試しください。",
+  },
+  locateHelp: {
+    title: "現在地を取得できません",
+    intro: "このサイトでは現在地を利用できません。ブラウザの位置情報設定をオンにして、位置情報ボタンをもう一度タップしてください。",
+    unavailableIntro: "GPS位置を取得できませんでした。下記の手順を確認して、位置情報ボタンをもう一度タップしてください。",
+    browserLabel: "ブラウザ",
+    browser: [
+      "ブラウザのサイト設定で、このサイトの位置情報の利用を許可してください。",
+      "Chrome：⋮ をタップし、「設定」「サイトの設定」「位置情報」の順に選択します。",
+      "Safari：aA をタップし、「Webサイトの設定」「位置情報」の順に選択します。",
+      "屋外や窓の近くでは、GPSの受信状態がよくなります。",
+    ],
+    ios: [
+      "「設定」アプリを開きます。",
+      "「プライバシーとセキュリティ」→「位置情報サービス」へ進み、オンにします。",
+      "下にスクロールして使用中のブラウザ（SafariまたはChrome）を選び、「Appの使用中のみ許可」を選択します。",
+      "このページに戻り、位置情報ボタンをもう一度タップします。",
+    ],
+    android: [
+      "スマートフォンの位置情報設定がオンになっていることを確認します（クイック設定からオンにできます）。",
+      "アドレスバーの横にある南京錠アイコンまたはサイトアイコンをタップします。",
+      "「権限」または「サイトの設定」を選び、「位置情報」へ進みます。",
+      "「許可」を選択します。",
+      "このページに戻り、位置情報ボタンをもう一度タップします。",
+    ],
+    iosLabel: "iPhone / iPad",
+    androidLabel: "Android",
+    close: jaShared.close,
+  },
+  report: "問題を報告",
+  sheet: {
+    close: jaShared.close,
+    share: "共有",
+    copy: "コピー",
+    copied: "コピーしました",
+    otherMaps: "他の地図",
+    googleMaps: "Google マップ",
+    appleMaps: "Apple マップ",
+    baiduMaps: "百度マップ",
+    amap: "高徳マップ",
+    openStreetMap: "OpenStreetMap",
+    taxiNote: "タクシー乗り場には到着案内はありません。",
+    tramDownloadApps: "公式アプリをダウンロード",
+    showAllRoutes: "すべての路線を表示",
+    showFewerRoutes: "路線を折りたたむ",
+    hours: "運行時刻",
+    destination: "行き先",
+    firstBoat: "始発",
+    lastBoat: "終発",
+    taxiHours: "営業時間",
+    taxiAllDay: "終日営業",
+    delayed: "遅延",
+    timetable: "ライブ情報ではありません。時刻表の時刻です。",
+    ferryTimetable: "時刻表",
+    everyMinutes: (frequency) => `${frequency}分ごと`,
+    ferryDay: (day) => translateFerryDayJa(day),
+    noTimetable: "時刻表はありません。",
+    ferryTimetableLegend: "太字の時刻：貨物サービスのある通常フェリーです。",
+    toilet: "トイレ",
+    toiletLayout: "見取り図",
+    water: "飲料水ディスペンサー",
+    babycare: "育児室",
+    bookmark: "ブックマーク",
+    removeBookmark: "ブックマークを解除",
+    wifi: {
+      label: "Wi-Fi",
+      scan: "QRコードをスキャン",
+      or: "または",
+      qrAlt: "MTR無料Wi-Fi QRコード",
+      steps: [
+        "デバイスのWi-Fi設定を開きます。",
+        "「MTR Free Wi-Fi」を選択します。",
+        "画面の指示に従って接続します。",
+      ],
+      official: "公式サイトへ",
+    },
+    busOperator: { ctb: "シティバス", kmb: "KMB", nlb: "NLB" },
+    ferryOperator: {
+      hkkf: "香港・九龍フェリー",
+      sun: "サン・フェリー",
+      star: "スター・フェリー",
+      tsuiwah: "翠華フェリー",
+      chuenkee: "全記フェリー",
+      dbtsl: "愉景湾フェリー",
+      pitcl: "珀麗湾フェリー",
+      fortune: "富裕フェリー",
+      coralsea: "珊瑚海フェリー",
+      pckaito: "坪洲フェリー",
+    },
+    noArrivals: "現在到着予定はありません。",
+    origin: "起点",
+    notDeparted: "未出発",
+    minutes: (minutes) => duration(minutes, "時間", "分", "まもなく"),
+    updated: (age) => `${age}に更新`,
+    gone: "データは期限切れです。",
+    feedError: "到着情報フィードから応答がありませんでした。",
+    waiting: "ライブ情報を待機中…",
+    loading: "到着情報を読み込み中…",
+  },
+  age: {
+    seconds: (seconds) => `${seconds}秒前`,
+    minutes: (minutes) => `${minutes}分前`,
+    hours: (hours) => `${hours}時間前`,
+  },
+};
+
+function convertMessages<T>(value: T, convert: (text: string) => string): T {
+  if (typeof value === "string") return convert(value) as T;
   if (typeof value === "function") {
-    return ((...args: unknown[]) => toSimplified((value as (...a: unknown[]) => string)(...args))) as T;
+    return ((...args: unknown[]) => convert((value as (...a: unknown[]) => string)(...args))) as T;
   }
-  if (Array.isArray(value)) return value.map((item) => simplifyMessages(item)) as T;
+  if (Array.isArray(value)) return value.map((item) => convertMessages(item, convert)) as T;
   if (value && typeof value === "object") {
     const out: Record<string, unknown> = {};
     for (const [key, entry] of Object.entries(value)) {
-      out[key] = simplifyMessages(entry);
+      out[key] = convertMessages(entry, convert);
     }
     return out as T;
   }
@@ -621,11 +839,11 @@ function simplifyMessages<T>(value: T): T {
 }
 
 const zhHans: Messages = {
-  ...simplifyMessages(zhHant),
+  ...convertMessages(zhHant, toSimplified),
   languageName: "简体中文",
 };
 
-const messages: Record<Locale, Messages> = { en, "zh-Hant": zhHant, "zh-Hans": zhHans };
+const messages: Record<Locale, Messages> = { en, "zh-Hant": zhHant, "zh-Hans": zhHans, ja };
 
 // The static export is prerendered in this locale, and `layout.tsx` declares the
 // same one on <html>, so the server and the first client render agree.
@@ -635,7 +853,9 @@ const storageKey = "hk-traffic.locale";
 function storedLocale(): Locale | null {
   try {
     const value = window.localStorage.getItem(storageKey);
-    return value === "en" || value === "zh-Hant" || value === "zh-Hans" ? value : null;
+    return value === "en" || value === "zh-Hant" || value === "zh-Hans" || value === "ja"
+      ? value
+      : null;
   } catch {
     return null;
   }
@@ -648,6 +868,7 @@ function preferredLocale(): Locale {
   const stored = storedLocale();
   if (stored) return stored;
   const language = typeof navigator === "undefined" ? "" : navigator.language.toLowerCase();
+  if (language.startsWith("ja")) return "ja";
   if (!language.startsWith("zh")) return "en";
   if (
     language.includes("hans") ||
@@ -693,7 +914,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const toggleLocale = useCallback(() => {
     setLocaleState((current) => {
       const next: Locale =
-        current === "zh-Hant" ? "zh-Hans" : current === "zh-Hans" ? "en" : "zh-Hant";
+        current === "zh-Hant"
+          ? "zh-Hans"
+          : current === "zh-Hans"
+            ? "en"
+            : current === "en"
+              ? "ja"
+              : "zh-Hant";
       try {
         window.localStorage.setItem(storageKey, next);
       } catch {

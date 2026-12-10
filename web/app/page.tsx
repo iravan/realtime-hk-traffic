@@ -16,8 +16,8 @@ import {
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Modal, StopSheet, type TimetableDestination } from "./stop-sheet";
-import { LanguageSelect, localizedText, useI18n, type Messages } from "./i18n";
-import { toSimplified } from "./opencc";
+import { LanguageSelect, localizedDescription, localizedText, useI18n, type Messages } from "./i18n";
+import { convertForLocale, toJapanese, toSimplified } from "./opencc";
 import { currentPlatform, type Platform } from "./platform";
 import { readBookmarks, writeBookmarks } from "./bookmarks";
 import {
@@ -491,7 +491,7 @@ export default function Page() {
             const routeId = routeRow.route_id;
             const routeSeq = dir.route_seq;
             const baseLabel = baseLabels[entryIndex];
-            const desc = localizedText(locale, routeRow.description_tc, routeRow.description_en).trim();
+            const desc = localizedDescription(locale, routeRow.description_tc, routeRow.description_en).trim();
             const label =
               (labelCounts.get(baseLabel) ?? 0) > 1 && desc
                 ? `${baseLabel} · ${desc}`
@@ -1182,7 +1182,7 @@ export default function Page() {
             .trim()
             .replace(/^港鐵/, "");
           const label = zh || stripParens(rawName).replace(/^港鐵/, "");
-          name.textContent = localeRef.current === "zh-Hans" ? toSimplified(label) : label;
+          name.textContent = convertForLocale(label, localeRef.current);
         }
         text.appendChild(name);
 
@@ -1281,7 +1281,7 @@ export default function Page() {
       const showTaxiType = (stop: Stop) => {
         const label = stop.taxiType;
         const text = label
-          ? localizedText(localeRef.current, label.tc, label.en)
+          ? localizedDescription(localeRef.current, label.tc, label.en)
           : localizeStopName(
               stop.name,
               stop.mode,
@@ -2851,46 +2851,54 @@ function matchesText(
   value: string | null | undefined,
   needle: string,
   simplifiedNeedle: string | null,
+  japaneseNeedle: string | null,
 ): boolean {
   if (!value) return false;
   const lower = value.toLowerCase();
   if (lower.includes(needle)) return true;
-  return simplifiedNeedle !== null && /[\u3400-\u9fff]/.test(lower)
-    ? toSimplified(lower).includes(simplifiedNeedle)
-    : false;
+  if (!/[\u3400-\u9fff]/.test(lower)) return false;
+  if (simplifiedNeedle !== null && toSimplified(lower).includes(simplifiedNeedle)) return true;
+  return japaneseNeedle !== null && toJapanese(lower).includes(japaneseNeedle);
 }
 
 function matchesQuery(stop: Stop, query: string): boolean {
   const needle = query.trim().toLowerCase();
   if (!needle) return true;
   const simplifiedNeedle = /[\u3400-\u9fff]/.test(needle) ? toSimplified(needle) : null;
+  const japaneseNeedle = /[\u3400-\u9fff]/.test(needle) ? toJapanese(needle) : null;
   if (stop.mode === "bus" || stop.mode === "minibus") {
     if ((stop.routes ?? []).some((route) => route.trim().toLowerCase() === needle)) return true;
     // A route-number query should not fall back to stop names, otherwise
     // "1" would also match stops whose names merely contain "1".
     if (/^[0-9]+[a-z]*$/i.test(needle)) return false;
     return [stop.name, stop.name_tc, stop.name_en].some((name) =>
-      matchesText(name, needle, simplifiedNeedle),
+      matchesText(name, needle, simplifiedNeedle, japaneseNeedle),
     );
   }
   if (stop.mode === "ferry") {
-    if ((stop.destinations ?? []).some((destination) => matchesText(destination, needle, simplifiedNeedle))) {
+    if (
+      (stop.destinations ?? []).some((destination) =>
+        matchesText(destination, needle, simplifiedNeedle, japaneseNeedle),
+      )
+    ) {
       return true;
     }
     return [stop.name, stop.name_tc, stop.name_en].some((name) =>
-      matchesText(name, needle, simplifiedNeedle),
+      matchesText(name, needle, simplifiedNeedle, japaneseNeedle),
     );
   }
   // Tram route names carry both languages and the terminus names, so a route
   // matches on any part of its label.
   if (
     stop.mode === "tram" &&
-    (stop.routes ?? []).some((route) => matchesText(route, needle, simplifiedNeedle))
+    (stop.routes ?? []).some((route) =>
+      matchesText(route, needle, simplifiedNeedle, japaneseNeedle),
+    )
   ) {
     return true;
   }
   return [stop.name, stop.name_tc, stop.name_en].some((name) =>
-    matchesText(name, needle, simplifiedNeedle),
+    matchesText(name, needle, simplifiedNeedle, japaneseNeedle),
   );
 }
 
