@@ -1,23 +1,28 @@
+mod cache;
 mod catalog;
 mod holidays;
 
-use axum::extract::{Path, Query, State};
+use crate::cache::Cache;
+
+use axum::extract::{Path, Query, Request, State};
 use axum::http::{header, HeaderValue, Method, StatusCode};
+use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
 use chrono::{DateTime, Utc};
 use futures::future::join_all;
 use futures::stream::{self, StreamExt};
-use redis::aio::ConnectionManager;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::RwLock;
+use tower_http::compression::CompressionLayer;
 use tower_http::cors::CorsLayer;
-use tower_http::set_header::SetResponseHeaderLayer;
+use tower_http::services::{ServeDir, ServeFile};
 
 const ETA_TTL_SECS: u64 = 60;
 const NLB_STOP_ROUTES_KEY: &str = "nlb:stop_routes:v1";
@@ -125,7 +130,7 @@ struct App {
     // NLB stop_id -> (route_id, route_no) pairs, cached in memory and Redis.
     nlb_stop_routes: RwLock<Option<(Instant, HashMap<i64, Vec<(i64, String)>>)>>,
     nlb_lock: tokio::sync::Mutex<()>,
-    redis: ConnectionManager,
+    cache: Cache,
     http: reqwest::Client,
     inflight: InflightMap,
     weather_cache: RwLock<Option<(Instant, String)>>,
@@ -203,32 +208,7 @@ where
 }
 
 pub async fn build_router() -> Result<Router, String> {
-    // The Upstash integration on Vercel may inject any of these names.
-    let redis_url = match std::env::var("REDIS_URL")
-        .or_else(|_| std::env::var("KV_URL"))
-        .or_else(|_| std::env::var("UPSTASH_REDIS_URL"))
-    {
-        Ok(url) => url,
-        Err(_) => {
-            eprintln!("no redis url in the environment, trying redis://127.0.0.1:6379");
-            "redis://127.0.0.1:6379".to_string()
-        }
-    };
-    // Do not print the URL: it carries the password.
-    let client =
-        redis::Client::open(redis_url).map_err(|_| "redis url is invalid, refusing to start")?;
-    // ConnectionManager retries forever, which on a platform looks like a server
-    // that never starts listening. Bound startup and say why instead.
-    let redis =
-        match tokio::time::timeout(Duration::from_secs(5), client.get_connection_manager()).await {
-            Ok(Ok(manager)) => manager,
-            Ok(Err(error)) => {
-                return Err(format!("redis is unreachable, refusing to start: {error}"));
-            }
-            Err(_) => {
-                return Err("redis did not answer within 5s, refusing to start".to_string());
-            }
-        };
+    let cache = Cache::connect_from_env().await?;
     let http = reqwest::Client::builder()
         .timeout(Duration::from_secs(20))
         .user_agent("realtime-hk-traffic")
@@ -243,7 +223,7 @@ pub async fn build_router() -> Result<Router, String> {
         city_routes: RwLock::new(HashMap::new()),
         nlb_stop_routes: RwLock::new(None),
         nlb_lock: tokio::sync::Mutex::new(()),
-        redis,
+        cache,
         http,
         inflight: std::sync::Mutex::new(HashMap::new()),
         weather_cache: RwLock::new(None),
@@ -268,6 +248,79 @@ pub async fn build_router() -> Result<Router, String> {
     Ok(router_with_app(app))
 }
 
+const CSP_HEADER: &str = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org https://data.etagmb.gov.hk https://data.etabus.gov.hk https://rt.data.gov.hk; font-src 'self' https://tiles.openfreemap.org; worker-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'";
+
+async fn healthz() -> &'static str {
+    "ok"
+}
+
+fn static_cache_control(path: &str) -> Option<&'static str> {
+    if path == "/sw.js" {
+        return Some("no-cache");
+    }
+    if path.starts_with("/_next/static/") {
+        return Some("public, max-age=31536000, immutable");
+    }
+    if path.starts_with("/icons/")
+        || matches!(
+            path,
+            "/stops-bus.json"
+                | "/stops-ferry.json"
+                | "/stops-minibus.json"
+                | "/stops-mtr.json"
+                | "/stops-taxi.json"
+                | "/stops-tram.json"
+                | "/taxi-stands.geojson"
+                | "/service-hours.json"
+                | "/mtr-lines.geojson"
+                | "/facilities.json"
+                | "/ferry-links.json"
+                | "/maplibre-gl-worker.mjs"
+                | "/weather-icons.json"
+                | "/mtr-station-colors.json"
+                | "/ferry-destination-colors.json"
+        )
+    {
+        return Some("public, max-age=3600, stale-while-revalidate=86400");
+    }
+    None
+}
+
+async fn apply_headers(request: Request, next: Next) -> Response {
+    let path = request.uri().path().to_string();
+    let mut response = next.run(request).await;
+    let headers = response.headers_mut();
+    headers.insert(
+        header::X_CONTENT_TYPE_OPTIONS,
+        HeaderValue::from_static("nosniff"),
+    );
+    headers.insert(
+        header::REFERRER_POLICY,
+        HeaderValue::from_static("strict-origin-when-cross-origin"),
+    );
+    headers.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
+    headers.insert(
+        header::STRICT_TRANSPORT_SECURITY,
+        HeaderValue::from_static("max-age=63072000; includeSubDomains; preload"),
+    );
+    headers.insert(
+        header::HeaderName::from_static("permissions-policy"),
+        HeaderValue::from_static(
+            "camera=(), microphone=(), payment=(), usb=(), geolocation=(self)",
+        ),
+    );
+    headers.insert(
+        header::CONTENT_SECURITY_POLICY,
+        HeaderValue::from_static(CSP_HEADER),
+    );
+    if !headers.contains_key(header::CACHE_CONTROL) {
+        if let Some(value) = static_cache_control(&path) {
+            headers.insert(header::CACHE_CONTROL, HeaderValue::from_static(value));
+        }
+    }
+    response
+}
+
 fn router_with_app(app: Arc<App>) -> Router {
     let cors_origins = std::env::var("CORS_ORIGINS").unwrap_or_else(|_| {
         "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3002,http://127.0.0.1:3002"
@@ -282,34 +335,45 @@ fn router_with_app(app: Arc<App>) -> Router {
         .route("/stops/{id}/arrivals", get(arrivals))
         .route("/holidays", get(holidays_handler))
         .route("/weather", get(weather_handler));
-    // Vercel hands the service the /api prefix, so answer on both shapes.
-    Router::new()
+    // Answer API routes both at root (for local dev) and under /api (same-origin production).
+    let mut router = Router::new()
+        .route("/healthz", get(healthz))
         .merge(api.clone())
         .nest("/api", api)
+        .with_state(app);
+
+    if let Ok(dir) = std::env::var("STATIC_DIR") {
+        let dir = PathBuf::from(dir);
+        let index = dir.join("index.html");
+        if index.is_file() {
+            let not_found = dir.join("404.html");
+            // Shared stop deep-links (/mtr/…, /bus/…, etc.) load index.html while keeping the URL.
+            for mode in ["mtr", "bus", "minibus", "ferry", "taxi", "tram"] {
+                router = router
+                    .route_service(&format!("/{mode}"), ServeFile::new(&index))
+                    .route_service(&format!("/{mode}/"), ServeFile::new(&index))
+                    .route_service(&format!("/{mode}/{{*rest}}"), ServeFile::new(&index));
+            }
+            router = if not_found.is_file() {
+                router.fallback_service(
+                    ServeDir::new(&dir).not_found_service(ServeFile::new(not_found)),
+                )
+            } else {
+                router.fallback_service(ServeDir::new(&dir))
+            };
+        } else {
+            eprintln!("STATIC_DIR={} has no index.html; serving API only", dir.display());
+        }
+    }
+
+    router
+        .layer(CompressionLayer::new())
+        .layer(middleware::from_fn(apply_headers))
         .layer(
             CorsLayer::new()
                 .allow_origin(origins)
                 .allow_methods([Method::GET, Method::OPTIONS]),
         )
-        .layer(SetResponseHeaderLayer::overriding(
-            header::X_CONTENT_TYPE_OPTIONS,
-            HeaderValue::from_static("nosniff"),
-        ))
-        .layer(SetResponseHeaderLayer::overriding(
-            header::REFERRER_POLICY,
-            HeaderValue::from_static("strict-origin-when-cross-origin"),
-        ))
-        .layer(SetResponseHeaderLayer::overriding(
-            header::X_FRAME_OPTIONS,
-            HeaderValue::from_static("DENY"),
-        ))
-        .layer(SetResponseHeaderLayer::overriding(
-            header::HeaderName::from_static("permissions-policy"),
-            HeaderValue::from_static(
-                "camera=(), microphone=(), payment=(), usb=(), geolocation=()",
-            ),
-        ))
-        .with_state(app)
 }
 
 async fn load_bundled_catalogues(app: &App) {
@@ -555,12 +619,7 @@ async fn weather_handler(State(app): State<Arc<App>>) -> Response {
             }
         }
     }
-    let mut redis = app.redis.clone();
-    if let Ok(Some(body)) = redis::cmd("GET")
-        .arg("weather:current:v6")
-        .query_async::<Option<String>>(&mut redis)
-        .await
-    {
+    if let Some(body) = app.cache.get("weather:current:v6").await {
         *app.weather_cache.write().await = Some((Instant::now(), body.clone()));
         return weather_ok(body);
     }
@@ -615,20 +674,16 @@ async fn weather_handler(State(app): State<Arc<App>>) -> Response {
         .and_then(|a| a.first())
         .and_then(|v| v.as_i64());
     let body = json!({"raining": raining, "temperature": temperature, "icon": icon}).to_string();
-    let mut redis = app.redis.clone();
-    let _: Result<(), _> = redis::cmd("SET")
-        .arg("weather:current:v6")
-        .arg(&body)
-        .arg("EX")
-        .arg(WEATHER_TTL_SECS)
-        .query_async(&mut redis)
+    let _ = app
+        .cache
+        .set_ex("weather:current:v6", &body, WEATHER_TTL_SECS)
         .await;
     *app.weather_cache.write().await = Some((Instant::now(), body.clone()));
     weather_ok(body)
 }
 
 async fn holidays_handler(State(app): State<Arc<App>>) -> Response {
-    let dates = holidays::fetch_holidays(&app.http, app.redis.clone()).await;
+    let dates = holidays::fetch_holidays(&app.http, app.cache.clone()).await;
     let cache_control = if dates.is_empty() {
         "no-store"
     } else {
@@ -762,28 +817,19 @@ async fn refresh(app: &App, stop: &Stop) -> Option<String> {
     // has no field for that, so identical arrivals collapse into one.
     let snapshot = merge_snapshots(parts)?;
     let body = serde_json::to_string(&snapshot).ok()?;
-    let mut redis = app.redis.clone();
-    let saved: Result<(), _> = redis::cmd("SET")
-        .arg(format!("arrivals:{}", stop.id))
-        .arg(&body)
-        .arg("EX")
-        .arg(ETA_TTL_SECS)
-        .query_async(&mut redis)
-        .await;
-    if saved.is_err() {
-        eprintln!("redis arrival write failed for {}", stop.id);
+    if app
+        .cache
+        .set_ex(&format!("arrivals:{}", stop.id), &body, ETA_TTL_SECS)
+        .await
+        .is_err()
+    {
+        eprintln!("cache arrival write failed for {}", stop.id);
     }
     Some(body)
 }
 
 async fn read_snapshot(app: &App, id: &str) -> Option<String> {
-    let mut redis = app.redis.clone();
-    redis::cmd("GET")
-        .arg(format!("arrivals:{id}"))
-        .query_async(&mut redis)
-        .await
-        .ok()
-        .flatten()
+    app.cache.get(&format!("arrivals:{id}")).await
 }
 
 async fn city_places(app: &App) -> Vec<(String, String)> {
@@ -869,12 +915,7 @@ async fn nlb_routes_for_stop(app: &App, stop_id: i64) -> Option<Vec<(i64, String
             }
         }
     }
-    let mut redis = app.redis.clone();
-    if let Ok(Some(body)) = redis::cmd("GET")
-        .arg(NLB_STOP_ROUTES_KEY)
-        .query_async::<Option<String>>(&mut redis)
-        .await
-    {
+    if let Some(body) = app.cache.get(NLB_STOP_ROUTES_KEY).await {
         if let Ok(map) = serde_json::from_str::<HashMap<i64, Vec<(i64, String)>>>(&body) {
             if !map.is_empty() {
                 let result = map.get(&stop_id).cloned().unwrap_or_default();
@@ -943,13 +984,9 @@ async fn nlb_routes_for_stop(app: &App, stop_id: i64) -> Option<Vec<(i64, String
         return None;
     }
     if let Ok(body) = serde_json::to_string(&map) {
-        let mut redis = app.redis.clone();
-        let _: Result<(), _> = redis::cmd("SET")
-            .arg(NLB_STOP_ROUTES_KEY)
-            .arg(&body)
-            .arg("EX")
-            .arg(NLB_STOP_ROUTES_TTL_SECS)
-            .query_async(&mut redis)
+        let _ = app
+            .cache
+            .set_ex(NLB_STOP_ROUTES_KEY, &body, NLB_STOP_ROUTES_TTL_SECS)
             .await;
     }
     let result = map.get(&stop_id).cloned().unwrap_or_default();

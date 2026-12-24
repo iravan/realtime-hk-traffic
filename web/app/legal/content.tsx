@@ -77,7 +77,7 @@ export const pages: Record<LegalKind, Record<"en" | "zh-Hant" | "ja", Copy>> = {
               <p>
                 Opening a stop asks this site&apos;s API for the latest published arrivals. The request
                 carries the stop id, not your location. Like any web request, the host and its platform
-                (Vercel) may process the connection&apos;s IP address, time, and user-agent to deliver the
+                (Fly.io) may process the connection&apos;s IP address, time, and user-agent to deliver the
                 response, limit abuse, and keep the service available. This API does not run its own
                 analytics database of visitors.
               </p>
@@ -93,11 +93,8 @@ export const pages: Record<LegalKind, Record<"en" | "zh-Hant" | "ja", Copy>> = {
           body: (
             <>
               <p>
-                This site does not use advertising cookies and does not sell personal data. Optional
-                Vercel Web Analytics and Speed Insights measure anonymous page views and performance
-                (such as country derived from IP, browser, and device type). They are off until you
-                choose Accept. Rejecting leaves the map fully usable. You can change the choice by
-                clearing this site&apos;s data; the notice appears again.
+                This site does not use advertising cookies, third-party analytics, or tracking
+                scripts, and does not sell personal data.
               </p>
               <p>
                 A direct visit to the API host can receive a platform cookie used to route the request.
@@ -195,7 +192,7 @@ export const pages: Record<LegalKind, Record<"en" | "zh-Hant" | "ja", Copy>> = {
           body: (
             <>
               <p>
-                開啟站點時，會向本網站的 API 查詢最新公布的到站資料。請求帶有站點編號，而不是你的位置。與任何網頁請求一樣，主機及其平台（Vercel）可能處理連線的 IP
+                開啟站點時，會向本網站的 API 查詢最新公布的到站資料。請求帶有站點編號，而不是你的位置。與任何網頁請求一樣，主機及其平台（Fly.io）可能處理連線的 IP
                 地址、時間和用戶代理，以傳送回應、限制濫用並維持服務。此 API 本身不設訪客分析資料庫。
               </p>
               <p>到站回覆會暫存約 60 秒，以免同一站點被立刻再取一次。該暫存是公開班次快照，不是誰曾查詢的紀錄。</p>
@@ -207,8 +204,7 @@ export const pages: Record<LegalKind, Record<"en" | "zh-Hant" | "ja", Copy>> = {
           body: (
             <>
               <p>
-                本網站不使用廣告 Cookie，亦不出售個人資料。可選的 Vercel Web Analytics 與 Speed
-                Insights 統計匿名頁面瀏覽和效能（例如由 IP 推算的國家、瀏覽器和裝置類型）。在你選擇「接受」之前，它們不會啟動。拒絕後地圖仍可完整使用。清除本網站資料後，通知會再次出現。
+                本網站不使用廣告 Cookie、第三方分析或追蹤腳本，亦不出售個人資料。
               </p>
               <p>直接造訪 API 主機時，平台可能設置用於路由請求的 Cookie。地圖本身不會設置該 Cookie。</p>
             </>
@@ -292,7 +288,7 @@ export const pages: Record<LegalKind, Record<"en" | "zh-Hant" | "ja", Copy>> = {
           body: (
             <>
               <p>
-                停留所を開くと、このサイトのAPIに最新の到着情報を問い合わせます。リクエストに含まれるのは現在地ではなく停留所IDです。他のWebリクエストと同様に、ホストとそのプラットフォーム（Vercel）は、応答の配信、不正利用の制限、サービス維持のために、接続元のIPアドレス、時刻、ユーザーエージェントを処理する場合があります。このAPI自体は訪問者を追跡する分析データベースを運用していません。
+                停留所を開くと、このサイトのAPIに最新の到着情報を問い合わせます。リクエストに含まれるのは現在地ではなく停留所IDです。他のWebリクエストと同様に、ホストとそのプラットフォーム（Fly.io）は、応答の配信、不正利用の制限、サービス維持のために、接続元のIPアドレス、時刻、ユーザーエージェントを処理する場合があります。このAPI自体は訪問者を追跡する分析データベースを運用していません。
               </p>
               <p>
                 到着情報の応答は約60秒間キャッシュされ、同じ停留所をすぐに再取得しないようにします。このキャッシュは公開時刻表のスナップショットであり、誰が問い合わせたかの記録ではありません。
@@ -305,7 +301,7 @@ export const pages: Record<LegalKind, Record<"en" | "zh-Hant" | "ja", Copy>> = {
           body: (
             <>
               <p>
-                このサイトは広告Cookieを使用せず、個人データを販売しません。任意のVercel Web AnalyticsとSpeed Insightsは、匿名のページビューとパフォーマンス（IPから推定される国、ブラウザ、デバイス種別など）を計測します。これらは「同意」を選択するまでオフです。拒否しても地図は完全に利用できます。選択を変更するにはこのサイトのデータを消去してください。通知が再び表示されます。
+                このサイトは広告Cookieやサードパーティのアクセス解析・トラッキングスクリプトを使用せず、個人データを販売しません。
               </p>
               <p>
                 APIホストへ直接アクセスした場合、リクエストの振り分けに使われるプラットフォームCookieが発行されることがあります。地図自体がそのCookieを設定することはありません。

@@ -1,0 +1,16 @@
+.git
+.github
+.cache
+.vercel
+.env
+.env.*
+!.env.schema
+graphify-out
+docs
+scripts
+skills
+web/node_modules
+web/.next
+web/out
+server/target
+**/*.DS_Store

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Consent } from "./consent";
 import { I18nProvider } from "./i18n";
 import { brandBilingual, brandEn, brandJaTitle, brandZh, descriptionJa } from "./brand";
 import { imageAlt, ogImage, origin, site } from "./site";
@@ -143,7 +142,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <I18nProvider>
           {children}
-          <Consent />
         </I18nProvider>
       </body>
     </html>

@@ -1,4 +1,4 @@
-use redis::aio::ConnectionManager;
+use crate::cache::Cache;
 use serde_json::Value;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -10,11 +10,11 @@ const STALE_REFRESH_TIMEOUT_SECS: u64 = 5;
 
 static CACHE: Mutex<Option<(Instant, Vec<String>)>> = Mutex::new(None);
 
-pub async fn fetch_holidays(http: &reqwest::Client, redis: ConnectionManager) -> Vec<String> {
+pub async fn fetch_holidays(http: &reqwest::Client, cache: Cache) -> Vec<String> {
     let key = "holidays:dates";
     let refresh_key = "holidays:refreshed";
 
-    // In-memory cache first: avoid hitting Redis on every request while fresh.
+    // In-memory cache first: avoid hitting the cache backend on every request while fresh.
     {
         let guard = CACHE.lock().unwrap();
         if let Some((saved_at, dates)) = guard.as_ref() {
@@ -25,15 +25,9 @@ pub async fn fetch_holidays(http: &reqwest::Client, redis: ConnectionManager) ->
         }
     }
 
-    // Redis next: return cached data if available, with a bounded inline
-    // refresh once every 24h (serverless freezes detached background tasks).
-    let mut conn = redis.clone();
-    let cached: Option<String> = redis::cmd("GET")
-        .arg(key)
-        .query_async(&mut conn)
-        .await
-        .ok()
-        .flatten();
+    // Cache backend next: return cached data if available, with a bounded inline
+    // refresh once every 24h.
+    let cached: Option<String> = cache.get(key).await;
 
     if let Some(body) = cached {
         if let Ok(dates) = serde_json::from_str::<Vec<String>>(&body) {
@@ -43,29 +37,18 @@ pub async fn fetch_holidays(http: &reqwest::Client, redis: ConnectionManager) ->
                     *guard = Some((Instant::now(), dates.clone()));
                 }
 
-                let mut conn2 = redis.clone();
-                let needs_refresh: bool = redis::cmd("EXISTS")
-                    .arg(refresh_key)
-                    .query_async::<i64>(&mut conn2)
-                    .await
-                    .unwrap_or(1)
-                    == 0;
+                let needs_refresh = !cache.exists(refresh_key).await;
 
                 if needs_refresh {
                     // Claim the refresh window with a shorter retry TTL first;
                     // refresh_holidays extends it to 24h on success.
-                    let mut conn3 = redis.clone();
-                    let _: Result<(), _> = redis::cmd("SET")
-                        .arg(refresh_key)
-                        .arg("1")
-                        .arg("EX")
-                        .arg(REFRESH_RETRY_DEBOUNCE_SECS)
-                        .query_async(&mut conn3)
+                    let _ = cache
+                        .set_ex(refresh_key, "1", REFRESH_RETRY_DEBOUNCE_SECS)
                         .await;
 
                     if let Ok(fresh) = tokio::time::timeout(
                         Duration::from_secs(STALE_REFRESH_TIMEOUT_SECS),
-                        refresh_holidays(http, redis.clone()),
+                        refresh_holidays(http, cache.clone()),
                     )
                     .await
                     {
@@ -81,10 +64,10 @@ pub async fn fetch_holidays(http: &reqwest::Client, redis: ConnectionManager) ->
     }
 
     // No cache: fetch synchronously.
-    refresh_holidays(http, redis).await
+    refresh_holidays(http, cache).await
 }
 
-async fn refresh_holidays(http: &reqwest::Client, redis: ConnectionManager) -> Vec<String> {
+async fn refresh_holidays(http: &reqwest::Client, cache: Cache) -> Vec<String> {
     let key = "holidays:dates";
     let refresh_key = "holidays:refreshed";
 
@@ -136,22 +119,12 @@ async fn refresh_holidays(http: &reqwest::Client, redis: ConnectionManager) -> V
         break;
     }
 
-    // Never poison Redis or memory with an empty list after transient upstream errors.
+    // Never poison cache or memory with an empty list after transient upstream errors.
     if !dates.is_empty() {
         if let Ok(body) = serde_json::to_string(&dates) {
-            let mut conn = redis.clone();
-            let _: Result<(), _> = redis::cmd("SET")
-                .arg(key)
-                .arg(&body)
-                .query_async(&mut conn)
-                .await;
-            let mut conn2 = redis.clone();
-            let _: Result<(), _> = redis::cmd("SET")
-                .arg(refresh_key)
-                .arg("1")
-                .arg("EX")
-                .arg(REFRESH_DEBOUNCE_SECS)
-                .query_async(&mut conn2)
+            let _ = cache.set(key, &body).await;
+            let _ = cache
+                .set_ex(refresh_key, "1", REFRESH_DEBOUNCE_SECS)
                 .await;
         }
 
