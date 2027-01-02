@@ -3,7 +3,7 @@
 
 The bus pins can be searched by route number. The bus stop file has no route
 list, so this script reads the KMB/LWB and Citybus route-stop feeds and writes
-a `routes` array onto every matching bus record in `server/data/stops-bus.json`.
+a `routes` array onto every matching bus record in `web/data/stops-bus.json`.
 The web copies are generated from that file by `web/scripts/split-stops.mjs`.
 
 - KMB/LWB: one bulk list of every route variant's ordered stops
@@ -27,7 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-STOPS = ROOT / "server" / "data" / "stops-bus.json"
+STOPS = ROOT / "web" / "data" / "stops-bus.json"
 KMB_ROUTE_STOP = "https://data.etabus.gov.hk/v1/transport/kmb/route-stop/"
 CTB_ROUTE = "https://rt.data.gov.hk/v2/transport/citybus/route/CTB"
 CTB_ROUTE_STOP = "https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/{route}/{direction}"

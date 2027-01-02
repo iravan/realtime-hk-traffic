@@ -11,11 +11,11 @@ Usage:
 --budget caps the number of network requests this run makes, so a large refresh
 can be spread over several runs; cached responses are reused. Only a run that
 has every route sequence cached rewrites the stop list, so the data is never
-half-filled. The canonical stop list in server/data/stops-minibus.json gains `routes`,
+half-filled. The canonical stop list in web/data/stops-minibus.json gains `routes`,
 `regions` (`HKI`, `KLN`, `NT`), and `route_regions` (on stops served by more
 than one region); the web copy is generated from it during the web build.
 
---routes-only stops after rewriting server/data/gmb-routes.json, the route-id
+--routes-only stops after rewriting web/data/gmb-routes.json, the route-id
 to route-number map the server uses to label minibus arrivals. The map is built
 from KML_GMB.zip, so this mode makes no API requests. A full run also merges the
 API route details over the KML map to pick up routes added after the archive.
@@ -124,7 +124,7 @@ def pairs_from_routes() -> tuple[list[list], int, int]:
 
 def write_route_map(routes: dict[int, str]) -> None:
     body = "{" + ",".join(f'"{route_id}":"{code}"' for route_id, code in sorted(routes.items())) + "}\n"
-    path = ROOT / "server" / "data" / "gmb-routes.json"
+    path = ROOT / "web" / "data" / "gmb-routes.json"
     path.write_text(body)
     print(f"{path.name}: {len(routes)} route ids carry a route number")
 
@@ -211,7 +211,7 @@ def main() -> None:
         print("budget reached; run again to continue")
         return
 
-    path = ROOT / "server" / "data" / "stops-minibus.json"
+    path = ROOT / "web" / "data" / "stops-minibus.json"
     data = json.loads(path.read_text())
     hits = 0
     region_hits = 0

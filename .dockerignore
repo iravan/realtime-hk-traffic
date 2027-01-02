@@ -1,6 +1,7 @@
 .git
 .github
 .cache
+.vercel
 .env
 .env.*
 !.env.schema

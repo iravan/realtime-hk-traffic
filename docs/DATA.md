@@ -85,7 +85,7 @@ are script-generated, web-only, or documented for future work.
 | `service-hours.json` | No | No | Yes | Web-only stop styling |
 | `mtr-lines.geojson` | No | Generated | Yes | Web-only MTR line layer |
 
-The checked-in stop catalogue is canonical across `server/data/stops-{mtr,bus,minibus,ferry,taxi,tram}.json`; the page
+The checked-in stop catalogue is canonical across `web/data/stops-{mtr,bus,minibus,ferry,taxi,tram}.json`; the page
 reads generated per-mode files under `web/public`, written from it by
 `web/scripts/split-stops.mjs` before `dev` and `build` and ignored by Git. The
 server loads the bundled stops first and only refreshes the live catalogues when
@@ -96,7 +96,7 @@ server loads the bundled stops first and only refreshes the live catalogues when
 The route details modal uses live route-stop endpoints to build ordered stop
 lists: KMB/KMB route-stop, Citybus route-stop, and GMB route/route-stop.
 Results are cached in the browser for 24 hours per mode and route.
-Stop display names come from the bundled `server/data/stops-*.json` catalogues; live
+Stop display names come from the bundled `web/data/stops-*.json` catalogues; live
 route-stop IDs are matched against those catalogue IDs.
 
 ## Static and dynamic data
@@ -111,10 +111,10 @@ map stop is opened, not on a timer.
 | Data | Where it lives | Changes when |
 | --- | --- | --- |
 | MTR lines and stations CSV | Publisher reference | The rail network changes |
-| `server/data/mtr.json` | Checked in | Station names, coordinates or lines change |
-| `server/data/stops-*.json` | Checked in, canonical | The per-mode stop catalogue is regenerated |
-| `server/data/gmb-routes.json` | Checked in | GMB route ids or numbers change |
-| `server/data/ferry-departures.json` | Checked in | An HKKF or Sun Ferry route changes pier |
+| `web/data/mtr.json` | Checked in | Station names, coordinates or lines change |
+| `web/data/stops-*.json` | Checked in, canonical | The per-mode stop catalogue is regenerated |
+| `web/data/gmb-routes.json` | Checked in | GMB route ids or numbers change |
+| `web/data/ferry-departures.json` | Checked in | An HKKF or Sun Ferry route changes pier |
 | `web/public/service-hours.json` | Checked in | Service schedules change |
 | `web/public/mtr-lines.geojson` | Checked in | Regenerated from OpenStreetMap |
 | `KML_BUS.zip` and `KML_GMB.zip` | Publisher reference archives | Periodic publisher update; not polled |
@@ -210,7 +210,7 @@ and `TKS-DT` and `TKS-UT` for the Tseung Kwan O LOHAS Park branch.
 ### What the CSV does not contain
 
 The CSV has no coordinates and no line colours. The repository keeps its own
-station lookup in `server/data/mtr.json`, one object per station:
+station lookup in `web/data/mtr.json`, one object per station:
 
 ```json
 {
@@ -602,7 +602,7 @@ destination. When it is `未開出`, the row is marked `not_departed` and the sh
 shows 始站 beside that remark.
 
 The catalogue crawl is expensive and is throttled by the publisher. The
-bundled stop list in `server/data/stops-minibus.json` is the baseline; the live crawl
+bundled stop list in `web/data/stops-minibus.json` is the baseline; the live crawl
 can refresh the stop catalogue and extend the route-number map at runtime.
 
 Route numbers are not the internal `route_id`. The complete static reference is
@@ -614,7 +614,7 @@ https://static.data.gov.hk/td/routes-fares-xml/ROUTE_GMB.xml
 
 Source dataset: [Routes and fares of public transport (XML), GMB resource](https://data.gov.hk/en-data/dataset/hk-td-tis_14-routes-fares-xml/resource/36ae3d06-17fd-443c-bd7f-a2b543dfc981).
 
-It is bundled as `server/data/gmb-routes.json`, mapping numeric route ids to the
+It is bundled as `web/data/gmb-routes.json`, mapping numeric route ids to the
 route numbers printed on the minibus. Generate the map offline from
 `KML_GMB.zip`; the GMB API crawl only merges routes newer than the archive.
 
@@ -641,7 +641,7 @@ contains no `LineString` route geometry.
 
 The file name and `routeId` match the green-minibus API `route_id`. The checked
 archive has 779 route ids, the same count as the keys in
-`server/data/gmb-routes.json`, so it can be used as a static multilingual route
+`web/data/gmb-routes.json`, so it can be used as a static multilingual route
 lookup. The service does not read it yet.
 
 ## Ferry piers and departures
@@ -663,7 +663,7 @@ Those files have no ETA. Two operators publish the next departure by route:
 | Hong Kong & Kowloon Ferry | `https://www.hkkfeta.com/opendata/eta/{route_id}/{direction}` | `date` and `session_time` as the departure from the origin pier of that direction. Once that has passed, `ETA` as the arrival, while it is still ahead |
 | Sun Ferry | `https://www.sunferry.com.hk/eta/?route={route_code}` | `eta` when that arrival is still ahead, otherwise `depart_time`. Both clocks use the day nearest `date_timestamp` |
 
-`server/data/ferry-departures.json` says which of those routes leave which
+`web/data/ferry-departures.json` says which of those routes leave which
 pier. Opening a mapped pier fetches each of its routes. The sheet shows the
 operator, the destination, and the minutes until that time. A wait of 60
 minutes or more is shown as hours and leftover minutes. A wait under one
@@ -687,7 +687,7 @@ Hong Kong time), so two sailings on one route can be told apart on the sheet.
 
 ## Ferry timetables
 
-Every ferry pier row in `server/data/stops-ferry.json` (and so in
+Every ferry pier row in `web/data/stops-ferry.json` (and so in
 `web/public/stops-ferry.json`) carries its whole timetable. The page reads it
 from the stop catalogue; no server endpoint serves timetables and nothing
 fetches the operators at run time. `scripts/fetch-ferry-stops.py`
@@ -778,7 +778,7 @@ Pier and day rules:
 
 ## Manual overrides
 
-`server/data/ferry-overrides.yaml` is optional; the repository does not ship one
+`web/data/ferry-overrides.yaml` is optional; the repository does not ship one
 because the generated data needs no patches today. When the file exists,
 `fetch-ferry-stops.py` reads it after the generated data on every run, so manual
 entries survive a refresh. Create it when a pier the feeds cannot supply, or a
@@ -998,7 +998,7 @@ holds `route_list` rows with `route_no`, `dest_en`, `dest_ch`, `time_en`,
 Hong Kong Tramways (ding ding) runs on Hong Kong Island. It appears on the
 Tram tab as 107 stops. Coordinates and names come from `KML_TRAM.zip`
 (`static.data.gov.hk/td/routes-fares-kml/`), which has one placemark per stop
-per route direction. The stops are written into `server/data/stops-tram.json` as
+per route direction. The stops are written into `web/data/stops-tram.json` as
 `tram:{stop code}` (for example `tram:01E`) by running
 `python3 scripts/fetch-tram-stops.py`; the web copies are regenerated from that
 file by `web/scripts/split-stops.mjs`.
@@ -1094,15 +1094,15 @@ Citybus feed is 818 requests, one per route and direction.
 
 | File | Contents |
 | --- | --- |
-| `server/data/mtr.json` | MTR station codes, names, coordinates, line membership |
-| `server/data/stops-*.json` | Canonical per-mode bundled stop catalogues used by the Rust service |
+| `web/data/mtr.json` | MTR station codes, names, coordinates, line membership |
+| `web/data/stops-*.json` | Canonical per-mode bundled stop catalogues used by the Rust service |
 | `web/public/stops-*.json` | Generated from the canonical catalogue, one file per mode; ignored by Git |
 | `web/data/minibus-overrides.yaml`, `web/data/bus-overrides.yaml` | Hand-maintained YAML stop-name overrides (see [Manual overrides](#manual-overrides)) |
 | `web/app/generated/{minibus,bus}-overrides.json` | Compiled from `web/data/*-overrides.yaml` by `web/scripts/build-overrides.mjs` before dev/build; ignored by Git |
 | `web/app/generated/catalogue-stats.json` | Live stop, station, pier, and route metrics generated by `web/scripts/split-stops.mjs` before dev/build for `/attribution/`; ignored by Git |
-| `server/data/gmb-routes.json` | Green-minibus route id to route number map |
-| `server/data/ferry-departures.json` | Pier id to HKKF and Sun Ferry departures |
-| `web/public/ferry-links.json` | Destination-to-pier link table generated from `server/data/stops-ferry.json` by `web/scripts/build-ferry-links.mjs` |
+| `web/data/gmb-routes.json` | Green-minibus route id to route number map |
+| `web/data/ferry-departures.json` | Pier id to HKKF and Sun Ferry departures |
+| `web/public/ferry-links.json` | Destination-to-pier link table generated from `web/data/stops-ferry.json` by `web/scripts/build-ferry-links.mjs` |
 | `web/app/mtr-line-terminals.json` | Generated line endpoint labels from the MTR CSV |
 | `web/public/service-hours.json` | Per-mode, per-station, per-route, and Star Ferry pier service windows |
 | `web/public/mtr-lines.geojson` | MTR line geometry from OpenStreetMap |
@@ -1120,9 +1120,9 @@ Generation scripts:
 | `scripts/fetch-bus-stop-routes.py` | KMB/LWB route-stop list and Citybus route-stop endpoints, used to set `routes` on bus stops |
 | `scripts/fetch-mtr-lines.py` | OpenStreetMap Overpass API, not data.gov.hk |
 | `scripts/fetch-ferry-stops.py` | Ferry stop sequence, CSDI pier coordinates, and the checked-in departure map |
-| `web/scripts/split-stops.mjs` | Copies `server/data/stops-*.json` to `web/public/stops-*.json` and generates `web/app/generated/catalogue-stats.json` |
+| `web/scripts/split-stops.mjs` | Copies `web/data/stops-*.json` to `web/public/stops-*.json` and generates `web/app/generated/catalogue-stats.json` |
 | `web/scripts/build-overrides.mjs` | Compiles `web/data/*-overrides.yaml` into `web/app/generated/*-overrides.json` |
-| `web/scripts/build-ferry-links.mjs` | Generates `web/public/ferry-links.json` from `server/data/stops-ferry.json` |
+| `web/scripts/build-ferry-links.mjs` | Generates `web/public/ferry-links.json` from `web/data/stops-ferry.json` |
 
 The Light Rail coordinates were produced outside this repository, with a
 `rails.ts` Overpass script. The stop list and its names are in

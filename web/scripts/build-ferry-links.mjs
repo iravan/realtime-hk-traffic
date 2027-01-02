@@ -8,14 +8,14 @@
 // breaks the tie, preferring the main ferry pier over landing steps. Destinations
 // that are still ambiguous are left out rather than guessed.
 //
-// Run after refreshing server/data/stops-ferry.json:
+// Run after refreshing web/data/stops-ferry.json:
 //   node scripts/build-ferry-links.mjs
 
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
-const stopsPath = fileURLToPath(new URL("../server/data/stops-ferry.json", root));
+const stopsPath = fileURLToPath(new URL("data/stops-ferry.json", root));
 const publicLinksPath = fileURLToPath(new URL("public/ferry-links.json", root));
 
 const catalogue = JSON.parse(await readFile(stopsPath, "utf8")).stops ?? [];

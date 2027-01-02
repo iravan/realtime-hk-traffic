@@ -17,7 +17,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT / "server" / "data"
+DATA_DIR = ROOT / "web" / "data"
 CACHE = ROOT / ".cache" / "street-geocode.json"
 UA = "realtime-hk-traffic/0.1 (stop name correction; local)"
 KEEP = {"minibus:20013745"}

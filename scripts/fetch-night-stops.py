@@ -245,7 +245,7 @@ def main() -> None:
         return
 
     for filename in ("stops-bus.json", "stops-minibus.json"):
-        path = ROOT / "server" / "data" / filename
+        path = ROOT / "web" / "data" / filename
         kept, previous = rewrite(path, night)
         print(f"{path.name}: {kept} night stops ({previous} before)")
 

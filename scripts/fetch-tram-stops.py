@@ -21,7 +21,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-STOPS = ROOT / "server" / "data" / "stops-tram.json"
+STOPS = ROOT / "web" / "data" / "stops-tram.json"
 KML_URL = "https://static.data.gov.hk/td/routes-fares-kml/KML_TRAM.zip"
 CSV_URL = "https://static.data.gov.hk/tramways/datasets/tram_stops/summary_tram_stops_en.csv"
 NS = {"k": "http://www.opengis.net/kml/2.2"}

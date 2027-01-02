@@ -1,6 +1,6 @@
 # Minibus Stop Name Overrides Review
 
-Full glanceable comparison of all **320** entries in [minibus-overrides.yaml](../web/data/minibus-overrides.yaml) against [stops-minibus.json](../server/data/stops-minibus.json).
+Full glanceable comparison of all **320** entries in [minibus-overrides.yaml](../web/data/minibus-overrides.yaml) against [stops-minibus.json](../web/data/stops-minibus.json).
 
 - **Updated:** 1
 - **Newly added:** 0

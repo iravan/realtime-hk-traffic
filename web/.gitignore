@@ -3,7 +3,7 @@ node_modules
 out
 public/maplibre-gl-worker.mjs
 
-# Generated from server/data/stops-*.json by scripts/split-stops.mjs.
+# Generated from web/data/stops-*.json by scripts/split-stops.mjs.
 public/stops.json
 public/stops-*.json
 

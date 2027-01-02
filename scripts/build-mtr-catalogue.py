@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Sync the bundled MTR stops and line terminal labels.
 
-`server/data/mtr.json` is the station source of truth. This script uses it to
-refresh the `mtr:` rows in `server/data/stops-mtr.json`, then reads the MTR lines and
+`web/data/mtr.json` is the station source of truth. This script uses it to
+refresh the `mtr:` rows in `web/data/stops-mtr.json`, then reads the MTR lines and
 stations CSV to write `web/app/mtr-line-terminals.json`. The web build copies
 the stop catalogue from the server file, so only the canonical stop list is
 rewritten here.
@@ -24,8 +24,8 @@ from pathlib import Path
 CSV_URL = "https://opendata.mtr.com.hk/data/mtr_lines_and_stations.csv"
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache" / "mtr"
-STATIONS = ROOT / "server" / "data" / "mtr.json"
-STOPS = ROOT / "server" / "data" / "stops-mtr.json"
+STATIONS = ROOT / "web" / "data" / "mtr.json"
+STOPS = ROOT / "web" / "data" / "stops-mtr.json"
 TERMINALS = ROOT / "web" / "app" / "mtr-line-terminals.json"
 UA = "realtime-hk-traffic/0.1 (MTR catalogue refresh)"
 

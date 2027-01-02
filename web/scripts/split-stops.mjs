@@ -4,7 +4,7 @@ const modes = ["mtr", "bus", "minibus", "ferry", "taxi", "tram"];
 const byMode = {};
 
 for (const mode of modes) {
-  const sourceUrl = new URL(`../../server/data/stops-${mode}.json`, import.meta.url);
+  const sourceUrl = new URL(`../data/stops-${mode}.json`, import.meta.url);
   let sourceText;
   try {
     sourceText = await readFile(sourceUrl, "utf8");
@@ -25,7 +25,7 @@ await rm(new URL("../public/stops.json", import.meta.url), { force: true });
 
 const readServerJson = async (filename) =>
   JSON.parse(
-    await readFile(new URL(`../../server/data/${filename}`, import.meta.url), "utf8"),
+    await readFile(new URL(`../data/${filename}`, import.meta.url), "utf8"),
   );
 
 const [lrtStops, mtrMeta, gmbRoutes, ferryDepartures] = await Promise.all([

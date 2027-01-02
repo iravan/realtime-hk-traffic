@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fetch MTR station coordinates from OpenStreetMap (Overpass) and update
-server/data/mtr.json plus the mtr rows in server/data/stops-mtr.json.
+web/data/mtr.json plus the mtr rows in web/data/stops-mtr.json.
 
 Usage:
   python3 scripts/fetch-mtr-geolocation.py
@@ -12,8 +12,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MTR = ROOT / "server" / "data" / "mtr.json"
-STOPS = ROOT / "server" / "data" / "stops-mtr.json"
+MTR = ROOT / "web" / "data" / "mtr.json"
+STOPS = ROOT / "web" / "data" / "stops-mtr.json"
 OVERPASS = "https://overpass-api.de/api/interpreter"
 QUERY = (
     "[out:json][timeout:25];\n"

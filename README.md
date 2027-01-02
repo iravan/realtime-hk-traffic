@@ -162,51 +162,7 @@ Use the Python scripts in `scripts/` (e.g. `fetch-nlb-stops.py`,
 `fetch-tram-stops.py`, `build-mtr-catalogue.py`) to update the canonical files
 in `web/data/`.
 
-```bash
-curl -s 'http://127.0.0.1:8787/stops?south=-90&west=-180&north=90&east=180' -o /tmp/stops-live.json
-
-python3 - <<'PY'
-import json
-from collections import defaultdict
-from pathlib import Path
-
-live_by_mode = defaultdict(dict)
-for stop in json.load(open("/tmp/stops-live.json", encoding="utf-8"))["stops"]:
-    live_by_mode[stop["mode"]][stop["id"]] = stop
-if not live_by_mode:
-    raise SystemExit("no live stops; wait for catalogue ready and retry")
-
-for mode in ("mtr", "bus", "minibus", "ferry", "taxi", "tram"):
-    path = Path(f"server/data/stops-{mode}.json")
-    document = json.loads(path.read_text(encoding="utf-8"))
-    live = live_by_mode.get(mode, {})
-    known = {stop["id"] for stop in document["stops"]}
-
-    for stop in document["stops"]:
-        fresh = live.get(stop["id"])
-        if fresh:
-            for key in ("mode", "name", "name_tc", "name_en", "latitude", "longitude"):
-                if key in fresh:
-                    stop[key] = fresh[key]
-
-    document["stops"].extend(
-        sorted(
-            (stop for stop in live.values() if stop["id"] not in known),
-            key=lambda stop: stop["id"],
-        )
-    )
-    path.write_text(
-        json.dumps(document, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-PY
-```
-
-New stops are appended without `routes` or `night`; the scripts below fill those
-in. Stops removed upstream are not deleted automatically. Remove them by hand if
-the catalogue has shrunk.
-
-After changing any `server/data/stops-*.json`, regenerate the web copies (the dev and
+After changing any `web/data/stops-*.json`, regenerate the web copies (the dev and
 build scripts do this automatically):
 
 ```bash
@@ -224,7 +180,7 @@ Expected generated files:
 - `web/app/generated/catalogue-stats.json`
 
 They are generated, not committed. `web/scripts/split-stops.mjs` copies each
-`server/data/stops-*.json` to `web/public/stops-*.json` and writes live dataset
+`web/data/stops-*.json` to `web/public/stops-*.json` and writes live dataset
 counts to `web/app/generated/catalogue-stats.json` for `/attribution/`. The page
 loads one mode at a time.
 
@@ -234,9 +190,9 @@ loads one mode at a time.
 python3 scripts/fetch-minibus-routes.py --routes-only
 ```
 
-Builds `server/data/gmb-routes.json` from the cached `KML_GMB.zip` and exits
+Builds `web/data/gmb-routes.json` from the cached `KML_GMB.zip` and exits
 without calling the GMB API. A full run without `--routes-only` also refreshes
-the `routes` arrays in `server/data/stops-minibus.json` and merges API route details over
+the `routes` arrays in `web/data/stops-minibus.json` and merges API route details over
 the KML map for new routes. Responses are cached under `.cache/gmb`; the
 publisher throttles bursts, so a large refresh may need several runs with
 `--budget N`. Use `--refresh-kml` to download the KML archive again.
@@ -247,13 +203,13 @@ publisher throttles bursts, so a large refresh may need several runs with
 python3 scripts/fetch-night-stops.py
 ```
 
-Rewrites `night` on `server/data/stops-bus.json` and `server/data/stops-minibus.json`. It uses the cached minibus data, so
+Rewrites `night` on `web/data/stops-bus.json` and `web/data/stops-minibus.json`. It uses the cached minibus data, so
 run the minibus script first when minibus routes changed. This script also
 accepts `--budget N` and caches responses under `.cache/night`.
 
 ### 4. MTR station metadata
 
-`server/data/mtr.json` is checked in. When MTR adds or renames a station or
+`web/data/mtr.json` is checked in. When MTR adds or renames a station or
 changes line membership, update it from the official
 [MTR lines and stations CSV](https://opendata.mtr.com.hk/data/mtr_lines_and_stations.csv).
 Keep the coordinates and include `RAC` (Racecourse), which the CSV omits.
@@ -264,7 +220,7 @@ Then sync the bundled stop list and line-terminal labels:
 python3 scripts/build-mtr-catalogue.py
 ```
 
-This updates the `mtr:` rows in `server/data/stops-mtr.json` and writes
+This updates the `mtr:` rows in `web/data/stops-mtr.json` and writes
 `web/app/mtr-line-terminals.json`. The CSV is cached under `.cache/mtr`; use
 `--refresh` to download it again.
 
@@ -303,9 +259,9 @@ timetable, both stored on the pier row in `stops-ferry.json` by
 python3 scripts/fetch-ferry-stops.py
 ```
 
-Rewrites `server/data/stops-ferry.json` from the Transport
+Rewrites `web/data/stops-ferry.json` from the Transport
 Department stop sequence and the CSDI pier coordinates, and rewrites
-`server/data/ferry-departures.json`. That file maps a pier to the Hong Kong &
+`web/data/ferry-departures.json`. That file maps a pier to the Hong Kong &
 Kowloon Ferry and Sun Ferry routes that leave it. Rebuild the server after
 either file changes.
 
@@ -336,7 +292,7 @@ with the canonical catalogues:
 
 ```bash
 cd web && bun run split-stops && bun run build-overrides
-for m in mtr bus minibus ferry taxi tram; do cmp public/stops-$m.json ../server/data/stops-$m.json; done
+for m in mtr bus minibus ferry taxi tram; do cmp public/stops-$m.json ../web/data/stops-$m.json; done
 ```
 
 Then run the normal checks:
@@ -346,9 +302,9 @@ cd server && cargo fmt --check && cargo check && cargo test
 cd ../web && bunx tsc --noEmit && bun run build
 ```
 
-`server/data/stops-*.json` are the canonical catalogues and are compiled into the
+`web/data/stops-*.json` are the canonical catalogues and are compiled into the
 server binary, so rebuild and redeploy the server after changing them. The web
-build needs a new static export when any `server/data/stops-*.json`,
+build needs a new static export when any `web/data/stops-*.json`,
 `web/data/*-overrides.yaml`, `web/app/mtr-line-terminals.json`,
 `service-hours.json` or `mtr-lines.geojson` changes. The `web/public/stops-*.json`
 and `web/app/generated/*.json` files are generated by the `predev` and `prebuild`
