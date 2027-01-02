@@ -1,7 +1,6 @@
 .git
 .github
 .cache
-.vercel
 .env
 .env.*
 !.env.schema
@@ -12,5 +11,4 @@ skills
 web/node_modules
 web/.next
 web/out
-server/target
 **/*.DS_Store

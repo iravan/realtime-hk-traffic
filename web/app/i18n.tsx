@@ -109,12 +109,6 @@ export type Messages = {
     onlyCount: (count: number) => string;
     empty: string;
   };
-  consent: {
-    notice: string;
-    privacy: string;
-    reject: string;
-    accept: string;
-  };
   mtrClosedTitle: string;
   ferryClosedTitle: string;
   closedHours: (hours: string) => string;
@@ -217,7 +211,7 @@ export type Messages = {
   };
 };
 
-// The day groups in the ferry stop catalogue (server/scripts/ferry_timetables.py).
+// The day groups in the ferry stop catalogue (scripts/ferry_timetables.py).
 const FERRY_DAY_ZH: Record<string, string> = {
   "Mondays to Fridays except public holidays": "星期一至五（公眾假期除外）",
   "Saturdays except public holidays": "星期六（公眾假期除外）",
@@ -345,12 +339,6 @@ const en: Messages = {
     only: "Show bookmarked stops only",
     onlyCount: (count) => `Show bookmarked stops only, ${count} total`,
     empty: "No bookmarked stops yet.",
-  },
-  consent: {
-    notice: "Optional, anonymous page-view measurement is off. The map works either way.",
-    privacy: enShared.privacy,
-    reject: "Reject",
-    accept: "Accept",
   },
   mtrClosedTitle: "MTR has stopped for the night",
   ferryClosedTitle: "Ferries have stopped for the night",
@@ -533,12 +521,6 @@ const zhHant: Messages = {
     only: "只顯示收藏站點",
     onlyCount: (count) => `只顯示收藏站點，共 ${count} 個`,
     empty: "尚未收藏任何站點。",
-  },
-  consent: {
-    notice: "可選的匿名瀏覽統計現為關閉。不論選擇，地圖都可使用。",
-    privacy: zhShared.privacy,
-    reject: "拒絕",
-    accept: "接受",
   },
   mtrClosedTitle: "港鐵已收車",
   ferryClosedTitle: "渡輪已收船",
@@ -725,12 +707,6 @@ const ja: Messages = {
     only: "ブックマークした停留所のみ表示",
     onlyCount: (count) => `ブックマークした停留所のみ表示（合計 ${count} 件）`,
     empty: "ブックマークした停留所はまだありません。",
-  },
-  consent: {
-    notice: "任意の匿名ページビュー計測はオフです。どちらを選んでも地図は利用できます。",
-    privacy: jaShared.privacy,
-    reject: "拒否",
-    accept: "同意",
   },
   mtrClosedTitle: "MTRは運行を終了しています",
   ferryClosedTitle: "フェリーは運行を終了しています",

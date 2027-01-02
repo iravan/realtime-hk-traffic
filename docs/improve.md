@@ -220,30 +220,13 @@ so repeat visits revalidate after ten minutes.
 All three responses also carry `etag`, `last-modified` and
 `vary: Accept-Encoding`.
 
-**Vercel.** `https://kong-time.vercel.app` uses Brotli instead of gzip
-(`content-encoding: br`), but currently sends
-`cache-control: public, max-age=0, must-revalidate`. That means repeat visits
-always revalidate. `vercel.json` now sets one-hour caching with background
-revalidation for `stops-*.json`, `service-hours.json` and
-`mtr-lines.geojson`:
-
-```text
-public, max-age=3600, stale-while-revalidate=86400
-```
-
-Recheck after the next deployment:
-
-```bash
-curl -sI --compressed https://kong-time.vercel.app/stops-bus.json
-```
-
-Expect `content-encoding: br` and the new `cache-control` value.
-
-**Conclusion.** Compression is already effective on both hosts. GitHub Pages
-caps static-file caching at ten minutes; Vercel now has a longer policy in
-config. The filenames are not content-hashed, so the cache stays bounded to
+**Conclusion.** Compression is already effective on GitHub Pages, which caps
+static-file caching at ten minutes. On Fly.io, the Rust server (`server/src/lib.rs`)
+compresses responses with Brotli/gzip and sets
+`public, max-age=3600, stale-while-revalidate=86400` on static JSON/GeoJSON
+assets. The filenames are not content-hashed, so the cache stays bounded to
 avoid serving stale data indefinitely.
 
-**Recommendation.** Keep the Vercel header policy and recheck it after deploy.
-On GitHub Pages, keep the ten-minute cache because custom headers are not
-available.
+**Recommendation.** Keep the ten-minute cache on GitHub Pages because custom
+headers are not available, and keep the header policy in `server/src/lib.rs`
+for Fly.io.

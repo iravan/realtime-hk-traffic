@@ -12,11 +12,11 @@ const COPY: Record<LegalKind, Record<LegalLocale, { title: string; description: 
   privacy: {
     root: {
       title: "私隱聲明 Privacy notice プライバシー声明",
-      description: `How ${brandZh} handles location, device storage, and optional analytics under the Personal Data (Privacy) Ordinance. ${brandZh}如何按《個人資料（私隱）條例》處理位置、裝置儲存及可選統計。 プライバシー声明：位置情報、デバイス保存、任意の分析の取り扱い。`,
+      description: `How ${brandZh} handles location and device storage under the Personal Data (Privacy) Ordinance. ${brandZh}如何按《個人資料（私隱）條例》處理位置及裝置儲存。 プライバシー声明：位置情報とデバイス保存の取り扱い。`,
     },
     ja: {
       title: "プライバシー声明",
-      description: `${brandZh}が位置情報、デバイス保存、任意の分析を個人情報（プライバシ）条例に基づいてどのように扱うか。`,
+      description: `${brandZh}が位置情報とデバイス保存を個人情報（プライバシ）条例に基づいてどのように扱うか。`,
     },
   },
   terms: {

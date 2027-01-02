@@ -10,8 +10,8 @@ There is no sign-in. Every visitor can pan the map and open any stop.
 
 - **Demo:** https://iravan.github.io/realtime-hk-traffic/
 - **License:** MIT (see [LICENSE](LICENSE))
-- **Stack:** Next.js + MapLibre GL JS on the page, Rust (Axum + Tokio) for the
-  API, Redis for the latest arrival snapshots.
+- **Stack:** Next.js (App Router + Route Handlers + MapLibre GL JS) — single
+  TypeScript application with an in-memory TTL cache.
 
 ## What it does
 
@@ -105,26 +105,24 @@ scope. Taxi stands are places, not vehicles.
 
 ```mermaid
 flowchart LR
-    A[Official feeds<br/>data.gov.hk, KMB/LWB, Citybus/NLB] -->|fetch on click| B[Rust service<br/>Axum + Tokio]
-    B -->|write snapshot TTL 90s| C[(Redis)]
-    B -->|GET /arrivals| D[Next.js page<br/>MapLibre GL]
+    A[Official feeds<br/>data.gov.hk, KMB/LWB, Citybus/NLB] -->|fetch on click| B[Next.js server<br/>Route Handlers]
+    B -->|TTL cache 60s + singleflight| C[(In-memory cache)]
+    B -->|GET /api/arrivals| D[Next.js page<br/>MapLibre GL]
     F[stops-*.json] -->|first visit, then 24h on device| D
     C -->|read snapshot| B
     D -->|OpenStreetMap tiles| E[Map tiles]
 ```
 
-The browser never calls data.gov.hk, the bus ETA hosts, or the MTR feed — those
-hosts throttle and fetching is not a page's job. The Rust process fetches a
-stop when its sheet opens, keeps the snapshot for 90 seconds, and answers the
-map. Next.js only renders.
+The Next.js Route Handlers fetch stop arrivals on click, keep each snapshot in
+a bounded in-memory TTL cache for 60 seconds with `singleflight` coalescing,
+and serve the map from the same origin.
 
 | Piece | Choice | Role |
 | --- | --- | --- |
-| Page | Next.js, package manager Bun | Map, mode filters, stop sheet |
-| Map | MapLibre GL JS, client only | OpenStreetMap raster basemap and stop layer |
-| API | Rust, Axum, Tokio | Fetch a stop on click, serve stops and arrivals |
-| Store | Redis | Latest arrival snapshots |
-| Clock | Rust process | Writes `fetched_at` when a click misses the 90s cache |
+| App & API | Next.js (standalone), package manager Bun | Map UI, stop sheet, Route Handlers, headers & rewrites |
+| Map | MapLibre GL JS, client only | OpenStreetMap / OpenFreeMap basemap and stop layer |
+| Store | In-memory TTL cache (`web/lib/server/cache.ts`) | Ephemeral arrival, weather, holiday, and NLB lookup caches |
+| Clock | Node.js process | Writes `fetched_at` when a click misses the 60s cache |
 
 ## Data sources
 
@@ -147,30 +145,22 @@ slash: `/mtr/CEN/`, `/bus/kmb/{stop}/`, `/bus/ctb/{stop}/`, `/minibus/{id}/`,
 `/ferry/{id}/`, `/taxi/{id}/`. Opening that path selects the stop and moves the map so the
 whole sign stays clear of the sheet. An older `?stop=` link still opens the
 stop, then the address bar switches to the slash form. Closing the sheet or
-changing mode returns the address to `/`. On Vercel those paths are rewritten
-to the web app. A static host serves the same page from `404.html`.
+changing mode returns the address to `/`. On Fly.io those paths serve the web
+app's `index.html`. A static host serves the same page from `404.html`.
 
 ## Updating catalogues
 
-The server can pick up the latest official stop lists at startup with
-`LIVE_CATALOGUES=1`, but that only changes the in-memory catalogue. The canonical
-bundled catalogues are `server/data/stops-{mtr,bus,minibus,ferry,taxi,tram}.json`.
+The canonical bundled catalogues are `web/data/stops-{mtr,bus,minibus,ferry,taxi,tram}.json`.
 The web copies (`web/public/stops-{mtr,bus,minibus,ferry,taxi,tram}.json`)
 are generated from them by `web/scripts/split-stops.mjs`, which runs
 automatically before `dev` and `build`, and are ignored by Git.
 
 ### 1. Refresh the base stop list
 
-Start the server with live catalogues and wait for the `catalogue ready` log:
-
-```bash
-cd server
-LIVE_CATALOGUES=1 cargo run
-```
-
-In another terminal, from the repository root, export the merged catalogue and
-merge it into `server/data/stops-{mode}.json`. The merge keeps existing ids, including ids that share
-a location, and preserves `routes` and `night` fields.
+Use the Python scripts in `scripts/` (e.g. `fetch-nlb-stops.py`,
+`fetch-bus-stop-routes.py`, `fetch-minibus-routes.py`, `fetch-ferry-stops.py`,
+`fetch-tram-stops.py`, `build-mtr-catalogue.py`) to update the canonical files
+in `web/data/`.
 
 ```bash
 curl -s 'http://127.0.0.1:8787/stops?south=-90&west=-180&north=90&east=180' -o /tmp/stops-live.json
@@ -368,7 +358,7 @@ you want the slower live catalogue refresh at startup.
 ## HTTP API
 
 All routes are public. The service answers both at the root and under `/api`
-(for the Vercel rewrite).
+(for same-origin serving).
 
 ```text
 GET /stops?south&west&north&east&modes
@@ -402,13 +392,13 @@ calls the feed once and answers with the result. Errors use these codes:
 arrivals:{id}    string, EX 90    { "fetched_at", "live", "status"?, "rows" }
 ```
 
-Redis holds only ephemeral arrival snapshots. The stop index (bundled, with an
-optional live catalogue refresh) lives in the Rust process memory. See
-[docs/REDIS.md](docs/REDIS.md).
+The API routes cache arrival snapshots (60s), weather (10m), holidays (24h),
+and NLB stop-to-route mappings (24h) in a bounded in-memory TTL cache
+(`web/lib/server/cache.ts`).
 
 ## Running locally
 
-### Web
+### Web & API
 
 ```bash
 cd web
@@ -416,72 +406,48 @@ bun install
 bun run dev
 ```
 
-Open the URL Bun prints. The demo build loads the generated per-mode stop files
-(`web/public/stops-*.json`) and `web/public/service-hours.json`, so the map works
-without the API. The browser keeps each mode's stop file, the service hours,
-the MTR lines, the taxi stands, and the ferry timetables for 24 hours. In development the sheet talks to the Rust server at
-`http://127.0.0.1:8787`, so start the server below for live arrivals. Set
-`NEXT_PUBLIC_API_BASE` to point somewhere else (for example when the server uses
-another `BIND`).
-
-### Server
-
-Redis must be running first (defaults to `redis://127.0.0.1:6379`).
-
-```bash
-cd server
-REDIS_URL=redis://127.0.0.1:6379 BIND=127.0.0.1:8787 cargo run
-```
+Open the URL Bun prints (usually `http://localhost:3000`). Both the map UI and
+the `/api/*` Route Handlers run inside the same Next.js server, using an
+in-memory TTL cache — no separate backend or Redis process is required.
 
 Environment variables:
 
 | Variable | Purpose |
 | --- | --- |
-| `REDIS_URL` (or `KV_URL` / `UPSTASH_REDIS_URL`) | Redis connection string; `rediss://` works |
-| `BIND` | Listen address when `PORT` is not set (default `127.0.0.1:8787`) |
-| `PORT` | Injected by Vercel; binds `0.0.0.0:$PORT` |
-| `CORS_ORIGINS` | Comma-separated allowed origins for cross-origin page builds |
-| `LIVE_CATALOGUES` | Optional. Set to `1` to refresh bus, minibus and taxi catalogues from upstream at startup; by default the server uses the bundled catalogue |
-
-If Redis is unreachable the process exits within 5 seconds with a clear message
-rather than hanging.
+| `PORT` | Listen port for standalone server (default `3000` in Docker/Fly.io) |
+| `HOSTNAME` | Bind interface (default `0.0.0.0` in Docker/Fly.io) |
+| `CORS_ORIGINS` | Comma-separated allowed origins for cross-origin API calls |
+| `NEXT_PUBLIC_API_BASE` | Override the API base URL (defaults to `/api`, or empty with `NEXT_PUBLIC_BASE_PATH`) |
+| `NEXT_PUBLIC_BASE_PATH` | Optional subpath prefix for static export (e.g. GitHub Pages) |
+| `NEXT_PUBLIC_SITE_URL` | Canonical public site origin for SEO metadata |
 
 ### Checking it runs
 
 - The page is at `http://localhost:3000`. Use `bun run dev` in `web/`. `npm run
   dev` fails, because the project pins Bun.
-- The API is at `http://127.0.0.1:8787`. It has no page at `/`, so a 404 there
-  is expected. Its routes are `GET /stops?south&west&north&east&modes`, which
-  returns 400 without the bounds, and `GET /stops/{id}/arrivals`.
-- The map, the stop pins, the facilities and the service hours load from the
-  web app alone. Live arrivals need the server, and the server needs Redis
-  running first.
+- The API is at `http://localhost:3000/api/*` (with root aliases `/stops`,
+  `/stops/{id}/arrivals`, `/weather`, `/holidays`, and `/healthz`).
 
 ## Project layout
 
 ```text
-web/                 Next.js app (static export)
+web/                 Next.js app (standalone server + optional static export)
   app/               Map page, stop sheet, service-hours helpers, icons
+    api/             Route Handlers (/api/stops, /arrivals, /weather, /holidays)
+    healthz/         Health check endpoint
+  lib/server/        Catalogue loader, TTL cache, singleflight, feed fetchers
+  data/              Canonical stop catalogues, overrides YAML, GMB & ferry maps
   public/            Generated stops*.json, facilities.json,
                      service-hours.json, MTR line GeoJSON, icons
-  scripts/           MapLibre worker copy step, per-mode stop file split
-server/              Rust API (Axum + Tokio + vercel_runtime)
-  src/lib.rs         Router, handlers, and feed fetchers
-  src/main.rs        Standalone local server entrypoint
-  src/catalog.rs     Stop catalogues and bundled route data
-  src/holidays.rs    Hong Kong public-holiday cache and fetcher
-  api/index.rs       Vercel Rust Function entrypoint (`VercelLayer`)
-  data/              Bundled stop seed, green-minibus route map, ferry departures
-  scripts/           Catalogue and night-stop generators
+  scripts/           MapLibre worker copy, stop split, override & ferry link builders
+scripts/             Python catalogue, service-hour, and night-stop generators
 ```
 
 ## Deployment
 
-`vercel.json` declares two services in one project: `web/` as a static Next.js
-export and `server/` on Vercel's native Rust Function runtime (`api/index.rs`
-using `vercel_runtime` 2.x + Axum). Requests to `/api/*` are routed to the
-server; everything else goes to the page. See [docs/DEPLOY.md](docs/DEPLOY.md)
-for the required environment variables and the GitHub Pages setup.
+`fly.toml` and the root `Dockerfile` build the app into a single Fly.io
+container running Next.js standalone (`node server.js`) on port `3000`. See
+[docs/DEPLOY.md](docs/DEPLOY.md) for details and the GitHub Pages setup.
 
 ## Documentation
 
@@ -489,9 +455,7 @@ for the required environment variables and the GitHub Pages setup.
 - [docs/DATA.md](docs/DATA.md) — feed endpoints, fields, caching and request limits
 - [docs/TECH-STACK.md](docs/TECH-STACK.md) — stack and feed choices
 - [docs/CHECKLIST.md](docs/CHECKLIST.md) — frontend work list
-- [server/CHECKLIST.md](server/CHECKLIST.md) — backend work list
-- [docs/DEPLOY.md](docs/DEPLOY.md) — Vercel and GitHub Pages deployment
-- [docs/REDIS.md](docs/REDIS.md) — Redis key layout
+- [docs/DEPLOY.md](docs/DEPLOY.md) — Fly.io and GitHub Pages deployment
 - [docs/MTR.md](docs/MTR.md) — MTR line colours and stations
 
 ## License

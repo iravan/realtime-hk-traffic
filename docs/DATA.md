@@ -1140,7 +1140,7 @@ The browser keeps each file in IndexedDB for 24 hours. A visit inside that
 window does not download the pins again. The same store keeps the other static
 files: service hours, the MTR lines, the taxi-stand types, the ferry
 timetables, and the station facilities. After 24 hours the page fetches a new copy, and if that request
-fails it keeps the stored one. Vercel also sends
+fails it keeps the stored one. The Fly.io Rust server (`server/src/lib.rs`) also sends
 `Cache-Control: public, max-age=3600, stale-while-revalidate=86400` on the
 stop files and on service hours, taxi stands, and the MTR lines, so a cache
 miss can still be served from the CDN.

@@ -32,6 +32,7 @@ import {
   type Mode,
   type TaxiKind,
 } from "./stop-icon";
+import { apiBase } from "./api-base";
 import { loadCachedJson } from "./catalogue-cache";
 import { stopPath } from "./stop-link";
 import { localizeBilingualName, localizeStopName } from "./stop-name";
@@ -44,17 +45,6 @@ let ferryLinks: Record<string, string> = bundledFerryLinks as unknown as Record<
 >;
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-// On Vercel the API is same-origin behind the /api rewrite. A static host such
-// as GitHub Pages has no API, so it must name one, or the sheet stays name-only.
-// `next dev` has no rewrite either, so a local run talks to the Rust server
-// directly unless NEXT_PUBLIC_API_BASE names another host.
-const apiBase =
-  process.env.NEXT_PUBLIC_API_BASE ||
-  (basePath
-    ? ""
-    : process.env.NODE_ENV === "development"
-      ? "http://127.0.0.1:8787"
-      : "/api");
 const goneAfterMs = 12000;
 
 const MTR_LINE_COLOR: Record<string, string> = {
@@ -118,7 +108,7 @@ export type TimetableDestination = {
   days: TimetableDay[];
 };
 
-// The day groups server/scripts/ferry_timetables.py files every sailing under.
+// The day groups scripts/ferry_timetables.py files every sailing under.
 const FERRY_WEEKDAYS = "Mondays to Fridays except public holidays";
 const FERRY_SATURDAY = "Saturdays except public holidays";
 const FERRY_SUNDAY = "Sundays and public holidays";

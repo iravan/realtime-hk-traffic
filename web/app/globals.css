@@ -893,36 +893,6 @@ button { cursor: pointer; }
 }
 .maplibregl-ctrl-attrib { background: rgba(244, 239, 230, 0.92); font-size: 11px; }
 
-.consent {
-  position: fixed;
-  z-index: 20;
-  right: 0.75rem;
-  bottom: calc(env(safe-area-inset-bottom) + 1.5rem);
-  left: 0.75rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  max-width: 36rem;
-  margin-left: auto;
-  padding: 0.75rem 0.85rem;
-  background: rgba(244, 239, 230, 0.98);
-  border: 1px solid rgba(28, 25, 21, 0.14);
-  box-shadow: 0 12px 32px rgba(28, 25, 21, 0.16);
-}
-.consent p { margin: 0; font-size: 0.85rem; line-height: 1.4; }
-.consent a { color: var(--ink); }
-.consent-actions { display: flex; gap: 0.4rem; }
-.consent button {
-  min-height: 44px;
-  padding: 0 0.85rem;
-  border: 1px solid rgba(28, 25, 21, 0.2);
-  border-radius: 0.45rem;
-  background: transparent;
-}
-.consent button.consent-accept { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-
 .legal {
   min-height: 100dvh;
   background: var(--paper);

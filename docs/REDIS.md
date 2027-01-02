@@ -38,6 +38,6 @@ the ephemeral `arrivals:{id}` snapshots.
 ## Operational notes
 
 - Redis is required to start: the process fails fast (5s) if it cannot connect.
-- URL source, in order: `REDIS_URL`, `KV_URL`, `UPSTASH_REDIS_URL`. `rediss://` (TLS) works.
+- URL source: `REDIS_URL`. `rediss://` (TLS) works.
 - After upgrading from a build that wrote `stop:*`, clear the leftovers once with
   `FLUSHDB` (or `DEL stop:*`).

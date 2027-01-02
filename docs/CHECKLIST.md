@@ -21,7 +21,7 @@ GET /stops/{id}/arrivals
 - [x] OpenStreetMap raster tiles, with `© OpenStreetMap contributors` on the map.
 - [x] The map opens on Hong Kong. It does not pitch or rotate.
 - [x] No sign-in control and no account. Bookmarks stay in the browser.
-- [x] Privacy notice, terms of use, and data-and-licences pages, linked from the map. Audience measurement waits for consent. The page can be zoomed.
+- [x] Privacy notice, terms of use, and data-and-licences pages, linked from the map. The page can be zoomed.
 
 ## Stops
 
